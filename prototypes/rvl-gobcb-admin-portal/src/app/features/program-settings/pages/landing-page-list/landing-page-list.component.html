@@ -1,0 +1,109 @@
+<div class="flex justify-content-between align-items-center">
+    <div class="flex flex-column gap-2 py-2">
+      <div class="text-4xl text-black-alpha-90">Landing Image List</div>
+      <div class="flex flex-wrap justify-content-start">
+        <div class="mr-2">
+          Landing Page Image
+        </div>
+        <div class="mr-2">
+          <i class="pi pi-angle-right p-1"></i>
+        </div>
+         <div>
+          List of image
+        </div>
+      </div>
+    </div>
+    <div>
+      <button pButton pRipple class="p-button-primary h-3rem" [routerLink]="['create']">
+        <i class="pi pi-plus px-2"></i> Add Image
+      </button>
+    </div>
+  </div>
+  <div class="card">
+    <section class="flex flex-row justify-content-between">
+      <div>
+        <h3 class="text-2xl">All Landing Image</h3>
+      </div>
+      <div class="flex justify-content-end flex-column sm:flex-row">
+        <span class="p-input-icon-left mb-2">
+            <i class="pi pi-search"></i>
+            <input pInputText type="text" #filter (input)="onGlobalFilter(dt2, $event)" placeholder="Search by title.." class="w-full"/>
+        </span>
+    </div>
+    </section>
+  
+    <p-table
+      #dt2
+      [value]="landingPageList"
+      [paginator]="true"
+      [rows]="10"
+      [rowsPerPageOptions]="[10, 20, 30, 50, 100]"
+      [showCurrentPageReport]="true"
+      currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
+      [globalFilterFields]="['title']"
+    >
+      <ng-template pTemplate="header">
+        <tr >
+          <th scope="col">Image</th>
+          <th scope="col">Title</th>
+          <th scope="col">Type</th>
+          <th scope="col">Display Order</th>
+          <th scope="col">Published</th>
+          <th scope="col" class="text-center">Action</th>
+        </tr>
+      </ng-template>
+  
+      <ng-template pTemplate="body" let-pageInfo>
+  
+        <tr *ngIf="landingPageList.length > 0">
+          <td><p-image [src]="pageInfo.imageUrl" [alt]="'landing'" width="80" class="shadow-4" [preview]="true"/></td>
+          <td>{{ pageInfo.title }}</td>
+          <td>{{ pageInfo.type }}</td>
+          <td>{{ pageInfo.displayOrder }}</td>
+          <td>
+            <p-tag
+              [value]="pageInfo.isPublished ? 'Yes' : 'No'"
+              [style]="pageInfo.isPublished
+                        ? { background: '#12B76A29', color: '#027A48', width: '60px' }
+                        : { background: '#FDA71229', color: '#C56A09', width: '60px' }"
+            ></p-tag>
+          </td>
+          <td class="flex justify-content-center text-center">
+            <button
+              pButton
+              pRipple
+              type="button"
+              icon="pi pi-file-edit"
+              pTooltip="Edit"
+              tooltipPosition="top"
+              class="p-button-rounded p-button-secondary p-button-text"
+              [routerLink]="['edit', pageInfo.id]"
+            ></button>
+            <button
+              pButton
+              pRipple
+              type="button"
+              icon="pi pi-trash"
+              pTooltip="Delete"
+              tooltipPosition="top"
+              class="p-button-rounded p-button-secondary p-button-text"
+              [style]="{ color: 'red' }"
+              (click)="deletePage(pageInfo.id)"
+            ></button>
+          </td>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="emptymessage" >
+        <tr>
+          <td [attr.colspan]="6" class="text-center">
+            No records found
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  
+  </div>
+  
+  <p-overlayPanel #op [showCloseIcon]="false" [style]="{ width: '450px' }"> </p-overlayPanel>
+
+  

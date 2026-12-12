@@ -1,0 +1,93 @@
+td{
+    padding: 0.5rem 1rem;
+}
+
+::ng-deep .p-button.p-button-sm {
+    padding: 0.05rem 0.09375rem;
+}
+
+.my-table {
+  border: 2px solid;
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.my-table th, .my-table td {
+  border: 1px solid #ddd;
+  padding: 8px;
+  text-align: center;
+}
+
+
+.info-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: Arial, sans-serif;
+
+  th, td {
+    border: 1px solid #ddd;
+  }
+
+  th {
+    background-color: #f4f4f4;
+    font-weight: bold;
+    text-align: left;
+    width: 30%;
+  }
+
+  td {
+    text-align: left;
+  }
+}
+
+::ng-deep {
+  .p-datatable {
+    .p-datatable-tbody {
+      > tr {
+        > td {
+          border: 1px solid #ddd;
+        }
+      }
+    }
+  }
+}
+
+::ng-deep .p-checkbox .p-checkbox-box.p-highlight {
+  border-color: #015B96;
+  background: #015B96;
+}
+
+.sticky-bottom {
+  position: sticky;
+  bottom: 0;
+  background: white;
+  padding: 10px;
+  z-index: 10;
+}
+
+.custom-toast {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  position: relative;
+}
+
+.custom-toast-content {
+  flex-grow: 1;
+}
+
+.p-toast-message {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  position: relative;
+  padding-right: 40px;
+}
+
+.p-toast-close-icon {
+  position: absolute;
+  right: 10px;
+  top: 10px;
+}

@@ -1,0 +1,38 @@
+<h3>Media Configuration</h3>
+<div class="flex flex-wrap align-items-center mb-3">
+
+    <div class="mr-2">
+        <i class="pi pi-home p-1"></i>
+    </div>
+    <div class="text-gray-400">
+        Media Configuration
+    </div>
+</div>
+<div class="card">
+    <p-tabView [(activeIndex)]="activeIndex">
+        <p-tabPanel header="Hero Banner">
+            <app-hero-banner></app-hero-banner>
+        </p-tabPanel>
+        <p-tabPanel header="Sponsors Banner">
+            <app-sponsors-banner></app-sponsors-banner>
+        </p-tabPanel>
+        <p-tabPanel header="Graffiti Banner">
+            <app-graffiti-banner></app-graffiti-banner>
+        </p-tabPanel>
+        <p-tabPanel header="Advertisement Banner">
+            <app-advertisement-banner></app-advertisement-banner>
+        </p-tabPanel>
+        <p-tabPanel header="Gallery Page">
+            <app-gallery-page></app-gallery-page>
+        </p-tabPanel>
+        <p-tabPanel header="Contact Us">
+            <app-contact-us></app-contact-us>
+        </p-tabPanel>
+        <p-tabPanel header="Header & Footer">
+            <app-header-footer></app-header-footer>
+        </p-tabPanel>
+        <p-tabPanel header="Registration">
+            <app-registration></app-registration>
+        </p-tabPanel>
+    </p-tabView>
+</div>

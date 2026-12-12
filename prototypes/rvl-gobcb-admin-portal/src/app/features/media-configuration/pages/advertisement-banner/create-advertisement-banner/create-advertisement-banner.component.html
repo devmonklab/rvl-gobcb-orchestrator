@@ -1,0 +1,26 @@
+<div class="card">
+  <div class="col-12">
+    <form [formGroup]="landingForm">
+      <div class="flex align-items-start flex-wrap mb-3">
+        <div class="col-6 p-0">
+          @if(landingForm.value.type)
+          {
+          <div class="mb-3">
+            <app-image-upload [height]="minHeight" [width]="minWidth" [size]="selectedSize" [key]="componentKey" [showRemove]="true"
+              (fileSelected)="onImageSelected($event,1)" [browseText]="'Select image.'" [eventImage]="noImageAvailable"
+              [selectedImage]="imageUrl">
+            </app-image-upload>
+          </div>
+          }
+
+        </div>
+        <div class="col-6">
+        </div>
+        <div>
+          <button pButton [label]="landingPageId == 0 ? 'Create' : 'Update'" (click)="submit()" class="p-button-primary"
+            (keydown.enter)="submit()" [disabled]="landingForm.invalid || (landingPageId > 0 && isUpdateDisabled)"></button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>

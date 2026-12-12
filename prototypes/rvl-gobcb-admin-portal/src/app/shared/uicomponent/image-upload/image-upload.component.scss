@@ -1,0 +1,62 @@
+.image-container {
+  position: relative;
+  cursor: pointer;
+  border: 1px dashed #ccc;
+  transition: border-color 0.3s;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: #F4F6F8;
+  ;
+}
+
+.image-container.dragging {
+  border-color: #42a5f5;
+}
+
+.placeholder {
+  text-align: center;
+  color: #999;
+  width: 100%;
+  height: 100%;
+}
+
+.placeholder i {
+  color: #888;
+}
+
+.placeholder .font-bold {
+  font-weight: bold;
+}
+
+img {
+  object-fit: contain;
+}
+
+.overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  color: white;
+  font-size: 1.25rem;
+  visibility: hidden;
+  opacity: 0;
+  transition: visibility 0s, opacity 0.3s;
+}
+
+.image-container:hover .overlay {
+  visibility: visible;
+  opacity: 1;
+}
+
+.hidden {
+  display: none;
+}
+.disabled-pointer {
+  pointer-events: none;
+  cursor: default;
+  opacity: 0.6;
+}

@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <!-- SANDBOX-ONLY: "data:" allows fetching the in-memory venue maps; no other host is reachable -->
+  <meta http-equiv="Content-Security-Policy" content="connect-src 'self' data: blob: ws://localhost:4200 ws://127.0.0.1:4200; form-action 'self'; object-src 'none'">
+  <title>BCB Admin Portal</title>
+  <base href="/">
+  <link rel="icon" type="image/svg+xml" sizes="any" href="assets/layout/images/logo.svg">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+  <link id="theme-css" rel="stylesheet" type="text/css" href="assets/layout/styles/theme/lara-light-indigo/theme.css">
+  <!-- SANDBOX-ONLY: editor stylesheet served locally instead of from unpkg -->
+  <link href="assets/sandbox/quill.snow.css" rel="stylesheet" />
+</head>
+<body class="mat-typography">
+<script>
+  global = globalThis //<- this line
+</script>
+  <app-root></app-root>
+</body>
+</html>

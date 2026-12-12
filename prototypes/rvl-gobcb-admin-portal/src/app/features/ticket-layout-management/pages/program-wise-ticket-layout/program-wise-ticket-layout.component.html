@@ -1,0 +1,45 @@
+<div class="flex justify-content-between align-items-center">
+    <div class="flex flex-column gap-2 py-2">
+        <div class="text-4xl text-black-alpha-90">Ticket Configuration</div>
+        <div class="flex flex-wrap justify-content-start">
+            <div class="mr-2">
+                Program
+            </div>
+            <div class="mr-2">
+                <i class="pi pi-angle-right p-1"></i>
+            </div>
+            <div>
+                Ticket Configuartion
+            </div>
+        </div>
+    </div>
+</div>
+<div class="card">
+    <div class="flex justify-content-start">
+        <p-dropdown class="block w-4" [styleClass]="'min-w-full'" [options]="programs" placeholder="Select a program"
+            optionLabel="name" (onChange)="onProgramSelect($event.value)">
+        </p-dropdown>
+    </div>
+    <p-table #dt2 [value]="venues" [paginator]="true" [rows]="10" [rowsPerPageOptions]="[10, 20, 30, 50, 100]"
+        [totalRecords]="venues.length" [showCurrentPageReport]="true"
+        currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries">
+        <ng-template pTemplate="header">
+            <tr>
+                <th scope="col">Venue Name</th>
+                <th scope="col">Location</th>
+                <th scope="col">View Details</th>
+            </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-venue>
+            <tr>
+                <td>{{ venue.name }}</td>
+                <td>{{ venue.location }}</td>
+                <td>
+                    <button class="hover:underline border-none cursor-pointer" (click)="viewVenueDetails(selectedProgramId, venue.id)">
+                        <i class="pi pi-eye"></i>
+                    </button>
+                </td>
+            </tr>
+        </ng-template>
+    </p-table>
+</div>

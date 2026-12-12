@@ -1,0 +1,118 @@
+<div>
+    <div class="flex flex-column">
+        <div class="flex justify-content-between align-items-center">
+            <div class="flex flex-column gap-2 py-2 px-3">
+                <div class="text-4xl text-black-alpha-90">Promo Management</div>
+                <div class="flex flex-wrap justify-content-start">
+                    <div class="mr-2">
+                        Promo Management
+                    </div>
+                    <div class="mr-2">
+                        <i class="pi pi-angle-right p-1"></i>
+                    </div>
+                    <div>
+                        List of Promo
+                    </div>
+                </div>
+            </div>
+            <div>
+                <button pButton pRipple class="p-button-primary h-3rem mr-3" [routerLink]="['create']">
+                    <i class="pi pi-plus px-2"></i> Create Promo
+                </button>
+            </div>
+        </div>
+
+    </div>
+    <div class="p-3">
+        <div class="card">
+            <p-table [value]="promoList" [lazy]="true" (onLazyLoad)="loadData($event)" [paginator]="true"
+                [rows]="queryModel.pageSize" [first]="first" [rowsPerPageOptions]="[10, 20, 30, 50, 100]"
+                [totalRecords]="totalSize" [showCurrentPageReport]="true"
+                currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries">
+                <ng-template pTemplate="header">
+                    <tr>
+                        <th scope="col" pSortableColumn="code">Promo Code<p-sortIcon field="code"></p-sortIcon>
+                        </th>
+                        <th scope="col">Assign To</th>
+                        <th scope="col">Promo Name</th>
+                        <th scope="col">Discount Value</th>
+                        <th scope="col" pSortableColumn="startDateTime">
+                            Start and End Date<p-sortIcon field="startDateTime"></p-sortIcon>
+                        </th>
+                        <th scope="col">Duration</th>
+                        <th scope="col">Use Limit</th>
+                        <th scope="col">Action</th>
+                    </tr>
+                </ng-template>
+
+                <ng-template pTemplate="body" let-promoInfo let-i="rowIndex">
+                    <tr *ngIf="promoList.length > 0">
+                        <td class="no-wrap">{{ promoInfo.code}} <span
+                                [ngStyle]="(promoInfo.status | promoStatusTag).styles" class="ml-2">
+                                {{ (promoInfo.status | promoStatusTag).value }}
+                            </span></td>
+                        <td class="no-wrap">
+                            <ng-container *ngFor="let assign of promoInfo.assignTo">
+                                <ng-container *ngIf="assign.assignType === 'Event'; else galleryName">
+                                    <span class="text-lg font-medium">Event</span><br>
+                                    <ng-container *ngFor="let event of assign.events">
+                                        <div style="display: flex; flex-wrap: nowrap; margin-bottom: 1px;">
+                                            <span
+                                                style="background-color: #919EAB29; color: #4b5563; border: none; font-size: 1rem; font-weight: normal;"
+                                                class="p-tag p-tag-rounded m-1">{{ event.name }}</span>
+                                        </div>
+                                    </ng-container>
+                                </ng-container>
+                                <ng-template #galleryName>
+                                    <span class="text-lg font-medium">Gallery</span><br>
+                                    <ng-container *ngFor="let row of getGalleryEventLabels(assign)">
+                                        <div class="gallery-row mb-1">
+                                            <ng-container *ngFor="let label of row">
+                                                <span class="p-tag p-tag-rounded m-1 gallery-tag-bg">{{ label }}</span>
+                                            </ng-container>
+                                        </div>
+                                    </ng-container>
+                                </ng-template>
+                            </ng-container>
+                        </td>
+                        <td class="no-wrap">{{ promoInfo.name }}</td>
+                        <td>
+                            {{ promoInfo.discountValue }}
+                            <span *ngIf="promoInfo.discountType === 'Percentage'">%</span>
+                            <span *ngIf="promoInfo.discountType === 'FixedAmount'">৳</span>
+                        </td>
+                        <td class="no-wrap">{{ promoInfo.startDateTime | date:'d MMM, y hh:mm a' }}<br> {{
+                            promoInfo.endDateTime |
+                            date:'d MMM, y hh:mm a' }}</td>
+                        <td>
+                            {{ calculateDuration(promoInfo.startDateTime, promoInfo.endDateTime) }}
+                            <span class="mr-1">
+                                {{ calculateDuration(promoInfo.startDateTime, promoInfo.endDateTime) === 1 ? 'day' :
+                                'days' }}
+                            </span>
+                        </td>
+                        <td>{{ promoInfo.totalUsageLimit }}</td>
+                        <td class="cursor-pointer">
+                            <span (click)="openMenu($event, promoInfo)"
+                                (keydown.enter)="currentRequestData = promoList; menu.toggle($event); menuInit();"
+                                class="ellipsis-icon" tabindex="0" role="button" aria-label="Options">
+                                <i class="pi pi-ellipsis-v"></i>
+                            </span>
+                        </td>
+                    </tr>
+                </ng-template>
+                <ng-template pTemplate="emptymessage">
+                    <tr class="align-items-center">
+                        <td [attr.colspan]="8" class="text-center">
+                            No records found
+                        </td>
+                    </tr>
+                </ng-template>
+            </p-table>
+        </div>
+    </div>
+</div>
+<p-menu #menu [model]="menuItems" [popup]="true"></p-menu>
+<p-overlayPanel #op [showCloseIcon]="false" [style]="{ width: '450px' }">
+
+</p-overlayPanel>

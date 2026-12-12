@@ -1,0 +1,109 @@
+<div class="flex justify-content-between align-items-center">
+    <div class="flex flex-column gap-2 py-2">
+        <div class="text-4xl text-black-alpha-90">Issues Management</div>
+        <div class="flex flex-wrap justify-content-start">
+            <div class="mr-2">
+                Issues
+            </div>
+            <div class="mr-2">
+                <i class="pi pi-angle-right p-1"></i>
+            </div>
+            <div>
+                All Issues List
+            </div>
+        </div>
+    </div>
+</div>
+<div class="card">
+    <section class="flex flex-row justify-content-between align-items-center">
+        <div>
+            <h3 class="text-2xl">All Issues</h3>
+        </div>
+        <div class="flex justify-content-end align-items-center gap-3">
+            <div>
+                <p-dropdown
+                    [options]="statusOptions"
+                    [(ngModel)]="selectedStatus"
+                    (onChange)="onStatusFilter()"
+                    placeholder="Filter by Status"
+                    optionLabel="label"
+                    optionValue="value">
+                </p-dropdown>
+            </div>
+            <div>
+                <p-dropdown
+                    [options]="searchTypeOptions"
+                    [(ngModel)]="selectedSearchType"
+                    (onChange)="onSearchTypeChange()"
+                    (onClear)="onClearSearchType()"
+                    placeholder="Select search type"
+                    optionLabel="label"
+                    optionValue="value"
+                    [showClear]="true"
+                    [style]="{'width': '190px'}">
+                </p-dropdown>
+            </div>
+            <div class="flex gap-2">
+                <span class="p-input-icon-left">
+                    <i class="pi pi-search"></i>
+                    <input pInputText type="text" #filter [(ngModel)]="queryModel.search"
+                        [placeholder]="searchPlaceholder" (keyup.enter)="onSearch()"
+                        style="width: 250px;" />
+                </span>
+                <button pButton pRipple type="button" label="Search" icon="pi pi-search"
+                    class="p-button-primary" (click)="onSearch()"></button>
+            </div>
+        </div>
+    </section>
+
+    <p-table #dt2 [value]="issueList" [lazy]="true" [first]="first"
+    (onLazyLoad)="loadData($event)" [paginator]="issueList?.length > 0 ? true : false" [rows]="queryModel.pageSize" [rowsPerPageOptions]="[10, 20, 30, 50, 100]" [totalRecords]="totalSize"
+        [showCurrentPageReport]="true" currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
+        >
+        <ng-template pTemplate="header">
+            <tr>
+                <th scope="col">Issue Number</th>
+                <th scope="col">Order Number</th>
+                <th scope="col">Transaction ID</th>
+                <th scope="col">User Name</th>
+                <th scope="col">Phone</th>
+                <th scope="col">Order Date</th>
+                <th scope="col">Report Date</th>
+                <th scope="col">Description</th>
+                <th scope="col">Status</th>
+                <th scope="col" class="text-center">Action</th>
+            </tr>
+        </ng-template>
+
+        <ng-template pTemplate="body" let-issueInfo>
+
+            <tr *ngIf="issueList.length > 0">
+                <td>{{ issueInfo?.issueNumber }}</td>
+                <td>{{ issueInfo?.orderNumber }}</td>
+                <td>{{ issueInfo?.transactionId }}</td>
+                <td>{{ issueInfo?.user?.name }}</td>
+                <td>{{ issueInfo?.user?.phone }}</td>
+                <td>{{ issueInfo?.orderDate | date:'dd-MM-yyyy hh:mm a' }}</td>
+                <td>{{ issueInfo?.createdAt | date:'dd-MM-yyyy hh:mm a' }}</td>
+                <td>{{ issueInfo?.description | truncate }}</td>
+                <td>
+                    <p-tag *ngIf="issueInfo?.status | statusTag as tag" [severity]="tag.severity" [value]="tag.value"
+                        [style]="tag.styles"></p-tag>
+                </td>
+                <td class="flex justify-content-center text-center">
+                    <button pButton pRipple type="button" icon="pi pi-eye" pTooltip="View Details"
+                        tooltipPosition="top" class="p-button-rounded p-button-info p-button-text"
+                        (click)="openIssueDetails(issueInfo)"></button>
+                </td>
+            </tr>
+        </ng-template>
+        <ng-template pTemplate="emptymessage">
+            <tr>
+                <td [attr.colspan]="9" class="text-center">
+                    No records found
+                </td>
+            </tr>
+        </ng-template>
+    </p-table>
+
+</div>

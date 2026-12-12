@@ -1,0 +1,173 @@
+<div class="flex justify-content-between align-items-center">
+    <div class="flex flex-column gap-2 py-2">
+        <div class="text-4xl text-black-alpha-90">Reconciliation</div>
+        <div class="flex flex-wrap justify-content-start">
+            <div class="mr-2">
+                Issues
+            </div>
+            <div class="mr-2">
+                <i class="pi pi-angle-right p-1"></i>
+            </div>
+            <div>
+                Reconciliation
+            </div>
+        </div>
+    </div>
+</div>
+<div class="card flex flex-column gap-2">
+    <section class="flex flex-row justify-content-end align-items-end mb-2 w-full gap-3">
+        <div class="w-2">
+            <p-dropdown [options]="searchOptions" [(ngModel)]="selectedSearchOption" optionLabel="label"
+                optionValue="value" placeholder="Select Search Type*" [styleClass]="'min-w-full align-items-center justify-content-center'" [style]="{'height' : '40px'}"
+                (onChange)="updateSearchPlaceholder()">
+            </p-dropdown>
+        </div>
+        <div class="p-inputgroup w-2">
+            <input type="text" [placeholder]="searchPlaceholder" class="p-inputtext p-component w-full"
+                [(ngModel)]="searchQuery" />
+        </div>
+        <div class="w-1">
+            <button pButton type="button" label="Search" class="p-button-primary w-full"
+                (click)="searchReconciliation()"></button>
+        </div>
+    </section>
+    <div class="w-12">
+        <p-table header="Reconciliation List" #dt2 [value]="searchResults" [paginator]="searchResults?.length > 0 ? true: false" [rows]="20" [rowsPerPageOptions]="[10,20]"
+            [totalRecords]="totalSize" [showCurrentPageReport]="true"
+            currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
+            styleClass="p-datatable-gridlines mt-4">
+            <ng-template pTemplate="header">
+                <tr *ngIf="searchResults">
+                    <th scope="col">Event Name</th>
+                    <th scope="col">Event Date</th>
+                    <th scope="col">Ticket Generation Start Date</th>
+                    <th scope="col">Order Number</th>
+                    <th scope="col">User</th>
+                    <th scope="col">Phone</th>
+                    <th scope="col">Total Charge</th>
+                    <th scope="col">Status</th>
+                    <th scope="col">TXN ID ETP</th>
+                    <th scope="col">Payment Method</th>
+                    <th scope="col">View Details</th>
+                </tr>
+            </ng-template>
+            <ng-template pTemplate="body" let-item>
+                <tr>
+                    <td class="no-wrap">{{ item.eventName }}</td>
+                    <td class="no-wrap">{{ item.eventStartDateTime | date:'dd-MM-yyyy hh:mm a' }}</td>
+                    <td class="no-wrap">{{ item.ticketAvaiableFrom  | date:'dd-MM-yyyy hh:mm a' }}</td>
+                    <td>{{ item.orderNumber }}</td>
+                    <td class="no-wrap">{{ item.user?.name }}</td>
+                    <td>{{ item.user?.phone }}</td>
+                    <td>{{ item.totalCharge }}</td>
+                    <td><p-tag *ngIf="item.status | statusTag as tag" [severity]="tag.severity" [value]="tag.value"
+                            [style]="tag.styles">
+                        </p-tag>
+                    </td>
+                    <td class="no-wrap">{{ item.paymentTransactionId }}</td>
+                     <td>{{ parseData(item.paymentInfo)?.payment_method }}</td>
+                    <td>
+                      <button  pButton  pRipple type="button" icon="pi pi-info-circle" pTooltip="Details" tooltipPosition="top"
+                      class="p-button-rounded p-button-secondary p-button-text"
+                          (click)="openDetailsModal(item);reconciliationDetails=item">
+                      </button>
+                    </td>
+                </tr>
+            </ng-template>
+            <ng-template pTemplate="emptymessage">
+                <tr *ngIf="searchPerformed">
+                    <td colspan="11" class="text-center">No Data Found</td>
+                </tr>
+            </ng-template>
+        </p-table>
+    </div>
+</div>
+<p-dialog header="Reconciliation Details" [modal]="true" [(visible)]="dialogVisible" [closable]="true"
+    [styleClass]="'w-4'">
+    <div *ngIf="reconciliationDetails">
+        <table class="info-table">
+            <tr>
+                <th scope="col" class="p-2">Event Name</th>
+                <td class="p-2">{{ reconciliationDetails?.eventName }}</td>
+            </tr>
+            <tr>
+                <th scope="col" class="p-2">Event Date</th>
+                <td class="p-2">{{ reconciliationDetails?.eventStartDateTime | date:'dd-MM-yyyy hh:mm a' }}</td>
+            </tr>
+            <tr>
+                <th scope="col" class="p-2">Ticket Generation Start Date</th>
+                <td class="p-2">{{ reconciliationDetails?.ticketAvaiableFrom | date:'dd-MM-yyyy hh:mm a' }}</td>
+            </tr>          
+            <tr>
+                <th scope="col" class="p-2">Order Number and Status</th>
+                <td class="p-2">{{ reconciliationDetails?.orderNumber }}&nbsp;&nbsp;&nbsp;&nbsp;<p-tag *ngIf="reconciliationDetails?.status | statusTag as tag"
+                    [severity]="tag.severity" [value]="tag.value" [style]="tag.styles">
+                </p-tag></td>
+            </tr>
+            <tr>
+                <th scope="col" class="p-2">Order Date</th>
+                <td class="p-2">{{ reconciliationDetails?.createdAt | date:'dd-MM-yyyy hh:mm a' }}</td>
+            </tr>
+            <tr>
+                <th scope="col" class="p-2">User Name</th>
+                <td class="p-2">{{ reconciliationDetails?.user?.name }}</td>
+            </tr>
+            <tr>
+                <th scope="col" class="p-2">Email</th>
+                <td class="p-2">{{ reconciliationDetails?.user?.email }}</td>
+            </tr>
+            <tr>
+                <th scope="col" class="p-2">Phone No</th>
+                <td class="p-2">{{ reconciliationDetails?.user?.phone }}</td>
+            </tr>
+            <tr>
+                <th scope="col" class="p-2">Number Of Seats</th>
+                <td class="p-2">{{ reconciliationDetails?.numberOfSeats }}</td>
+            </tr>
+            <tr>
+                <th scope="col" class="p-2">Price Per Seat</th>
+                <td class="p-2">{{ reconciliationDetails?.pricePerSeat }}</td>
+            </tr>
+            <tr>
+                <th scope="col" class="p-2">VAT</th>
+                <td class="p-2">{{ reconciliationDetails?.vat }}</td>
+            </tr>
+            <tr>
+                <th scope="col" class="p-2">Service Charge</th>
+                <td class="p-2">{{ reconciliationDetails?.platformCharge }}</td>
+            </tr>
+            <tr>
+                <th scope="col" class="p-2">Discount</th>
+                <td class="p-2">{{ reconciliationDetails?.discount }}</td>
+            </tr>
+            <tr>
+                <th scope="col" class="p-2">ETP Billing Amount</th>
+                <td class="p-2">{{ reconciliationDetails?.totalCharge }}</td>
+            </tr>
+            <tr>
+                <th scope="col" class="p-2">DGePAY Processed Amount</th>
+                <td class="p-2">{{ parseData(reconciliationDetails.paymentInfo)?.amount}}</td>
+            </tr>
+            <tr>
+                <th scope="col" class="p-2">Payment Method</th>
+                <td class="p-2">{{ parseData(reconciliationDetails.paymentInfo)?.payment_method}}</td>
+            </tr>
+            <tr>
+                <th scope="col" class="p-2">TXN Message</th>
+                <td class="p-2">{{ parseData(reconciliationDetails.paymentInfo)?.message}}</td>
+            </tr>
+            <tr>
+                <th scope="col" class="p-2">TXN ID ETP</th>
+                <td class="p-2">{{ reconciliationDetails?.paymentTransactionId }}</td>
+            </tr>
+            <tr>
+                <th scope="col" class="p-2">Payment Gateway TXN ID</th>
+                <td class="p-2">{{ parseData(reconciliationDetails.paymentInfo)?.unique_txn_id }}</td>
+            </tr>
+            <tr>
+                <th scope="col" class="p-2">Third Party TXN ID</th>
+                <td class="p-2">{{ parseData(reconciliationDetails.paymentInfo)?.txn_number }}</td>
+            </tr>
+        </table>
+    </div>
+</p-dialog>

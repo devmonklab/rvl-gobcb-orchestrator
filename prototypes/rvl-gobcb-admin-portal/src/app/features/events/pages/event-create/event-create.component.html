@@ -1,0 +1,243 @@
+@if(eventId==0)
+{<h3>Events</h3>
+<div class="flex flex-wrap align-items-center mb-3">
+  <div class="cursor-pointer mr-2" [routerLink]="'/events'">
+    Events
+  </div>
+  <div class="mr-2">
+    <i class="pi pi-angle-right p-1"></i>
+  </div>
+  <div class="text-gray-400">
+    Create event
+  </div>
+</div>
+}
+<div class="card">
+  <div class="col-12">
+    <form [formGroup]="eventCreateForm">
+      <div *ngIf="eventId > 0" class="flex justify-end" style="width: 100%; display: flex; justify-content: flex-end;">
+        <p-button icon="pi pi-send" [label]="eventCreateForm.value.isPublished ? 'Unpublish event' : 'Publish event'"
+          (click)="eventCreateForm.value.isPublished ? unPublishEvent(eventId) : publishEvent(eventId)"
+          [styleClass]="'bg-blue-700'"
+          (keydown.enter)="eventCreateForm.value.isPublished ? unPublishEvent(eventId) : publishEvent(eventId)"
+          [disabled]="eventCreateForm.invalid || eventCreateForm.value.isPublished || (!eventCreateForm.value.isPublished && hasEventNameCopy()) || hasUnsavedChanges()"></p-button>
+      </div>
+      <div class="flex align-items-start flex-wrap mb-3">
+        <div class="col-6 p-0">
+
+          <div class="flex flex-column mb-3">
+            <label for="name" class="font-semibold mb-2">Event title<span class="text-red-400"> *</span></label>
+            <input pInputText placeholder="Event Title" aria-describedby="name-help" class="flex-auto"
+              formControlName="name" [readonly]="isFieldDisabled()" />
+            <small class="p-error block"
+              *ngIf="eventCreateForm.get('name')?.invalid && eventCreateForm.get('name')?.dirty">
+              <span
+                *ngIf="eventCreateForm.get('name')?.errors?.required || eventCreateForm.get('name')?.errors?.whitespace">Title
+                is required.</span>
+              <span *ngIf="eventCreateForm.get('name')?.errors?.maxlength">Title must not exceed 53 characters.</span>
+            </small>
+          </div>
+
+
+          <div class="flex flex-column mb-3">
+            <label for="venueId" class="font-semibold mb-2">Venue<span class="text-red-400"> *</span></label>
+            <span class="w-full">
+              <p-dropdown placeholder="Event venue" class="block" [options]="venues" autoWidth="true" optionLabel="name"
+                optionValue="id" formControlName="venueId" [styleClass]="'min-w-full'" [readonly]="isVenueDisabled()">
+              </p-dropdown>
+            </span>
+            <small class="p-error block"
+              *ngIf="eventCreateForm.get('venueId')?.invalid && eventCreateForm.get('venueId')?.dirty">
+              Venue is required
+            </small>
+          </div>
+          <div class="flex flex-wrap w-full mb-3">
+            <div class="flex flex-column w-6 pr-2">
+              <label for="startDateTime" class="font-semibold mb-2">Start date & time<span class="text-red-400">
+                  *</span></label>
+              <p-calendar formControlName="startDateTime" [iconDisplay]="'input'" [showIcon]="true"
+                [showSeconds]="false" inputId="icondisplay" [showTime]="true"
+                (ngModelChange)="validateEventSegmentDateRules()"
+                (onBlur)="validateEventSegmentDateRules()" (onSelect)="onEventDateSelect($event, 'startDateTime')"
+                placeholder="Enter Start Date" hourFormat="12"
+                [disabled]="isFieldDisabled()" />
+              <small class="p-error block"
+                *ngIf="eventCreateForm.get('startDateTime')?.errors?.['eventStartInvalid'] && !this.eventDetails?.isPublished">
+                {{ eventCreateForm.get('startDateTime')?.errors?.['eventStartInvalid'] }}
+              </small>
+            </div>
+
+            <div class="flex flex-column w-6 pl-2">
+              <label for="endDateTime" class="font-semibold mb-2">End date & time<span class="text-red-400">
+                  *</span></label>
+              <p-calendar formControlName="endDateTime" [iconDisplay]="'input'" [showIcon]="true" inputId="icondisplay"
+                [showSeconds]="false" [showTime]="true" placeholder="Enter End Date"
+                hourFormat="12" (onBlur)="validateEventSegmentDateRules()"
+                (ngModelChange)="onEndDateChange($event)" (onSelect)="onEventDateSelect($event, 'endDateTime')"
+                [disabled]="isEndDateDisabled()" />
+              <small class="p-error block"
+                *ngIf="eventCreateForm.get('endDateTime')?.errors?.['eventEndInvalid']">
+                {{ eventCreateForm.get('endDateTime')?.errors?.['eventEndInvalid'] }}
+              </small>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-6">
+          <app-image-upload [height]="430" [width]="1320" [size]="2" [showRemove]="eventId<=0"
+            (imageRemoved)="onEventImageRemoved()" (fileSelected)="onEventImageSelected($event)"
+            [browseText]="'Select event cover image.'" [eventImage]="eventImage"
+            [selectedImage]="eventDetails?.eventCoverImage??''"></app-image-upload>
+        </div>
+
+      </div>
+      <div formArrayName="segments" *ngFor="let segment of this.formArray?.value; let i = index; trackBy: trackByFn"
+        class="segment">
+        <p-panel [styleClass]="'mb-5'">
+          <ng-template pTemplate="header">
+            <div class="flex justify-content-between flex-wrap w-full">
+              <div class="flex align-items-center font-medium text-900">
+                Segment {{ i + 1 }}
+              </div>
+              <div class="flex align-items-center">
+                <p-button type="button" icon="pi pi-trash" severity="danger" [styleClass]="'p-0'" label=""
+                  (click)="removeSegment(i)" (keydown.enter)="removeSegment(i)" [disabled]="isFieldDisabled()"
+                  [text]="true"></p-button>
+              </div>
+            </div>
+          </ng-template>
+          <div class="flex align-items-start  flex-wrap">
+            <div class="col-6">
+              <div class="segment-card" [formGroupName]="i">
+
+                <div class="flex flex-column w-full mb-3">
+                  <label for="segmentType" class="font-semibold mb-2">Segment type<span class="text-red-400">
+                      *</span></label>
+                  <span>
+                    <p-dropdown placeholder="Segment type" [options]="segmentTypes" optionLabel="label"
+                      optionValue="value" formControlName="segmentType" (onChange)="onSegmentTypeChange($event, i)"
+                      (onChange)="updateSegmentTeamValidation($event, i)" [styleClass]="'min-w-full'"
+                      [readonly]="isFieldDisabled()">
+                    </p-dropdown>
+                  </span>
+                </div>
+
+                <div class="flex flex-column mb-3">
+                  <label for="name" class="font-semibold mb-2">Segment title<span class="text-red-400"> *</span></label>
+                  <input pInputText placeholder="Segment Title" class="flex-auto" formControlName="name"
+                    [readonly]="isFieldDisabled()" />
+                  @if (getSegment(i).get('name')?.invalid && getSegment(i).get('name')?.dirty) {
+                  <small class="p-error block">
+                    <span
+                      *ngIf="eventCreateForm.get('segments').controls[0].get('name')?.errors?.required || eventCreateForm.get('segments').controls[0].get('name')?.errors?.whitespace">Title
+                      is required.</span>
+                    <span *ngIf="eventCreateForm.get('segments').controls[0].get('name')?.errors?.maxlength">Title must
+                      not exceed 60 characters.</span>
+                  </small>
+                  }
+                </div>
+
+                <div class="flex flex-wrap w-full mb-3">
+                  <div class="flex flex-column w-6 pr-2">
+                    <label for="startDateTime" class="font-semibold mb-2">Start date & time<span class="text-red-400">
+                        *</span></label>
+                    <ng-container *ngIf="!eventDetails?.isPublished; else showDateInput">
+                      <p-calendar formControlName="startDateTime" [iconDisplay]="'input'" [showIcon]="true"
+                        [showSeconds]="false" inputId="icondisplay" [showTime]="true"
+                        placeholder="Enter Start Date"
+                        (ngModelChange)="validateEventSegmentDateRules()" (onBlur)="validateEventSegmentDateRules(true)"
+                        (onSelect)="onSegmentDateSelect($event, i, 'startDateTime')"
+                        hourFormat="12" />
+                    </ng-container>
+                    <ng-template #showDateInput>
+                      <input pInputText type="text" class="form-control"
+                        [value]="getSegment(i).value.startDateTime | date:'yyyy-MM-dd hh:mm a'" disabled readonly />
+                    </ng-template>
+
+                    <small class="p-error block"
+                      *ngIf="getSegment(i).get('startDateTime')?.errors?.['segmentStartInvalid']">
+                      {{getSegment(i).get('startDateTime')?.errors?.['segmentStartInvalid']}}
+                    </small>
+                  </div>
+
+                  <div class="flex flex-column w-6 pl-2">
+                    <label for="endDateTime" class="font-semibold mb-2">End date & time<span class="text-red-400">
+                        *</span></label>
+                    <p-calendar formControlName="endDateTime" [iconDisplay]="'input'" [showIcon]="true"
+                      [showSeconds]="false" inputId="icondisplay" [showTime]="true"
+                      placeholder="Enter End Date" hourFormat="12"
+                      (onBlur)="validateEventSegmentDateRules(true)"
+                      (ngModelChange)="validateEventSegmentDateRules()"
+                      (onSelect)="onSegmentDateSelect($event, i, 'endDateTime')" />
+
+                    <small class="p-error block"
+                      *ngIf="getSegment(i).get('endDateTime')?.errors?.['segmentEndInvalid']">
+                      {{getSegment(i).get('endDateTime')?.errors?.['segmentEndInvalid']}}
+                    </small>
+                  </div>
+                </div>
+
+                <div class="team-details-card">
+                  <div *ngIf="isSport(i)" class="team-details flex justify-content-between flex-wrap w-full">
+                    <div class="flex w-full ">
+                      <div class="team-card mr-2">
+                        <h5>Team 1 Details</h5>
+                        <p-dropdown [options]="teams" formControlName="team1Id" optionLabel="name"
+                          placeholder="Select Team 1"
+                          (onChange)="onTeamSelect(getSegment(i).get('team1Id')?.value, 1, i)"
+                          [styleClass]="'w-full mb-2'">
+                        </p-dropdown>
+                        <div *ngIf="getSegment(i).get('team1Logo')?.value" class="team-logo mt-1">
+                          <img [src]="getSegment(i).get('team1Logo')?.value" alt="Team 1 Logo" class="logo-preview" />
+                        </div>
+                      </div>
+
+                      <div class="team-card ml-2">
+                        <h5>Team 2 Details</h5>
+                        <p-dropdown [options]="teams" formControlName="team2Id" optionLabel="name"
+                          placeholder="Select Team 2"
+                          (onChange)="onTeamSelect(getSegment(i).get('team2Id')?.value, 2, i)"
+                          [styleClass]="'w-full mb-2'">
+                        </p-dropdown>
+                        <div *ngIf="getSegment(i).get('team2Logo')?.value" class="team-logo mt-1">
+                          <img [src]="getSegment(i).get('team2Logo')?.value" alt="Team 2 Logo" class="logo-preview" />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                </div>
+              </div>
+
+            </div>
+            <div class="col-6">
+              <app-image-upload [height]="256" [width]="650" [size]="2" [showRemove]="eventId<=0"
+                (imageRemoved)="onEventImageRemoved(i)" (fileSelected)="onEventImageSelected($event , i)"
+                [browseText]="'Select segment ' + (i + 1) +' cover image.'"
+                [eventImage]="getSegment(i).get('hasImage')?.value"
+                [selectedImage]="getSegment(i).get('bannerImage')?.value"></app-image-upload>
+            </div>
+          </div>
+        </p-panel>
+      </div>
+      <div class="flex justify-content-between flex-wrap w-full">
+        <div class="flex align-items-center">
+          @if (eventId <= 0 || !eventDetails?.isPublished) { <button class="p-button-success" pButton type="button"
+            icon="pi pi-plus" label="Add Segment" (click)="addSegment()">
+            </button>
+            }
+        </div>
+        <div class="flex flex-wrap align-items-center">
+          <div class="pr-3">
+            <p-button label="Cancel" [text]="true" class="p-0" severity="danger" [routerLink]="'/events'"></p-button>
+          </div>
+          <div>
+            <p-button icon="pi pi-align-justify" label="Save draft" [outlined]="true" (click)="submitEvent()"
+              (keydown.enter)="submitEvent()" [disabled]="( eventCreateForm.invalid && !this.eventDetails?.isPublished ) || (this.eventDetails?.isPublished && !isSaveDraftEnabled)||
+               !isImageUploadValid || !hasUnsavedChanges()"></p-button>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>

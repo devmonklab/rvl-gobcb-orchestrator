@@ -1,0 +1,112 @@
+<div class="flex justify-content-between align-items-center">
+    <div class="flex flex-column gap-2 py-2">
+        <div class="text-4xl text-black-alpha-90">Program Settings</div>
+        <div class="flex flex-wrap justify-content-start">
+            <div class="mr-2">
+                Program Settings
+            </div>
+            <div class="mr-2">
+                <i class="pi pi-angle-right p-1"></i>
+            </div>
+            <div>
+                Program Settings Update
+            </div>
+        </div>
+    </div>
+</div>
+<div class="w-full card">
+    <div class="align-items-center justify-content-center">
+        <h6 class="mb-5">Program Settings Update</h6>
+    </div>
+    <form [formGroup]="programSettingsForm" (ngSubmit)="updateSettings()" class="w-full">
+        <div class="flex flex-row gap-8">
+            <div class="flex-1">
+                <div class="flex flex-column mb-3">
+                    <label for="programSelect" class="text-l mb-2">Select Program</label>
+                    <p-dropdown id="programSelect" formControlName="programId" [options]="programs" optionLabel="name"
+                        placeholder="Select a program" optionValue="id" (onChange)="onProgramChange($event)"
+                        [styleClass]="'min-w-full'" >
+                    </p-dropdown>
+                </div>
+                <div class="flex flex-column mb-3">
+                    <label for="allowableMaximumOrderPerUser" class="text-l mb-2">Allowable Maximum Order Per
+                        Event</label>
+                    <p-inputNumber id="allowableMaximumOrderPerUser" type="number"
+                        formControlName="allowableMaximumOrderPerUser" mode="decimal" [styleClass]="'w-full'" [min]="1"
+                        [showButtons]="true" inputId="minmax-buttons" [readonly]="true"/>
+                </div>
+                <div class="flex flex-column mb-3">
+                    <label for="allowableMaximumSeatPerOrder" class="text-l mb-2">Allowable Maximum Seat Per
+                        Event</label>
+                    <p-inputNumber id="allowableMaximumSeatPerOrder" type="number"
+                        formControlName="allowableMaximumSeatPerOrder" mode="decimal" [styleClass]="'w-full'" [min]="1"
+                        [showButtons]="true" inputId="minmax-buttons" [readonly]="true"/>
+                </div>
+                <div class="flex flex-column mb-3">
+                    <label for="ticketSellingStartFromHour" class="text-l mb-2">Ticket Selling Start From Hour</label>
+                    <p-inputNumber id="ticketSellingStartFromHour" type="number"
+                        formControlName="ticketSellingStartFromHour" mode="decimal" [styleClass]="'w-full'" [min]="1"
+                        [showButtons]="true" inputId="minmax-buttons" [readonly]="true"/>
+                </div>
+                <div class="flex flex-column mb-3">
+                    <label for="ticketSellingStopFromHour" class="text-l mb-2">Ticket Selling Stop From Hour</label>
+                    <p-inputNumber id="ticketSellingStopFromHour" type="number"
+                        formControlName="ticketSellingStopFromHour" mode="decimal" [styleClass]="'w-full'" [min]="1"
+                        [showButtons]="true" inputId="minmax-buttons" [readonly]="true"/>
+                    <small
+                        *ngIf="programSettingsForm.hasError('ticketSellingHourInvalid') && programSettingsForm.touched"
+                        class="p-error">
+                        Ticket Selling Stop Hour must be less than or equal to the Start Hour.
+                    </small>
+                </div>
+            </div>
+            <div class="flex-1 p-2">
+                <div class="flex flex-column mb-3">
+                    <label for="ticketAvailableFromHour" class="text-l mb-2">Ticket Available From Hour To Request For
+                        Generating Ticket</label>
+                    <p-inputNumber id="ticketAvailableFromHour" type="number" formControlName="ticketAvailableFromHour"
+                        mode="decimal" [styleClass]="'w-full'" [min]="1" [showButtons]="true"
+                        inputId="minmax-buttons" [readonly]="true"/>
+                </div>
+                <div class="flex flex-column mb-3 w-full">
+                    <label for="limitedAvailabilityThreshold" class="text-l mb-2">Limited Availability Threshold</label>
+                    <input id="limitedAvailabilityThreshold" type="text" pInputText
+                        formControlName="limitedAvailabilityThreshold" [min]="1"
+                        oninput="this.value = this.value.replace(/[^0-9.]/g, '');"
+                        (blur)="limitDecimalPlaces('limitedAvailabilityThreshold', 2)" [readonly]="true"/>
+                </div>
+                <div class="flex flex-column mb-3 w-full">
+                    <label for="ticketNumberPrefix" class="text-l mb-2">Ticket Number Prefix</label>
+                    <input type="text" pInputText placeholder="" id="ticketNumberPrefix" type="string" class="w-full"
+                        formControlName="ticketNumberPrefix" [readonly]="true"/>
+                </div>
+                <div class="flex flex-column mb-3 w-full">
+                    <label for="vat" class="text-l mb-2">VAT</label>
+                    <p-inputGroup class="w-full">
+                        <input id="vat" type="text" pInputText formControlName="vat" [min]="0" 
+                            oninput="this.value = this.value.replace(/[^0-9.]/g, '');" [readonly]="true"
+                            (blur)="limitDecimalPlaces('vat', 2)" />
+                        <p-inputGroupAddon><p-checkbox formControlName="isVatPercentage" label="Percentage" 
+                                [readonly]="true" [binary]="true"></p-checkbox></p-inputGroupAddon>
+                    </p-inputGroup>
+                </div>
+                <div class="flex flex-column mb-3 w-full">
+                    <label for="serviceCharge" class="text-l mb-2">Service Charge</label>
+                    <p-inputGroup>
+                        <input id="serviceCharge" type="text" pInputText formControlName="serviceCharge"
+                            oninput="this.value = this.value.replace(/[^0-9.]/g, '');" [readonly]="true"
+                            (blur)="limitDecimalPlaces('serviceCharge', 2)" />
+                        <p-inputGroupAddon>
+                            <p-checkbox formControlName="isServiceChargePercentage" [binary]="true" [readonly]="true"
+                                label="Percentage"></p-checkbox>
+                        </p-inputGroupAddon>
+                    </p-inputGroup>
+                </div>
+            </div>
+        </div>
+        <!-- <div class="w-4 flex justify-content-start">
+            <p-button [styleClass]="'p-button-primary'" type="submit" [disabled]="programSettingsForm.invalid"
+                label="Update" />
+        </div> -->
+    </form>
+</div>

@@ -1,0 +1,8 @@
+<div class="flex flex-column">
+    <div class="mb-5">
+        <app-event-summary [eventDetails]="eventData"></app-event-summary>
+    </div>
+    <div class="card">
+        <app-gallery-reservation [eventId]="eventId" [eventName]="this.eventData?.name" [eventStringId]="eventStringId"></app-gallery-reservation>
+    </div>
+</div>

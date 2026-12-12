@@ -1,0 +1,203 @@
+<div class="w-full card">
+    <div class="align-items-center justify-content-center">
+        <h6 class="mb-5">Event Settings</h6>
+    </div>
+    <form [formGroup]="eventSettingsForm" (ngSubmit)="updateSettings()" class="w-full">
+        <div class="flex flex-row gap-8">
+            <div class="flex-1">
+                <!-- <div class="flex flex-column mb-3">
+                  <label for="programSelect" class="text-l mb-2">Select Program</label>
+                  <p-dropdown id="programSelect" formControlName="programId" [options]="programs" optionLabel="name"
+                      placeholder="Select a program" optionValue="id" (onChange)="onProgramChange($event)"
+                      [styleClass]="'min-w-full'" >
+                  </p-dropdown>
+              </div> -->
+                <div class="flex flex-column mb-3">
+                    <label for="allowableMaximumOrderPerUser" class="text-l mb-2">Allowable Maximum Order Per
+                        Event</label>
+                    <p-inputNumber id="allowableMaximumOrderPerUser" type="number"
+                        formControlName="allowableMaximumOrderPerUser" mode="decimal" [styleClass]="'w-full'"
+                        [showButtons]="false" inputId="minmax-buttons" [readonly]="true"
+                        pTooltip="Define the maximum number of ticket orders allowed per event for a single user."
+                        tooltipPosition="top" />
+                    <small
+                        *ngIf="eventSettingsForm.get('allowableMaximumOrderPerUser')?.hasError('negativeValue') && eventSettingsForm.get('allowableMaximumOrderPerUser')?.touched"
+                        class="p-error">
+                        Negative values are not allowed.
+                    </small>
+                </div>
+                <div class="flex flex-column mb-3">
+                    <label for="allowableMaximumSeatPerOrder" class="text-l mb-2">Allowable Maximum Seat Per
+                        Event</label>
+                    <p-inputNumber id="allowableMaximumSeatPerOrder" type="number"
+                        formControlName="allowableMaximumSeatPerOrder" mode="decimal" [styleClass]="'w-full'"
+                        [showButtons]="false" inputId="minmax-buttons" [readonly]="true"
+                        pTooltip="Define the maximum number of seats that can be booked per event for a single user."
+                        tooltipPosition="top" />
+                    <small
+                        *ngIf="eventSettingsForm.get('allowableMaximumSeatPerOrder')?.hasError('negativeValue') && eventSettingsForm.get('allowableMaximumSeatPerOrder')?.touched"
+                        class="p-error">
+                        Negative values are not allowed.
+                    </small>
+                </div>
+                <div class="flex flex-column mb-3">
+                    <label for="ticketSellingStartFromHourText" class="text-l mb-2">Ticket Selling Start From</label>
+                    <input type="text" class="p-inputtext p-component w-full"
+                        formControlName="ticketSellingStartFromHourText"
+                        pTooltip="Define the number of hours before the event when ticket sales begin (e.g. 1w 2d 3h 30m)."
+                        tooltipPosition="top" placeholder="e.g. 1w 2d 3h 30m" />
+
+                    <small
+                        *ngIf="eventSettingsForm.get('ticketSellingStartFromHourText')?.hasError('invalidFormat') && eventSettingsForm.get('ticketSellingStartFromHourText')?.touched"
+                        class="p-error">
+                        Invalid format. Use values like 1w 3d 4h 30m.
+                    </small>
+                </div>
+
+                <div class="flex flex-column mb-3">
+                    <label for="ticketSellingStopFromHourText" class="text-l mb-2">Ticket Selling Stop From</label>
+                    <input id="ticketSellingStopFromHourText" type="text" class="p-inputtext p-component w-full"
+                        formControlName="ticketSellingStopFromHourText"
+                        pTooltip="Define the number of hours before the event when ticket sales close. Ticket Selling Stop Hour must be less than the Event End hour (e.g. 1w 2d 3h 30m)."
+                        tooltipPosition="top" placeholder="e.g. 1w 2d 3h 30m" />
+
+                    <small *ngIf="eventSettingsForm.hasError('ticketSellingHourInvalid') && eventSettingsForm.touched"
+                        class="p-error">
+                        Stop hour must be greater than Start hour.
+                    </small>
+                    <small *ngIf="eventSettingsForm.hasError('sameSellingHours') && eventSettingsForm.touched"
+                        class="p-error">
+                        Start and Stop hours cannot be the same.
+                    </small>
+                    <small
+                        *ngIf="eventSettingsForm.get('ticketSellingStopFromHourText')?.hasError('invalidFormat') && eventSettingsForm.get('ticketSellingStopFromHourText')?.touched"
+                        class="p-error">
+                        Invalid format. Use values like 1w 2d 3h 30m.
+                    </small>
+                </div>
+
+                <div class="flex flex-column mb-3">
+                    <label for="ticketAvailableFromHourText" class="text-l mb-2">
+                        Ticket Available From Hour To Request For Generating Ticket
+                    </label>
+                    <input id="ticketAvailableFromHourText" type="text" class="p-inputtext p-component w-full"
+                        formControlName="ticketAvailableFromHourText"
+                        pTooltip="Define the number of hours before the event when tickets will be generated by the system (e.g. 1w 2d 3h 30m)."
+                        tooltipPosition="top" placeholder="e.g. 1w 2d 3h 30m" />
+
+                    <small
+                        *ngIf="eventSettingsForm.hasError('availabilityExceedsStartHour') && eventSettingsForm.touched"
+                        class="p-error">
+                        "Available From Hour" must be less than or equal to "Start Hour".
+                    </small>
+                    <small
+                        *ngIf="eventSettingsForm.get('ticketAvailableFromHourText')?.hasError('invalidFormat') && eventSettingsForm.get('ticketAvailableFromHourText')?.touched"
+                        class="p-error">
+                        Invalid format. Use values like 1w 2d 3h 30m.
+                    </small>
+                </div>
+
+            </div>
+            <div class="flex-1 p-2">
+                <!-- <div class="flex flex-column mb-3 w-full">
+                    <label for="paymentGateway" class="text-l mb-2">Payment Gateway</label>
+                    <input type="text"
+                           pInputText
+                           id="paymentGateway"
+                           value="DgePay"
+                           [readonly]="true"
+                           class="w-full"
+                           pTooltip="Payment gateway to process transactions."
+                           tooltipPosition="top" />
+                </div> -->
+
+                <div class="flex flex-column mb-3 w-full">
+                    <label for="limitedAvailabilityThreshold" class="text-l mb-2">Limited Availability Threshold</label>
+                    <input id="limitedAvailabilityThreshold" type="text" pInputText
+                        formControlName="limitedAvailabilityThreshold"
+                        oninput="this.value = this.value.replace(/[^0-9.-]/g, '');"
+                        (blur)="limitDecimalPlaces('limitedAvailabilityThreshold', 2)" [readonly]="true"
+                        pTooltip="Define a threshold to indicate when ticket availability is considered limited, creating urgency for users."
+                        tooltipPosition="top" />
+                    <small
+                        *ngIf="eventSettingsForm.get('limitedAvailabilityThreshold')?.hasError('negativeValue') && eventSettingsForm.get('limitedAvailabilityThreshold')?.touched"
+                        class="p-error">
+                        Negative values are not allowed.
+                    </small>
+                </div>
+                <div class="flex flex-column mb-3 w-full">
+                    <label for="ticketNumberPrefix" class="text-l mb-2">Ticket Number Prefix</label>
+                    <input type="text" pInputText placeholder="" id="ticketNumberPrefix" type="string" class="w-full"
+                        formControlName="ticketNumberPrefix" [readonly]="true"
+                        pTooltip="Assign a prefix to ticket numbers for easy identification and categorization."
+                        tooltipPosition="top" />
+                    <small *ngIf="eventSettingsForm.hasError('ticketPrefixInvalid')" class="p-error">
+                        Ticket prefix must be up to 5 alphabetic characters only.
+                    </small>
+                </div>
+                <div class="flex flex-column mb-3 w-full">
+                    <label for="vat" class="text-l mb-2">VAT</label>
+                    <p-inputGroup class="w-full">
+                        <input id="vat" type="text" pInputText formControlName="vat"
+                            oninput="this.value = this.value.replace(/[^0-9.-]/g, '');" [readonly]="true"
+                            pTooltip="Define the VAT percentage applied to ticket sales, with an option to toggle between percentage or fixed amount."
+                            tooltipPosition="top" (blur)="limitDecimalPlaces('vat', 2)" />
+                        <p-inputGroupAddon><p-checkbox formControlName="isVatPercentage" label="Percentage"
+                                [readonly]="false" [binary]="true"></p-checkbox></p-inputGroupAddon>
+                    </p-inputGroup>
+                    <small *ngIf="eventSettingsForm.hasError('vatPercentageTooHigh')" class="p-error">
+                        VAT percentage must be below 100%.
+                    </small>
+                    <small *ngIf="eventSettingsForm.hasError('vatFlatTooHigh')" class="p-error">
+                        VAT flat amount must be less than the base price.
+                    </small>
+                    <small
+                        *ngIf="eventSettingsForm.get('vat')?.hasError('negativeValue') && eventSettingsForm.get('vat')?.touched"
+                        class="p-error">
+                        Negative values are not allowed.
+                    </small>
+                </div>
+                <div class="flex flex-column mb-3 w-full">
+                    <label for="serviceCharge" class="text-l mb-2">Service Charge</label>
+                    <p-inputGroup>
+                        <input id="serviceCharge" type="text" pInputText formControlName="serviceCharge"
+                            oninput="this.value = this.value.replace(/[^0-9.-]/g, '');" [readonly]="true"
+                            pTooltip="Define the service charge applied to ticket sales, with an option to toggle between percentage or fixed amount."
+                            tooltipPosition="top" (blur)="limitDecimalPlaces('serviceCharge', 2)" />
+                        <p-inputGroupAddon>
+                            <p-checkbox formControlName="isServiceChargePercentage" [binary]="true" [readonly]="false"
+                                label="Percentage"></p-checkbox>
+                        </p-inputGroupAddon>
+                    </p-inputGroup>
+                    <small *ngIf="eventSettingsForm.hasError('servicePercentageTooHigh')" class="p-error">
+                        Service charge percentage must be less than 100%.
+                    </small>
+                    <small *ngIf="eventSettingsForm.hasError('serviceFlatTooHigh')" class="p-error">
+                        Service charge amount must be less than the base price.
+                    </small>
+                    <small
+                        *ngIf="eventSettingsForm.get('serviceCharge')?.hasError('negativeValue') && eventSettingsForm.get('serviceCharge')?.touched"
+                        class="p-error">
+                        Negative values are not allowed.
+                    </small>
+                </div>
+                <div class="flex flex-column w-full">
+                    <label for="vat" class="text-l mb-2">VAT Inclusive</label>
+                    <p-inputGroup class="w-full">
+                        <p-inputGroupAddon>
+                            <p-checkbox formControlName="isVatInclusive" label="Inclusive" [readonly]="false"
+                                [binary]="true"
+                                pTooltip="When unchecked, Exclusive VAT applies and VAT is added at checkout. When checked, Inclusive VAT applies and VAT is included in the displayed ticket price."
+                                tooltipPosition="top">
+                            </p-checkbox>
+                        </p-inputGroupAddon>
+                    </p-inputGroup>
+                </div>
+            </div>
+        </div>
+        <div class="w-4 flex justify-content-start">
+            <p-button [styleClass]="'p-button-primary'" type="submit" [disabled]="eventSettingsForm.invalid"
+                label="Update" />
+        </div>
+    </form>
+</div>

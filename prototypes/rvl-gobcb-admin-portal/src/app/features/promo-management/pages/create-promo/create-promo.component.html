@@ -1,0 +1,227 @@
+<div>
+    <div class="flex justify-content-between align-items-center">
+        <div class="flex flex-column gap-2 ">
+            <div class="text-4xl text-black-alpha-90">{{isUpdateMode ? 'Update Promo' : 'Create Promo'}}</div>
+            <div class="flex flex-wrap justify-content-start">
+                <div class="mr-2 cursor-pointer" [routerLink]="'/promo-management'">
+                    Promo Management
+                </div>
+                <div class="mr-2">
+                    <i class="pi pi-angle-right p-1"></i>
+                </div>
+                <div class="mb-2">
+                    {{isUpdateMode ? 'Update Promo' : 'Create Promo'}}
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="card">
+        <form [formGroup]="promoForm" (ngSubmit)="onSubmit()">
+            <div class="flex flex-column">
+                <div class="flex flex-column gap-3 mb-4">
+                    <div class="flex gap-4">
+                        <div class="w-full ">
+                            <label for="promoName" class="text-lg">Promo Name<span class="text-red-400">*</span></label>
+                            <span class="">
+                                <input pInputText formControlName="promoName" placeholder="Enter promo name"
+                                    class="w-full h-auto mt-1" (input)="preventLeadingWhitespace($event, 'promoName')">
+                                <small class="p-error block"
+                                    *ngIf="promoForm.get('promoName')?.invalid && promoForm.get('promoName')?.touched">
+                                    <span *ngIf="promoForm.get('promoName')?.errors?.['required']">Promo name is
+                                        required.</span>
+                                </small>
+                            </span>
+                        </div>
+                        <div class="w-full custom-container">
+                            <label for="promoCode" class="text-lg">Promo Code<span class="text-red-400">*</span></label>
+                            <span class="">
+                                <input pInputText formControlName="promoCode" placeholder="Enter promo code"
+                                    class="w-full h-auto mt-1" (keydown)="preventSpaces($event)" (input)="preventLeadingWhitespace($event, 'promoCode')">
+                                <small class="p-error block"
+                                    *ngIf="promoForm.get('promoCode')?.invalid && promoForm.get('promoCode')?.touched">
+                                    <span *ngIf="promoForm.get('promoCode')?.errors?.['required']">Promo code is required.</span>
+                                    <span *ngIf="promoForm.get('promoCode')?.errors?.['alphanumeric']">Promo code must contain only letters and numbers.</span>
+                                </small>
+                            </span>
+                        </div>
+                    </div>
+                    <div class="flex gap-4">
+                        <div class="w-full">
+                            <label for="discountType" class="text-lg">Discount Type<span
+                                    class="text-red-400">*</span></label>
+                            <span class="">
+                                <p-dropdown formControlName="discountType" placeholder="Enter discount type"
+                                    [options]="discountTypes" [styleClass]="'min-w-full mt-1'" [showClear]="true" ></p-dropdown>
+                            </span>
+                            <small class="p-error block"
+                                *ngIf="promoForm.get('discountType')?.invalid && promoForm.get('discountType')?.touched">
+                                <span *ngIf="promoForm.get('discountType')?.errors?.['required']">Discount type is
+                                    required.</span>
+                            </small>
+                        </div>
+                        <div class="w-full">
+                            <label for="discountValue" class="text-lg">Discount Value<span
+                                    class="text-red-400">*</span></label>
+                            <span class="">
+                                <input pInputText formControlName="discountValue" placeholder="Enter discount value"
+                                    class="w-full mt-1" (input)="onValueInput($event, 'discountValue')">
+                                <small class="p-error block"
+                                    *ngIf="promoForm.get('discountValue')?.invalid && promoForm.get('discountValue')?.touched">
+                                    <span *ngIf="promoForm.get('discountValue')?.errors?.['required']">Discount value is required.</span>
+                                    <span *ngIf="promoForm.get('discountValue')?.errors?.['invalidPercentage']">Discount value must be less than 100 for percentage type.</span>
+                                </small>
+                            </span>
+                        </div>
+                    </div>
+                    <div class="flex gap-4">
+                        <div class="w-full">
+                            <label for="dateRange" class="text-lg">Enter Start and End Date<span
+                                    class="text-red-400">*</span></label>
+                            <span class="">
+                                <p-calendar formControlName="dateRange" placeholder="Enter a date range"
+                                    [minDate]="minDate" selectionMode="range" [showIcon]="true" [iconDisplay]="'input'"
+                                    [showTime]="true" hourFormat="12" [styleClass]="'min-w-full mt-1'"
+                                    appendTo="body"></p-calendar>
+                                <small class="p-error block"
+                                    *ngIf="promoForm.get('dateRange')?.invalid && promoForm.get('dateRange')?.touched">
+                                    <span *ngIf="promoForm.get('dateRange')?.errors?.['required']">Start and end date is
+                                        required.</span>
+                                </small>
+                            </span>
+                        </div>
+                        <div class="w-full">
+                            <label for="totalUsage" class="text-lg">Total Usages<span
+                                    class="text-red-400">*</span></label>
+                            <span class="">
+                                <input pInputText formControlName="totalUsage" placeholder="Enter total usages"
+                                    class="w-full mt-1" (input)="onValueInput($event,'totalUsage')">
+                                <small class="p-error block"
+                                    *ngIf="promoForm.get('totalUsage')?.invalid && promoForm.get('totalUsage')?.touched">
+                                    <span *ngIf="promoForm.get('totalUsage')?.errors?.['required']">Total usages is
+                                        required.</span>
+                                </small>
+                            </span>
+                        </div>
+                    </div>
+                    <div class="flex gap-4">
+                        <div class="w-full">
+                            <label for="limitPerUser" class="text-lg">Limit Per User<span
+                                    class="text-red-400">*</span></label>
+                            <span class="">
+                                <input pInputText formControlName="limitPerUser" placeholder="Enter limit per user"
+                                    class="min-w-full mt-1" (input)="onValueInput($event,'limitPerUser')">
+                                <small class="p-error block"
+                                    *ngIf="promoForm.get('limitPerUser')?.invalid && promoForm.get('limitPerUser')?.touched">
+                                    <span *ngIf="promoForm.get('limitPerUser')?.errors?.['required']">Limit per user is
+                                        required.</span>
+                                </small>
+                            </span>
+                        </div>
+                        <div class="w-full">
+                            <div class="w-full flex justify-content-between">
+                                <div class="flex-grow" style="flex-basis: 93%;">
+                                    <label for="discountAppliedTo" class="text-lg">Promo Applicable For<span
+                                            class="text-red-400">*</span></label>
+                                    <span class="">
+                                        <p-dropdown formControlName="discountAppliedTo"
+                                            [options]="discountAppliedToOptions" placeholder="Promo Applicable For*"
+                                            [styleClass]="'min-w-full mt-1'"  [showClear]="true" 
+                                            [disabled]="!discountTypes || discountTypes.length === 0"></p-dropdown>
+                                    </span>
+                                    <small class="p-error block"
+                                        *ngIf="promoForm.get('discountAppliedTo')?.invalid && promoForm.get('discountAppliedTo')?.touched">
+                                        <span *ngIf="promoForm.get('discountAppliedTo')?.errors?.['required']">Promo
+                                            applicable for is required.</span>
+                                    </small>
+                                </div>
+                                <div class="flex-shrink"
+                                    style="flex-basis: 7%; display: flex; align-items: center; justify-content: center;">
+                                    <i class="pi pi-info-circle mt-4 ml-2" pTooltip="{{ getDiscountAppliedTooltip() }}"
+                                        tooltipPosition="top"
+                                        style="background-color: black; color: white; font-size: 1.5rem; padding: 1px; border-radius: 50%;"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-2">
+                    <h6 class="py-2">Promo Assign Configuration</h6>
+                    <div class="flex flex-column">
+                        <div class="flex gap-4">
+                            <div class="w-full">
+                                <label for="assignTo" class="text-lg">Assign Type<span
+                                        class="text-red-400">*</span></label>
+                                <span class="">
+                                    <p-dropdown formControlName="assignTo" [options]="assignToOptions"
+                                        [styleClass]="'min-w-full mt-1'"
+                                        placeholder="Select an assign type"></p-dropdown>
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="flex gap-4 mt-2" *ngIf="promoForm.value.assignTo === 'Event'">
+                            <div class="w-full mt-1">
+                                <label for="event" class="text-lg">Select Events<span
+                                        class="text-red-400">*</span></label>
+                                <span class="">
+                                    <p-multiSelect formControlName="event" [options]="eventOptions" display="chip"
+                                        placeholder="Select event / events" class="custom-multiselect" [maxSelectedLabels]="10"
+                                        [styleClass]="'min-w-full mt-1'"></p-multiSelect>
+                                    <small class="p-error block"
+                                        *ngIf="promoForm.get('event')?.invalid && promoForm.get('event')?.touched">
+                                        <span *ngIf="promoForm.get('event')?.errors?.['required']">Please select at
+                                            least one event</span>
+                                    </small>
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-column mt-3" *ngIf="promoForm.value.assignTo === 'Gallery'">
+                            <div class="flex gap-4 mt-2 mb-1">
+                                <div class="w-full">
+                                    <label for="event" class="text-lg">Select Events<span
+                                            class="text-red-400">*</span></label>
+                                    <span class="">
+                                        <p-multiSelect formControlName="event" [options]="eventOptions" display="chip"
+                                            optionLabel="label" optionValue="value" [filter]="true" class="custom-multiselect"
+                                            (onChange)="onEventSelect($event.value)" [maxSelectedLabels]="10"
+                                            selectedItemsLabel="{0} Selected" placeholder="Select event / events"
+                                            [styleClass]="'min-w-full'"></p-multiSelect>
+                                        <small class="p-error block"
+                                            *ngIf="promoForm.get('event')?.invalid && promoForm.get('event')?.touched">
+                                            <span *ngIf="promoForm.get('event')?.errors?.['required']">Please select at
+                                                least one event</span>
+                                        </small>
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="flex gap-3 mt-2">
+                                <div class="w-full">
+                                    <label for="gallery" class="text-lg">Select Gallery<span
+                                            class="text-red-400">*</span></label>
+                                    <span class="">
+                                        <p-multiSelect formControlName="gallery" [options]="galleryOptions" class="custom-multiselect"
+                                            placeholder="Select gallery/galleries" [filter]="true" display="chip"
+                                            [styleClass]="'min-w-full mt-1'"
+                                            selectedItemsLabel="{0} Selected"></p-multiSelect>
+                                        <small class="p-error block"
+                                            *ngIf="promoForm.get('gallery')?.invalid && promoForm.get('gallery')?.touched">
+                                            <span *ngIf="promoForm.get('gallery')?.errors?.['required']">Please select
+                                                at least one gallery</span>
+                                        </small>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-4 flex justify-content-end gap-2">
+                    <button type="button" pButton label="Discard" icon="pi pi-times" class="p-button-secondary"
+                        (click)="onDiscard()"></button>
+                    <button type="submit" pButton [label]="isUpdateMode ? 'Update Promo' : 'Save Promo'"
+                        icon="pi pi-check" [disabled]="!promoForm.valid" class="p-button-primary"></button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>

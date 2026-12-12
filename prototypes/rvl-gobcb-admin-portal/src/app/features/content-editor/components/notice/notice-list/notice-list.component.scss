@@ -1,0 +1,94 @@
+.order-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2rem;
+  height: 2rem;
+  background: var(--primary-color);
+  color: white;
+  border-radius: 50%;
+  font-weight: 600;
+  font-size: 0.875rem;
+}
+
+:host ::ng-deep .p-inputswitch.p-disabled {
+  opacity: 0.6;
+}
+
+:host ::ng-deep .p-button:disabled {
+  opacity: 0.6;
+}
+
+:host ::ng-deep .p-datatable tr.p-highlight {
+  background: var(--primary-color-text) !important;
+}
+
+.always-shadow {
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1) !important;
+  border-radius: 6px !important;
+  transition: all 0.3s ease !important;
+  
+  &:hover {
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15) !important;
+    transform: translateY(-1px);
+  }
+}
+
+:host ::ng-deep .p-inputswitch-slider {
+  background-color: #e0e0e0 !important;
+}
+
+:host ::ng-deep .p-inputswitch-checked .p-inputswitch-slider {
+  background-color: #015B96 !important;
+}
+
+:host ::ng-deep .p-inputswitch-slider:before {
+  background-color: #ffffff !important;
+}
+
+.banner-button {
+  width: 136px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  padding: 4px 10px;
+  border: 1px solid #919EAB52;
+  border-radius: 8px;
+  background: transparent;
+  opacity: 1;
+  font-size: 12px; 
+  font-weight: 400;
+  color: inherit;
+  outline: none;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  margin-top: 4px;
+}
+
+.banner-button:hover {
+  background-color: rgba(145, 158, 171, 0.08);
+}
+
+.banner-button:focus {
+  outline: 2px solid rgba(145, 158, 171, 0.2);
+  outline-offset: 1px;
+}
+
+.banner-button.active-state {
+  color: #015B96;
+  border-color: #015B96;
+}
+
+.button-icon {
+  font-size: 14px; 
+  flex-shrink: 0;
+}
+
+.button-text {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex: 1;
+}

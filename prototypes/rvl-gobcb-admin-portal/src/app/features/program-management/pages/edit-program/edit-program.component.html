@@ -1,0 +1,62 @@
+<div class="card">
+  <div class="col-12">
+    <form [formGroup]="programForm" (ngSubmit)="submit()">
+      <div class="flex align-items-start justify-content-end flex-wrap mb-3">
+        <div class="col-12">
+          <div class="flex flex-column mb-3">
+            <label class="font-semibold mb-2">Program Name</label>
+            <input pInputText placeholder="Program Name" class="flex-auto" formControlName="name" />
+          </div>
+          <div class="flex flex-column mb-3">
+            <label class="font-semibold mb-2">Short Name</label>
+            <input pInputText placeholder="Short Name" class="flex-auto" formControlName="shortName" />
+          </div>
+          <div class="flex w-full mb-3 gap-4">
+            <div class="flex flex-column w-6 pr-2">
+              <label class="font-semibold mb-2">Program Start Date</label>
+              <p-calendar formControlName="startDateTime" [iconDisplay]="'input'" [showIcon]="true" [showTime]="true"
+                hourFormat="12" placeholder="Select Program Start Date" [styleClass]="'min-w-full'" [showSeconds]="false"></p-calendar>
+            </div>
+            <div class="flex flex-column w-6 pl-2">
+              <label class="font-semibold mb-2">Program End Date<span class="text-red-400"> *</span></label>
+              <p-calendar formControlName="endDateTime" [iconDisplay]="'input'" [showIcon]="true" [showTime]="true" [minDate]="programForm.get('startDateTime')?.value"
+                hourFormat="12" placeholder="Select Program End Date" [styleClass]="'min-w-full'" [showSeconds]="false"></p-calendar>
+              <small class="p-error block"
+                *ngIf="programForm.get('endDateTime')?.invalid && programForm.get('endDateTime')?.dirty">
+                Program End Date is required.
+              </small>
+              <small class="p-error block"
+                    *ngIf="programForm.errors?.endBeforeStart && programForm.get('endDateTime')?.dirty">
+                End date cannot be earlier than start date.
+              </small>
+              <small class="p-error block"
+                    *ngIf="programForm.errors?.endBeforeMaxEvent && programForm.get('endDateTime')?.dirty">
+                Program end date cannot be earlier than the latest event end date ({{ eventsMaxEndDate | date:'short' }}).
+              </small>
+            </div>
+          </div>
+        </div>
+        <div class="col-12 logo mb-2">
+          <h6>Logo</h6>
+          <div class="col-12">
+            <app-image-upload [height]="150" [width]="150" [size]="2" [showRemove]="false"
+              [browseText]="'Select program logo.'" [eventImage]="programImage"
+              [selectedImage]="programDetails?.logo ?? ''" [disabled]="true"></app-image-upload>
+          </div>
+        </div>
+        <div class="col-12">
+          <div class="flex flex-column mb-3">
+            <label class="font-semibold mb-2">Venue Assign</label>
+            <input pInputText [value]="getVenueNames()" [pTooltip]="getVenueNames()" tooltipPosition="top"
+                   class="flex-auto" [disabled]="true" style="text-overflow: ellipsis;" />
+          </div>
+
+        </div>
+        <div>
+          <button pButton type="submit" label="Update" class="p-button-primary"
+            [disabled]="programForm.invalid"></button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>

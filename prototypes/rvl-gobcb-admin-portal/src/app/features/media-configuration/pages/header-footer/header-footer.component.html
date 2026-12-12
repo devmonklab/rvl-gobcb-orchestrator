@@ -1,0 +1,194 @@
+<div class="flex items-center gap-2">
+    <h3 class="text-2xl mb-0">Header & Footer</h3>
+    <div class="flex-shrink" style=" display: flex; align-items: center; justify-content: center;">
+        <i class="pi pi-info-circle text-black cursor-pointer" pTooltip="To upload Header and Footer media content, add the Site's Brand Logo and Powered by Logo using the preview and clear options. 
+          The uploaded logos will be displayed in the header and footer of the user portal." tooltipPosition="top"
+            tooltipStyleClass="custom-tooltip"></i>
+    </div>
+</div>
+<form [formGroup]="headerFooterForm">
+    <div class="grid">
+        <div class="col-6">
+            <div class="card">
+                <h6>Brand Logo</h6>
+                <app-image-upload [height]="120" [width]="120" [size]="1" [key]="1" [showRemove]="true"
+                    (imageRemoved)="removeImage(1)" (fileSelected)="onImageSelected($event,1)"
+                    [browseText]="'Select Brand Logo'" [selectedImage]="selectedBrandImage">
+                </app-image-upload>
+            </div>
+        </div>
+        <div class="col-6">
+            <div class="card">
+                <h6>Powered-by Logo</h6>
+                <app-image-upload [height]="40" [width]="108" [size]="2" [key]="2" [showRemove]="true"
+                    (imageRemoved)="removeImage(2)" (fileSelected)="onImageSelected($event,2)"
+                    [browseText]="'Select Powered-by Logo'" [selectedImage]="selectedPoweredByImage">
+                </app-image-upload>
+            </div>
+        </div>
+    </div>
+
+    <div class="grid">
+        <div class="col-6">
+            <div class="card">
+
+                <section class="flex flex-row justify-content-between">
+                    <div class="flex items-center gap-2">
+                        <h5 class="mb-0">Footer Copyright Text<span class="text-red-400">
+                *</span></h5>
+                        <div class="flex-shrink" style=" display: flex; align-items: center; justify-content: center;">
+                            <i class="pi pi-info-circle text-black cursor-pointer"
+                                pTooltip="© 2024. All rights reserved." tooltipPosition="top"
+                                tooltipStyleClass="custom-tooltip"></i>
+                        </div>
+                    </div>
+                </section>
+                <div class="flex flex-column mb-3">
+                    <input id="title" pInputText placeholder="Title *" aria-describedby="name-help" class="flex-auto"
+                        formControlName="title" />
+                    <small class="p-error block"
+                        *ngIf="headerFooterForm.get('title')?.invalid && headerFooterForm.get('title')?.dirty">
+                        <span *ngIf="headerFooterForm.get('title')?.errors?.['required']">
+                            Title is required.
+                        </span>
+                        <span *ngIf="headerFooterForm.get('title')?.errors?.['maxlength']">
+                            Title must not exceed 40 characters.
+                        </span>
+                    </small>
+                </div>
+            </div>
+        </div>
+        <div class="col-6">
+            <div class="card">
+                <h5>Contact Details</h5>
+                <div class="flex flex-column mb-3">
+                    <div class="flex items-center gap-2">
+                        <div class="flex-grow" style="flex-basis: 93%;">
+                            <input id="phoneNumber" pInputText placeholder="Phone Number" aria-describedby="name-help"
+                                class="min-w-full" formControlName="phoneNumber" />
+                        </div>
+                        <div class="flex-shrink"
+                            style="flex-basis: 7%; display: flex; align-items: center; justify-content: center;">
+                            <i class="pi pi-info-circle text-black cursor-pointer"
+                                pTooltip="RVL’s customer service or support hotline number." tooltipPosition="top"
+                                tooltipStyleClass="custom-tooltip"></i>
+                        </div>
+                    </div>
+                    <small class="p-error block"
+                        *ngIf="headerFooterForm.get('phoneNumber')?.invalid && headerFooterForm.get('phoneNumber')?.dirty">
+                        <!-- <span *ngIf="headerFooterForm.get('phoneNumber')?.errors?.['maxlength']">
+                            Phone Number must not exceed 11 characters.
+                        </span> -->
+                    </small>
+                </div>
+                <div class="flex flex-column mb-3">
+                    <div class="flex items-center gap-2">
+                        <div class="flex-grow" style="flex-basis: 93%;">
+                            <input id="email" pInputText placeholder="Email" aria-describedby="name-help"
+                                class="flex-auto" class="min-w-full" formControlName="email" />
+                        </div>
+                        <div class="flex-shrink"
+                            style="flex-basis: 7%; display: flex; align-items: center; justify-content: center;">
+                            <i class="pi pi-info-circle text-black cursor-pointer"
+                                pTooltip="RVL’s support, inquiries, or admin email." tooltipPosition="top"
+                                tooltipStyleClass="custom-tooltip"></i>
+                        </div>
+                    </div>
+                    <small class="p-error block"
+                        *ngIf="headerFooterForm.get('email')?.invalid && headerFooterForm.get('email')?.dirty">
+                        <span *ngIf="headerFooterForm.get('email')?.errors?.['maxlength']">
+                            Phone Number must not exceed 11 characters.
+                        </span>
+                    </small>
+                </div>
+                <div class="flex flex-column mb-3">
+                    <div class="flex items-center gap-2">
+                        <div class="flex-grow" style="flex-basis: 93%;">
+                            <input id="officeAddress" pInputText placeholder="Office Address" class="flex-auto"
+                                class="min-w-full" formControlName="officeAddress" />
+                        </div>
+                        <div class="flex-shrink"
+                            style="flex-basis: 7%; display: flex; align-items: center; justify-content: center;">
+                            <i class="pi pi-info-circle text-black cursor-pointer" pTooltip="RVL’s office location."
+                                tooltipPosition="top" tooltipStyleClass="custom-tooltip"></i>
+                        </div>
+                    </div>
+                    <small class="p-error block"
+                        *ngIf="headerFooterForm.get('officeAddress')?.invalid && headerFooterForm.get('officeAddress')?.dirty">
+                        <span *ngIf="headerFooterForm.get('officeAddress')?.errors?.['maxlength']">
+                            Office Address must not exceed 40 characters.
+                        </span>
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h5>Social Media Links</h5>
+        <div class="grid">
+            <div class="col-6">
+                <div class="field grid">
+                    <div class="col-12">
+                        <div class="p-input-icon-left w-full">
+                            <i class="pi pi-facebook" style="color: #1da1f2;"></i>
+                            <input id="facebookUrl" placeholder="FaceBook" type="text" formControlName="facebookUrl"
+                                pInputText class="w-full pl-9" (input)="preventLeadingWhitespace($event)" />
+                        </div>
+                        <div *ngIf="headerFooterForm.get('facebookUrl')?.invalid && headerFooterForm.get('facebookUrl')?.touched"
+                            class="text-red-600 mt-1">
+                            Please enter a valid Facebook URL
+                        </div>
+                    </div>
+                </div>
+                <div class="field grid">
+                    <div class="col-12">
+                        <div class="p-input-icon-left w-full">
+                            <i class="pi pi-twitter" style="color: #1da1f2;"></i>
+                            <input id="twitterUrl" placeholder="Twitter/X" type="text" formControlName="twitterUrl"
+                                pInputText class="w-full pl-9" (input)="preventLeadingWhitespace($event)" />
+                        </div>
+
+                        <div *ngIf="headerFooterForm.get('twitterUrl')?.invalid && headerFooterForm.get('twitterUrl')?.touched"
+                            class="text-red-600 mt-1">
+                            Please enter a valid Twitter URL
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-6">
+                <div class="field grid">
+                    <div class="col-12">
+                        <div class="p-input-icon-left w-full">
+                            <i class="pi pi-instagram" style="color: #E4405F;"></i>
+                            <input id="instagramUrl" placeholder="Instagram" type="text" formControlName="instagramUrl"
+                                pInputText class="w-full pl-9" (input)="preventLeadingWhitespace($event)" />
+                        </div>
+                        <div *ngIf="headerFooterForm.get('instagramUrl')?.invalid && headerFooterForm.get('instagramUrl')?.touched"
+                            class="text-red-600 mt-1">
+                            Please enter a valid Instagram URL
+                        </div>
+                    </div>
+                </div>
+                <div class="field grid">
+                    <div class="col-12">
+                        <div class="p-input-icon-left w-full">
+                            <i class="pi pi-linkedin" style="color: #1da1f2;"></i>
+                            <input id="linkedInUrl" placeholder="LinkedIn" type="text" formControlName="linkedInUrl"
+                                pInputText class="w-full pl-9" (input)="preventLeadingWhitespace($event)" />
+                        </div>
+                        <div *ngIf="headerFooterForm.get('linkedInUrl')?.invalid && headerFooterForm.get('linkedInUrl')?.touched"
+                            class="text-red-600 mt-1">
+                            Please enter a valid LinkedIn URL
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <button pButton class="p-button-primary" type="button" label="Save Changes" [disabled]="headerFooterForm.invalid || isUpdateDisabled"
+        (keydown.enter)="updateHeaderFooter()" (click)="updateHeaderFooter()">
+    </button>
+</form>

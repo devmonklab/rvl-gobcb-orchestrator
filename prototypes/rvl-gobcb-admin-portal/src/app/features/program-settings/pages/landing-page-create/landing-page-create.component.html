@@ -1,0 +1,111 @@
+<div class="card">
+  <div class="col-12">
+    <form [formGroup]="landingForm">
+      <div class="flex align-items-start flex-wrap mb-3">
+        <div class="col-6 p-0">
+          @if (false) {
+          <div class="flex flex-column mb-3">
+            <label for="programId" class="font-semibold mb-2">Program Id<span class="text-red-400"> *</span></label>
+            <span class="w-full">
+              <p-dropdown placeholder="Program Id" class="block" [options]="programList" autoWidth="true"
+                optionLabel="name" optionValue="id" formControlName="programId" [styleClass]="'min-w-full'">
+              </p-dropdown>
+            </span>
+          </div>
+          }
+          <div class="flex flex-column mb-3">
+            <label for="type" class="font-semibold mb-2">Type<span class="text-red-400"> *</span></label>
+            <span class="w-full">
+              <p-dropdown placeholder="Select Type" class="block" [options]="landingPageType" autoWidth="true"
+                          optionLabel="label" optionValue="value" formControlName="type" [styleClass]="'min-w-full'"
+                          (onChange)="onDropdownChange($event)">
+              </p-dropdown>
+            </span>
+            <small class="p-error block" *ngIf="landingForm.get('type')?.invalid && landingForm.get('type')?.dirty">
+              Type is required
+            </small>
+          </div>
+          @if(landingForm.value.type=='Banner')
+          {
+            <div class="flex flex-column mb-3">
+            <label for="title" class="font-semibold mb-2">Title</label>
+            <input pInputText placeholder="Title" aria-describedby="name-help" class="flex-auto"
+              formControlName="title" />
+              <small class="p-error block"
+                *ngIf="landingForm.get('title')?.invalid && landingForm.get('title')?.dirty">
+                <span *ngIf="landingForm.get('title')?.errors?.['maxlength']">Title must not exceed 40 characters.</span>
+              </small>
+          </div>
+          <div class="flex flex-column mb-3">
+            <label for="description" class="font-semibold mb-2">Description</label>
+            <input pInputText placeholder="Enter Description" aria-describedby="name-help" class="flex-auto"
+              formControlName="description" />
+              <small class="p-error block"
+              *ngIf="landingForm.get('description')?.invalid && landingForm.get('description')?.dirty">
+              <span *ngIf="landingForm.get('description')?.errors?.['maxlength']">Description must not exceed 110 characters.</span>
+            </small>
+          </div>
+
+          <div class="flex flex-column mb-3">
+            <label for="actionUrl" class="font-semibold mb-2">Action Url</label>
+            <input pInputText placeholder="Enter Action Url" aria-describedby="name-help" class="flex-auto"
+              formControlName="actionUrl" />
+          </div>
+          }
+          @if(landingForm.value.type!='Advertisement')
+            {
+          <div class="flex flex-column mb-3">
+            <label for="displayOrder" class="font-semibold mb-2">Display Order<span class="text-red-400"> *</span></label>
+              <p-inputNumber id="displayOrder" formControlName="displayOrder" mode="decimal" [styleClass]="'w-full'"
+                [useGrouping]="false"/>
+            <div
+              *ngIf="landingForm.get('displayOrder')?.invalid && (landingForm.get('displayOrder')?.dirty || landingForm.get('displayOrder')?.touched)">
+              <small class="p-error" *ngIf="landingForm.get('displayOrder')?.errors?.['invalidBannerOrder']">
+                Display order should be between 1-6.
+              </small>
+              <small class="p-error" *ngIf="landingForm.get('displayOrder')?.errors?.['invalidGraffitiOrder']">
+                Display order should be between 1-4.
+              </small>
+            </div>
+          </div>
+            }
+          <div class="flex align-items-center mb-3">
+            <p-checkbox formControlName="isPublished" [binary]="true" inputId="ny" class="pr-3" />
+            <label for="isPublished" class="font-semibold mb-2">Published</label>
+          </div>
+
+        </div>
+  <div class="col-6">
+    @if(landingForm.value.type)
+    {
+          <div class="mb-3">
+            <app-image-upload
+            [height]="minHeight"
+            [width] = "minWidth"
+            [size]="selectedSize"
+            [key]="componentKey"
+            (fileSelected)="onImageSelected($event,1)" [browseText]="'Select image.'"
+            [eventImage]="noImageAvailable" [selectedImage]="imageUrl">
+            </app-image-upload>
+          </div>
+
+
+          <app-image-upload
+            [hidden]="landingForm.value.type != labelSponsor"
+            [height]="72"
+            [width]="234"
+            [size]="1"
+            [key]="componentKeyThumb"
+            (fileSelected)="onImageSelected($event,2)" [browseText]="'Select thumbnail image.'"
+            [eventImage]="noThumbnailImageAvailable" [selectedImage]="thumbnailUrl">
+          </app-image-upload>
+  }
+        </div>
+        <div>
+          <button pButton [label]="landingPageId == 0 ? 'Create' : 'Update'" (click)="submit()" class="p-button-primary"
+            (keydown.enter)="submit()" [disabled]="landingForm.invalid"></button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>

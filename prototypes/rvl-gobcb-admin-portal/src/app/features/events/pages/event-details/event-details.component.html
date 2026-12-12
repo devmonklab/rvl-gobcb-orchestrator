@@ -1,0 +1,27 @@
+<div class="flex flex-column">
+    <div class="mb-5">
+        <app-event-summary [eventDetails]="eventData"></app-event-summary>
+    </div>
+    <div class="card">
+        <p-tabView [(activeIndex)]="activeTabIndex">
+            <p-tabPanel header="Gallery Update">
+                <app-gallery-update [eventId]="eventId"></app-gallery-update>
+            </p-tabPanel>
+            <p-tabPanel header="Event Update">
+                <app-event-create [eventId]="eventId" (eventData)="loadData($event)"></app-event-create>
+            </p-tabPanel>
+            <p-tabPanel header="Event Settings">
+                <app-event-settings [eventId]="eventId"></app-event-settings>
+            </p-tabPanel>
+            <p-tabPanel header="Ticket Checker Assign">
+                <app-event-ticket-checker-gate [eventId]="eventId"></app-event-ticket-checker-gate>
+            </p-tabPanel>
+            <p-tabPanel header="Raffle Draw Winners">
+                <app-raffle-draw [eventId]="eventId"></app-raffle-draw>
+            </p-tabPanel>
+            <p-tabPanel header="Activity Log">
+                <app-event-activity-log [eventId]="eventId"></app-event-activity-log>
+            </p-tabPanel>
+        </p-tabView>
+    </div>
+</div>

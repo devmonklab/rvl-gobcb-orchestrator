@@ -1,0 +1,127 @@
+<div class="flex justify-content-between align-items-center">
+    <div class="flex flex-column gap-2 py-2">
+        <div class="text-4xl text-black-alpha-90">Ticket Checkers</div>
+        <div class="flex flex-wrap justify-content-start">
+            <div class="mr-2 cursor-pointer">
+                Users
+            </div>
+            <div class="mr-2">
+                <i class="pi pi-angle-right p-1"></i>
+            </div>
+            <div>
+                Ticket Checker
+            </div>
+        </div>
+    </div>
+    <div>
+        <button pButton pRipple class="p-button-primary h-3rem" (click)="showDialog()">
+            <i class="pi pi-plus px-2"></i> Create Ticket Checker
+        </button>
+    </div>
+</div>
+
+<div class="card">
+    <section class="flex flex-row justify-content-between">
+        <div>
+            <h3 class="text-2xl">Ticket Checkers</h3>
+        </div>
+        <div class="flex flex-row justify-content-end gap-3">
+            <div class="flex flex-row justify-content-between h-3rem">
+                <span class="p-input-icon-left">
+                    <i class="pi pi-search"></i>
+                    <input pInputText type="text" #filter (input)="onGlobalFilter(dt2, $event)"
+                        placeholder="Search by name ..." class="w-full" />
+                </span>
+            </div>
+        </div>
+    </section>
+
+    <p-table #dt2 [value]="ticketCheckerList" [paginator]="true" [rows]="queryModel.pageSize"
+        [rowsPerPageOptions]="[10, 20, 30, 50, 100]" [totalRecords]="totalSize" [globalFilterFields]="['name']"
+        [showCurrentPageReport]="true" currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries">
+
+        <ng-template pTemplate="header">
+            <tr>
+                <th scope="col" pSortableColumn="name"> Ticket Checker Name <p-sortIcon field="name"></p-sortIcon></th>
+                <th scope="col">Phone</th>
+                <!-- <th scope="col">Email</th> -->
+                <th scope="col">Active</th>
+                <th scope="col" class="text-center">Action</th>
+            </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-i="rowIndex" let-ticketCheckerInfo>
+            <tr>
+                <td class="ml-1">{{ ticketCheckerInfo.name }}</td>
+                <td>{{ ticketCheckerInfo.phone }}</td>
+                <!-- <td>{{ ticketCheckerInfo.email }}</td> -->
+                <td>
+                    <p-tag [value]="ticketCheckerInfo.isActive ? 'Yes' : 'No'" [style]="ticketCheckerInfo.isActive
+                                ? { background: '#12B76A29', color: '#027A48', width: '60px' }
+                                : { background: '#FDA71229', color: '#C56A09', width: '60px' }"></p-tag>
+                </td>
+                <td  class="flex justify-content-center flex-wrap text-center">
+                    <button pButton (click)="currentRequestData = ticketCheckerInfo; menu.toggle($event); menuInit();"
+                        (keydown.enter)="currentRequestData = ticketCheckerInfo; menu.toggle($event); menuInit();"
+                        class="p-button-primary" icon="pi pi-bars" label="Action"></button>
+                </td>
+            </tr>
+        </ng-template>
+    </p-table>
+</div>
+
+<p-menu #menu [model]="items" [popup]="true" (onShow)="true"></p-menu>
+
+<p-overlayPanel #op [showCloseIcon]="false" [style]="{ width: '450px' }">
+
+</p-overlayPanel>
+
+
+
+<p-dialog [header]="editForm ? 'Update Ticket Checker' : 'Create Ticket Checker'" [modal]="true" [(visible)]="ticketCheckerVisibleForm" [closable]="false"
+    [styleClass]="'w-3'">
+    <span class="p-text-secondary block mb-4">{{ editForm ? 'Update ticket checker information.' : 'Add ticket checker information.' }}</span>
+    <form [formGroup]="ticketCheckerForm">
+        <div class="flex flex-column mb-4">
+            <label for="name" class="font-semibold mb-2">Name<span class="text-red-400">*</span></label>
+            <input pInputText id="name" class="flex-auto" type="text" autocomplete="off" formControlName="name" 
+            (input)="preventLeadingWhitespace($event)" placeholder="Enter name" />
+            <small class="p-error block"
+              *ngIf="ticketCheckerForm.get('name')?.invalid && ticketCheckerForm.get('name')?.touched">
+              <span *ngIf="ticketCheckerForm.get('name')?.errors?.['required'] || ticketCheckerForm.get('name')?.errors?.['whitespace']">Name is required.</span>
+              <span *ngIf="ticketCheckerForm.get('name')?.errors?.['maxlength']">Name must not exceed 60 characters.</span>
+            </small>
+        </div>
+        <!-- <div class="flex flex-column mb-4">
+            <label for="email" class="font-semibold mb-2">Email<span class="text-red-400">*</span></label>
+            <input pInputText id="email" class="flex-auto" autocomplete="off" formControlName="email"  placeholder="Enter a valid email"  />
+            <small class="p-error block"
+                *ngIf="ticketCheckerForm.get('email')?.invalid && ticketCheckerForm.get('email')?.touched">
+                <span *ngIf="ticketCheckerForm.get('email')?.errors?.['required']">Email is required.</span>
+                <span *ngIf="!ticketCheckerForm.get('email')?.errors?.['required'] && ticketCheckerForm.get('email')?.errors?.['email']">Please provide a valid email</span>
+            </small>
+        </div> -->
+        <div class="flex flex-column mb-4">
+            <label for="phone" class="font-semibold mb-2">Phone No<span class="text-red-400">*</span></label>
+            <p-inputGroup>
+                <p-inputGroupAddon>+880</p-inputGroupAddon>
+                <input pInputText id="phone" type="tel" maxlength="10"
+                placeholder="Enter phone number"  formControlName="phone"
+                (keydown)="onPhoneKeyDown($event)" (paste)="onPhonePaste($event)"  [readonly]="editForm">
+            </p-inputGroup>
+        </div>
+        <div class="flex justify-content-end gap-2">
+            <p-button label="Cancel" severity="secondary"
+                (onClick)="ticketCheckerVisibleForm = false; clearForm()"></p-button>
+            <button type="submit" pButton class="p-button-primary" (click)="ticketCheckerVisibleForm = false;
+             addTicketChecker()"
+                [disabled]="ticketCheckerForm.invalid && !editForm">
+                {{ editForm ? 'Update' : 'Add' }}
+            </button>
+        </div>
+    </form>
+</p-dialog>
+
+<p-dialog header="{{eventsGatesTitle}}" [modal]="true" [(visible)]="ticketCheckerGatesVisibleForm" [closable]="true"
+          [styleClass]="'w-8'">
+  <app-event-assign-gate *ngIf="selectedUserId" [userId]="selectedUserId"></app-event-assign-gate>
+</p-dialog>

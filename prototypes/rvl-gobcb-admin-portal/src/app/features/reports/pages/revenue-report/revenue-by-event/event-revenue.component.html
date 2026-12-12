@@ -1,0 +1,125 @@
+<div class="text-4xl text-black-alpha-90 mb-4">Revenue Report</div>
+<div class="flex flex-wrap justify-content-start gap-0">
+    <div class="mr-1">
+        Reports
+    </div>
+    <div class="px-1">
+        <i class="pi pi-angle-right p-1"></i>
+    </div>
+    <div>
+        Event-wise Revenue Reports
+    </div>
+</div>
+<div class="card">
+    <section class="flex flex-row justify-content-between mb-2">
+        <div class="w-full md:w-auto">
+            <h3 class="text-2xl">Report List</h3>
+        </div>
+        <div class="flex justify-content-end gap-3">
+            <div class="p-inputgroup" style="height: 3rem; width: 100%;">
+                <p-autoComplete [(ngModel)]="selectedEvent" [suggestions]="filteredEvents" [showEmptyMessage]="true"
+                    (completeMethod)="filterEvents($event)" field="name" placeholder="Select event(optional)"
+                    [style]="{ width: '100%', height: '3rem', 'border-top-left-radius': '0', 'border-bottom-left-radius': '0' }">
+                    <ng-template let-event #item>
+                        <div>{{ event.name }}</div>
+                    </ng-template>
+                    <ng-template #header>
+                        <div class="font-medium px-3 py-2">Available Event</div>
+                    </ng-template>
+                    <ng-template let-event pTemplate="empty">
+                        <div class="pl-3">
+                          No results found
+                        </div>
+                    </ng-template>
+                </p-autoComplete>
+            </div>
+            <div class="flex gap-2">
+                <button pButton label="Search" class="p-button-primary" style="height: 3rem; width: 100%;"
+                    (click)="getEventRevenueDetails()">
+                </button>
+                <button pButton class="p-button-primary" label="Export" (click)="exportReport()" [disabled]="!revenueDetailsByEvent"
+                    style="height: 3rem; width: 100%;">
+                </button>
+            </div>
+        </div>
+    </section>
+    <div class="w-full">
+        <p-table [value]="revenueDetailsByEvent" styleClass="p-datatable-gridlines">
+            <ng-template pTemplate="header">
+                <tr *ngIf="revenueDetailsByEvent?.length > 0">
+                    <th scope="col">Event Name</th>
+                    <th scope="col">Gallery</th>
+                    <th scope="col">Event Date</th>
+                    <th scope="col">Seating Capacity</th>
+                    <th scope="col">Offline Capacity</th>
+                    <th scope="col">Online Capacity</th>
+                    <th scope="col">Online Capacity %</th>
+                    <th scope="col">Online Actual Sold</th>
+                    <th scope="col">Online Actual Sold %</th>
+                    <th scope="col">Remaining Online Seats</th>
+                    <th scope="col">Online Revenue (BDT)</th>
+                    <th scope="col">VAT</th>
+                    <th scope="col">Total Reservation</th>
+                    <th scope="col">Total Reservation %</th>
+                    <th scope="col">FOC</th>
+                    <th scope="col">FOC %</th>
+                    <th scope="col">Partner Sale</th>
+                    <th scope="col">Partner Sale %</th>
+                    <th scope="col">Partner Print</th>
+                    <th scope="col">Partner Print %</th>
+                    <th scope="col">Remaining for Partner</th>
+                    <th scope="col">Remaining for Partner %</th>
+                </tr>
+            </ng-template>
+
+            <ng-template pTemplate="body" let-i="rowIndex" let-event>
+                <tr>
+                    <td class="no-wrap">{{ event.eventName }}</td>
+                    <td class="no-wrap">
+                          {{ event.gallery.split('|')[0].trim() }}<br>
+                          | {{ event.gallery.split('|').slice(1).join(' | ').trim() }}
+                      </td>
+                    <td class="no-wrap">{{ event.startDateTime | date:'d MMM, y hh:mm a' }}</td>
+                    <td>{{ event?.totalCapacity }}</td>
+                    <td>{{ event?.totalReserved }}</td>
+                    <td>{{ event?.onlineCapacity }}</td>
+                    <td>{{ event?.onlineCapacityPercentage | number: '1.2-2'}}</td>
+                    <td>{{ event?.onlineSold }}</td>
+                    <td>{{ event?.onlineSoldPercentage | number: '1.2-2'}}</td>
+                    <td>{{ event?.remainingOnlineSeats }}</td>
+                    <td>{{ event?.onlineRevenue | number: '1.2-2'}}</td>
+                    <td>{{ event?.vat | number: '1.2-2'}}</td>
+                    <td>{{ event?.totalReserved }}</td>
+                    <td>{{ event?.reservedPercentage | number: '1.2-2'}}</td>
+                    <td>{{ event?.foc }}</td>
+                    <td>{{ event?.focPercentage | number: '1.2-2'}}</td>
+                    <td>{{ event?.partnerSale }}</td>
+                    <td>{{ event?.partnerSalePercentage | number: '1.2-2'}}</td>
+                    <td>{{ event?.partnerSalePrint }}</td>
+                    <td>{{ event?.partnerSalePrintPercentage | number: '1.2-2'}}</td>
+                    <td>{{ event?.partnerSaleInHand }}</td>
+                    <td>{{ event?.partnerSaleInHandPercentage | number: '1.2-2'}}</td>
+                </tr>
+            </ng-template>
+
+            <ng-template pTemplate="footer">
+                <tr *ngIf="revenueDetailsByEvent?.length > 0">
+                    <td colspan="3">Total Summary</td>
+                    <td>{{ totalCapacity }}</td>
+                    <td>{{ totalReserved }}</td>
+                    <td colspan="2">{{ totalOnlineCapacity }}</td>
+                    <td colspan="2">{{ totalOnlineSold }}</td>
+                    <td>{{ totalRemainingOnlineSeats }}</td>
+                    <td style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ totalOnlineRevenue | currency:'BDT ':'symbol':'1.2-2' }}</td>
+                    <td>{{ totalVAT | number: '1.2-2'}}</td>
+                    <td colspan="2">{{ totalReserved }}</td>
+                    <td colspan="2">{{ totalFoc }}</td>
+                    <td colspan="2">{{ totalPartnerSale }}</td>
+                    <td colspan="2">{{ totalPartnerSalePrint }}</td>
+                    <td colspan="2">{{ totalPartnerSaleInHand }}</td>
+                </tr>
+            </ng-template>
+        </p-table>
+    </div>
+</div>
+

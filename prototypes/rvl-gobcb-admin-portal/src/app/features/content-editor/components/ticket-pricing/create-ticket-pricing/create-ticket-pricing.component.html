@@ -1,0 +1,103 @@
+<div class="mb-3">
+  <p-tabMenu [model]="navigationItems" [activeItem]="activeItem"></p-tabMenu>
+</div>
+
+<div class="card">
+    <div class="flex justify-content-between align-items-center mb-2">
+        <div class="flex align-items-center gap-3">
+            <h2 class="text-xl font-inter"
+                pTooltip="To configure ticket pricing, add the Program Name & Venue Name. Gallery Name, and Price using the tabular format. The defined prices will be displayed in the Pricing Section of the user portal."
+                tooltipPosition="top" [showDelay]="300">
+                {{ isEditMode ? 'Update Ticket Pricing' : 'Create Ticket Pricing' }}
+                <i class="pi pi-info-circle ml-2 text-sm text-gray-500"></i>
+            </h2>
+        </div>
+        <div class="flex justify-content-end mt-2 gap-3">
+            <p-button label="Cancel" (click)="cancel()" severity="secondary" icon="pi pi-times" />
+            <button pButton label="Save" (click)="save()" class="p-button-primary" icon="pi pi-check"
+                [disabled]="!ticketPricingForm.valid"></button>
+        </div>
+    </div>
+
+    <form [formGroup]="ticketPricingForm" class="mt-2">
+        <div class="flex w-full gap-4">
+            <div class="w-full">
+                <label for="programName" class="text-lg ml-1 mb-3">Program Name</label>
+                <input pInputText id="programName" class="flex-auto w-full mt-2" type="text" autocomplete="off"
+                    formControlName="programName" placeholder="Enter Program Name" />
+                <small class="p-error"
+                    *ngIf="ticketPricingForm.get('programName')?.errors?.['required'] && ticketPricingForm.get('programName')?.touched">
+                    Program Name is required.
+                </small>
+            </div>
+            <div class="w-full">
+                <label for="venueName" class="text-lg ml-1 mb-3">Venue Name</label>
+                <input pInputText id="venueName" class="flex-auto w-full mt-2" type="text" autocomplete="off"
+                    formControlName="venueName" placeholder="Enter Venue Name" />
+                <small class="p-error"
+                    *ngIf="ticketPricingForm.get('venueName')?.errors?.['required'] && ticketPricingForm.get('venueName')?.touched">
+                    Venue Name is required.
+                </small>
+            </div>
+        </div>
+
+        <div class="mt-4">
+            <div formArrayName="attributes">
+                <p-table [value]="attributes.controls" [tableStyle]="{'min-width': '50rem'}">
+                    <ng-template pTemplate="header">
+                        <tr style="background-color: #f9fafb;">
+                            <th style="width: 60%;">Gallery Name</th>
+                            <th style="width: 20%;">Price</th>
+                            <th style="width: 10%;">Action</th>
+                        </tr>
+                    </ng-template>
+                    <ng-template pTemplate="body" let-row let-i="rowIndex">
+                        <tr [formGroupName]="i">
+                            <td>
+                                <div class="flex flex-column">
+                                    <input pInputText type="text" formControlName="galleryName"
+                                        placeholder="Gallery Name" class="flex-auto w-full" />
+                                    <small class="p-error"
+                                        *ngIf="row.get('galleryName')?.errors?.['required'] && row.get('galleryName')?.touched">
+                                        Gallery Name is required.
+                                    </small>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="flex flex-column">
+                                    <input pInputText type="number" formControlName="price" placeholder="Price"
+                                        class="flex-auto w-full justify-content-end" />
+                                    <small class="p-error"
+                                        *ngIf="row.get('price')?.errors?.['required'] && row.get('price')?.touched">
+                                        Price is required.
+                                    </small>
+                                    <small class="p-error"
+                                        *ngIf="row.get('price')?.errors?.['min'] && row.get('price')?.touched">
+                                        Price must be greater than 0.
+                                    </small>
+                                </div>
+                            </td>
+                            <td>
+                                <i class="pi pi-trash cursor-pointer mt-3" title="Delete Gallery" style="color: red;"
+                                    [class.opacity-50]="attributes.length <= 1"
+                                    [style.cursor]="attributes.length <= 1 ? 'not-allowed' : 'pointer'"
+                                    (click)="removeAttribute(i)"></i>
+                            </td>
+                        </tr>
+                    </ng-template>
+                    <ng-template pTemplate="emptymessage">
+                        <tr>
+                            <td colspan="3" class="text-center p-4">
+                                No galleries added yet.
+                            </td>
+                        </tr>
+                    </ng-template>
+                </p-table>
+            </div>
+            <div class="flex justify-content-between align-items-center mb-3 mt-3">
+                <p-button label="+ Add New Gallery" [text]="true" severity="success" [styleClass]="'h-2 px-3'"
+                    (click)="addAttribute()" type="button" />
+            </div>
+        </div>
+    </form>
+</div>

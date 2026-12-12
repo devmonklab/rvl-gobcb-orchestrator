@@ -1,0 +1,93 @@
+<div class="flex justify-content-between align-items-center">
+    <div class="flex flex-column gap-2 py-2">
+        <div class="text-4xl text-black-alpha-90">Program Venues</div>
+        <div class="flex flex-wrap justify-content-start">
+            <div class="mr-2">
+                Settings
+            </div>
+            <div class="mr-2">
+                <i class="pi pi-angle-right p-1"></i>
+            </div>
+            <div>
+                Program Venues
+            </div>
+        </div>
+    </div>
+    <div>
+        <button pButton pRipple class="p-button-primary h-3rem" (click)="showDialog()">
+            <i class="pi pi-plus px-2"></i> Add Venue
+        </button>
+    </div>
+</div>
+<div class="card">
+    <p-table #dt2 [value]="venueList" [paginator]="true" [rows]="queryModel.pageSize"
+        [rowsPerPageOptions]="[10, 20, 30, 50, 100]" [totalRecords]="totalSize" [showCurrentPageReport]="true"
+        currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries">
+        <ng-template pTemplate="header">
+            <tr>
+                <th scope="col">Logo</th>
+                <th scope="col">Venue Name</th>
+                <th scope="col">Location</th>
+                <th scope="col" class="text-center">Action</th>
+            </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-i="rowIndex" let-venueInfo>
+            <tr>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td class="flex justify-content-center text-center">
+                    <button pButton pRipple type="button" icon="pi pi-file-edit" pTooltip="Edit" tooltipPosition="top"
+                        class="p-button-rounded p-button-secondary p-button-text" (click)="viewVenueDetails()"></button>
+                    <button pButton pRipple type="button" icon="pi pi-trash" pTooltip="Delete" tooltipPosition="top"
+                        class="p-button-rounded p-button-secondary p-button-text" [style]="{ color: 'red' }"
+                        (click)="deleteVenue()"></button>
+                </td>
+            </tr>
+        </ng-template>
+    </p-table>
+</div>
+
+<p-menu #menu [model]="items" [popup]="true" (onShow)="true"></p-menu>
+<p-dialog header="{{ venueForm.value.id > 0 ? 'Update Venue' : 'Create Venue' }}" [modal]="true"
+    [(visible)]="venueVisibleForm" [closable]="false" [styleClass]="'w-4'">
+    <form [formGroup]="venueForm">
+        <div class="flex flex-row gap-4 mb-2">
+            <div class="flex flex-column flex-grow-1">
+                <label for="venueName" class="text mb-1">Venue Name</label>
+                <input pInputText id="venueName" formControlName="venueName" class="w-full" />
+                <small *ngIf="venueForm.get('venueName')?.hasError('required') && venueForm.get('venueName')?.touched"
+                    class="p-error align-items-right"
+                    style="display: block; text-align: right; margin: 0; padding: 0; font-size: 12px; color: #f44336;">
+                    Venue name is required.
+                </small>
+            </div>
+        </div>
+        <div class="flex flex-row gap-4 mb-2">
+            <div class="flex flex-column flex-grow-1">
+                <label for="location" class="text mb-2">Location</label>
+                <input pInputText id="location" formControlName="location" />
+                <small *ngIf="venueForm.get('location')?.hasError('required') && venueForm.get('location')?.touched"
+                    class="p-error"
+                    style="display: block; text-align: right; margin: 0; padding: 0; font-size: 12px; color: #f44336;">
+                    Location is required.
+                </small>
+            </div>
+        </div>
+        <div class="mt-4">
+            <div class="mb-3">
+                <app-image-upload [height]="minHeight" [width]="minWidth" [size]="selectedSize" [key]="componentKey"
+                    (fileSelected)="onImageSelected($event)" [browseText]="'SVG upload'" [eventImage]="noImageAvailable"
+                    [selectedImage]="imageUrl">
+                </app-image-upload>
+            </div>
+        </div>
+        <div class="mt-4 flex gap-4 justify-content-end">
+            <p-button label="Cancel" severity="secondary"
+                (onClick)="venueVisibleForm = false; editForm=false; clearForm()"></p-button>
+            <button pButton label="{{ venueForm.value.id > 0 ? 'Update Venue' : 'Add Venue' }}" class="p-button-primary"
+                (click)="onSubmit()" (keydown.enter)="onSubmit();"
+                [disabled]="venueForm.invalid || !imageSelected"></button>
+        </div>
+    </form>
+</p-dialog>

@@ -1,0 +1,146 @@
+<div class="flex items-center gap-2">
+    <h3 class="text-2xl mb-0">Gallery Page</h3>
+    <div class="flex-shrink" style=" display: flex; align-items: center; justify-content: center;">
+        <i class="pi pi-info-circle text-black cursor-pointer" pTooltip="To upload a Gallery Page, add the banner image using the preview and clear options. 
+      The uploaded banner will be displayed in the Gallery Page Section on the user portal." tooltipPosition="top"
+            tooltipStyleClass="custom-tooltip"></i>
+    </div>
+</div>
+
+<form [formGroup]="landingForm">
+    <div class="flex items-center flex-row justify-content-end gap-2">
+        <button pButton pRipple type="button" class="h-3rem p-button-secondary mb-3" (click)="onCancel()">
+            <i class="pi pi-times px-2"></i> Cancel
+        </button>
+        <button pButton pRipple type="button" class="h-3rem p-button-primary mb-3" (click)="submit()"
+            [disabled]="landingForm.invalid || (landingPageType !== '' && isUpdateDisabled)">
+            <i class="pi pi-check px-2"></i> {{ landingPageType == '' ? 'Create' : 'Update' }}
+        </button>
+    </div>
+
+    <!-- Segment 1 -->
+    <div class="card">
+        <div class="col-12">
+            <div class="flex align-items-start flex-wrap mb-3">
+                <div class="col-12 p-0">
+                    <div class="flex flex-column mb-3">
+                        <label for="firstSegmentTitle" class="font-semibold mb-2">Segment 1 Title<span
+                                class="text-red-400"> *</span></label>
+                        <input pInputText placeholder="Segment 1 Title *" aria-describedby="segment1-help"
+                            [readonly]="landingPageType === 'Gallery_Page_Segment_2'" class="flex-auto"
+                            formControlName="firstSegmentTitle" />
+                        <small class="p-error block"
+                            *ngIf="landingForm.get('firstSegmentTitle')?.invalid && landingForm.get('firstSegmentTitle')?.touched">
+                            <span *ngIf="landingForm.get('firstSegmentTitle')?.errors?.['required']">Segment 1 title is
+                                required.</span>
+                            <span *ngIf="landingForm.get('firstSegmentTitle')?.errors?.['maxlength']">Title must not
+                                exceed 40 characters.</span>
+                        </small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid">
+                <div class="col-4" *ngIf="landingForm.value.type">
+                    <app-image-upload [size]="selectedSize" [key]="componentKey"
+                        (fileSelected)="onImageSelected($event, 1)" [showRemove]="true" [browseText]="'Select image.'"
+                        [disabled]="landingPageType === 'Gallery_Page_Segment_2'" [eventImage]="noImageAvailable"
+                        [selectedImage]="imageUrl1" [height]="400" [width]="427">
+                    </app-image-upload>
+                </div>
+                <div class="col-4" *ngIf="landingForm.value.type">
+                    <app-image-upload [size]="selectedSize" [key]="componentKey"
+                        (fileSelected)="onImageSelected($event, 2)" [showRemove]="true" [browseText]="'Select image.'"
+                        [disabled]="landingPageType === 'Gallery_Page_Segment_2'" [eventImage]="noImageAvailable"
+                        [selectedImage]="imageUrl2" [height]="400" [width]="427">
+                    </app-image-upload>
+                </div>
+                <div class="col-4" *ngIf="landingForm.value.type">
+                    <app-image-upload [size]="selectedSize" [key]="componentKey"
+                        (fileSelected)="onImageSelected($event, 3)" [showRemove]="true" [browseText]="'Select image.'"
+                        [disabled]="landingPageType === 'Gallery_Page_Segment_2'" [eventImage]="noImageAvailable"
+                        [selectedImage]="imageUrl3" [height]="400" [width]="427">
+                    </app-image-upload>
+                </div>
+
+                <div class="col-4" *ngIf="landingForm.value.type">
+                    <app-image-upload [size]="selectedSize" [key]="componentKey"
+                        (fileSelected)="onImageSelected($event, 4)" [showRemove]="true" [browseText]="'Select image.'"
+                        [disabled]="landingPageType === 'Gallery_Page_Segment_2'" [eventImage]="noImageAvailable"
+                        [selectedImage]="imageUrl4" [height]="400" [width]="873">
+                    </app-image-upload>
+                </div>
+                <div class="col-4" *ngIf="landingForm.value.type">
+                    <app-image-upload [size]="selectedSize" [key]="componentKey"
+                        (fileSelected)="onImageSelected($event, 5)" [showRemove]="true" [browseText]="'Select image.'"
+                        [disabled]="landingPageType === 'Gallery_Page_Segment_2'" [eventImage]="noImageAvailable"
+                        [selectedImage]="imageUrl5" [height]="400" [width]="873">
+                    </app-image-upload>
+                </div>
+                <div class="col-4" *ngIf="landingForm.value.type">
+                    <app-image-upload [size]="selectedSize" [key]="componentKey"
+                        (fileSelected)="onImageSelected($event, 6)" [showRemove]="true" [browseText]="'Select image.'"
+                        [disabled]="landingPageType === 'Gallery_Page_Segment_2'" [eventImage]="noImageAvailable"
+                        [selectedImage]="imageUrl6" [height]="400" [width]="873">
+                    </app-image-upload>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Segment 2 -->
+    <div class="card">
+        <div class="col-12">
+            <div class="flex align-items-start flex-wrap mb-3">
+                <div class="col-12 p-0">
+                    <div class="flex flex-column mb-3">
+                        <label for="secondSegmentTitle" class="font-semibold mb-2">Segment 2 Title<span
+                                class="text-red-400"> *</span></label>
+                        <input pInputText placeholder="Segment 2 Title *" aria-describedby="segment2-help"
+                            [readonly]="landingPageType === 'Gallery_Page_Segment_1'" class="min-w-full"
+                            formControlName="secondSegmentTitle" />
+                        <small class="p-error block"
+                            *ngIf="landingForm.get('secondSegmentTitle')?.invalid && landingForm.get('secondSegmentTitle')?.touched">
+                            <span *ngIf="landingForm.get('secondSegmentTitle')?.errors?.['required']">Segment 2 title is
+                                required.</span>
+                            <span *ngIf="landingForm.get('secondSegmentTitle')?.errors?.['maxlength']">Title must not
+                                exceed 40 characters.</span>
+                        </small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid">
+                <div class="col-6" *ngIf="landingForm.value.type">
+                    <app-image-upload [size]="selectedSize" [key]="componentKey"
+                        (fileSelected)="onImageSelected($event, 7)" [showRemove]="true" [browseText]="'Select image.'"
+                        [disabled]="landingPageType === 'Gallery_Page_Segment_1'" [eventImage]="noImageAvailable"
+                        [selectedImage]="imageUrl7" [height]="400" [width]="427">
+                    </app-image-upload>
+                </div>
+                <div class="col-6" *ngIf="landingForm.value.type">
+                    <app-image-upload [size]="selectedSize" [key]="componentKey"
+                        (fileSelected)="onImageSelected($event, 8)" [showRemove]="true" [browseText]="'Select image.'"
+                        [disabled]="landingPageType === 'Gallery_Page_Segment_1'" [eventImage]="noImageAvailable"
+                        [selectedImage]="imageUrl8" [height]="400" [width]="427">
+                    </app-image-upload>
+                </div>
+
+                <div class="col-6" *ngIf="landingForm.value.type">
+                    <app-image-upload [size]="selectedSize" [key]="componentKey"
+                        (fileSelected)="onImageSelected($event, 9)" [showRemove]="true" [browseText]="'Select image.'"
+                        [disabled]="landingPageType === 'Gallery_Page_Segment_1'" [eventImage]="noImageAvailable"
+                        [selectedImage]="imageUrl9" [height]="400" [width]="873">
+                    </app-image-upload>
+                </div>
+                <div class="col-6" *ngIf="landingForm.value.type">
+                    <app-image-upload [size]="selectedSize" [key]="componentKey"
+                        (fileSelected)="onImageSelected($event, 10)" [showRemove]="true" [browseText]="'Select image.'"
+                        [disabled]="landingPageType === 'Gallery_Page_Segment_1'" [eventImage]="noImageAvailable"
+                        [selectedImage]="imageUrl10" [height]="400" [width]="873">
+                    </app-image-upload>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>

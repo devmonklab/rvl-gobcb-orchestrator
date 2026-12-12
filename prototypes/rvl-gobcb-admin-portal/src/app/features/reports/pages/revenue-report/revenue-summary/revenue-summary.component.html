@@ -1,0 +1,72 @@
+<div class="text-4xl text-black-alpha-90 mb-4">Summary Report</div>
+<div class="flex flex-wrap justify-content-between mb-3">
+    <div class="flex">
+        <div class="mr-1">
+            Reports
+        </div>
+        <div class="px-1">
+            <i class="pi pi-angle-right p-1"></i>
+        </div>
+        <div>
+            Revenue Summary Reports
+        </div>
+    </div>
+    <div class="flex">
+        <!-- <div class="mr-2">
+            <span class="w-full">
+              <p-dropdown placeholder="Select program" class="block" [options]="programs" optionLabel="name"
+                optionValue="id" [styleClass]="'min-w-full'" (onChange)="onProgramChange($event)">
+              </p-dropdown>
+            </span>
+        </div> -->
+        <div>
+            <button pButton class="p-button-primary" label="Export" (click)="exportReport()"
+                style="height: 3rem; width: 100%;">
+            </button>
+        </div>
+    </div>
+</div>
+<div class="w-full">
+    <p-table [value]="revenueSummaryDetails" styleClass="p-datatable-gridlines">
+        <ng-template pTemplate="header">
+            <tr *ngIf="revenueSummaryDetails?.length > 0">
+                <th scope="col">Event Name</th>
+                <th scope="col">Total Capacity</th>
+                <th scope="col">Online Capacity</th>
+                <th scope="col">Online Capacity %</th>
+                <th scope="col">Online Sold</th>
+                <th scope="col">Online Sold %</th>
+                <th scope="col">Remaining Online Seats</th>
+                <th scope="col">Online Revenue (BDT)</th>
+                <th scope="col">VAT</th>
+            </tr>
+        </ng-template>
+
+        <ng-template pTemplate="body" let-i="rowIndex" let-event>
+            <tr>
+                <td>{{ event.eventName }}</td>
+                <td>{{ event.totalCapacity }}</td>
+                <td>{{ event.onlineCapacity }}</td>
+                <td>{{ event.onlineCapacityPercentage | number: '1.2-2' }}</td>
+                <td>{{ event.onlineSold }}</td>
+                <td>{{ event.onlineSoldPercentage  | number: '1.2-2'}}</td>
+                <td>{{ event.remainingOnlineSeats }}</td>
+                <td>{{ event.onlineRevenue  | number: '1.2-2'}}</td>
+                <td>{{ event.vat | number: '1.2-2'}}</td>
+            </tr>
+        </ng-template>
+        <ng-template pTemplate="footer">
+            <tr *ngIf="revenueSummaryDetails?.length > 0">
+                <td>Total Summary</td>
+                <td>{{ totalCapacity }}</td>
+                <td colspan="2">{{ totalOnlineCapacity }}</td>
+                <td colspan="2">{{ totalOnlineSold }}</td>
+                <td>{{ totalRemainingOnlineSeats }}</td>
+                <td>{{ totalOnlineRevenue | currency:'BDT ':'symbol':'1.2-2' }}</td>
+                <td>{{ totalVAT  | number: '1.2-2'}}</td>
+            </tr>
+        </ng-template>
+    </p-table>
+</div>
+
+

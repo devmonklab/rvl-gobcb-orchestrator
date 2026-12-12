@@ -1,0 +1,449 @@
+/* You can add global styles to this file, and also import other style files */
+
+$gutter: 1rem; //for primeflex grid system
+$primaryColor: red !default;
+@import "assets/layout/styles/layout/layout.scss";
+
+/* PrimeNG */
+@import "../node_modules/primeng/resources/primeng.min.css";
+@import "../node_modules/primeflex/primeflex.scss";
+@import "../node_modules/primeicons/primeicons.css";
+
+/* Demos */
+@import "assets/demo/styles/flags/flags.css";
+@import "assets/demo/styles/badges.scss";
+@import "assets/demo/styles/code.scss";
+
+:root {
+  // Primary button color
+  --primary-button-color: #015B96;
+  --primary-button-text: white;
+  --primary-color: #015B96;
+
+}
+
+.p-fieldset .p-fieldset-legend {
+  border: 0;
+  background: none;
+}
+
+.p-fieldset .p-fieldset-content {
+  padding: 0;
+}
+
+.p-button-primary {
+  background-color: var(--primary-button-color) !important;
+  color: var(--primary-button-text) !important;
+  font-weight: bold;
+}
+
+.p-checkbox .p-checkbox-box.p-highlight {
+  background-color: var(--primary-button-color) !important;
+  color: var(--primary-button-text) !important;
+}
+
+.p-calendar-w-btn .p-datepicker-trigger {
+  background: var(--primary-button-color) !important;
+  border-color: var(--primary-button-color) !important;
+}
+
+.p-button-outlined {
+  background-color: transparent;
+  color: var(--primary-button-color) !important;
+  border: 1px solid;
+  font-weight: bold;
+}
+
+.p-datatable .p-datatable-thead>tr>th {
+  background-color: transparent !important;
+}
+
+// .p-datatable .p-datatable-tbody>tr>td {
+//   border: none !important;
+// }
+
+.page-size>span {
+  padding: 0;
+}
+
+.page-size .p-dropdown-trigger {
+  width: 2rem;
+}
+
+/* Adjust the calendar popup overlay */
+
+
+   .p-datepicker {
+    //width: 100% !important;
+    //max-width: 300px;
+  }
+  .p-datepicker-calendar {
+    font-size: 1rem !important;
+
+  }
+.p-datepicker-header {
+  padding: 4px 4px !important;
+}
+.p-datepicker-calendar td {
+  padding: 0 !important;
+}
+.compact-calendar .p-datepicker-calendar td {
+  padding: 2px !important;
+}
+.compact-calendar .p-datepicker-header {
+  padding: 2px !important;
+}
+.p-datepicker .p-timepicker {
+  padding: 0 !important;
+}
+
+.p-datepicker .p-timepicker button{
+  height: 1rem !important;
+}
+.p-datepicker table td > span{
+  height: 1.5rem !important;
+  border-radius: 0 !important;
+}
+
+.ql-editor,
+.ql-container,
+.content-display,
+[class*="content"] .ql-editor,
+div[innerHTML] {
+  font-family: 'Inter', sans-serif !important;
+  line-height: 1.8 !important;
+}
+
+.ql-font-inter, .ql-font-inter * {
+  font-family: 'Inter', sans-serif !important;
+}
+
+.ql-font-serif, .ql-font-serif * {
+  font-family: Georgia, Times, serif !important;
+}
+
+.ql-font-monospace, .ql-font-monospace * {
+  font-family: 'Courier New', Courier, monospace !important;
+}
+
+.ql-font-arial, .ql-font-arial * {
+  font-family: Arial, Helvetica, sans-serif !important;
+}
+
+.ql-font-helvetica, .ql-font-helvetica * {
+  font-family: Helvetica, Arial, sans-serif !important;
+}
+
+.ql-font-times, .ql-font-times * {
+  font-family: 'Times New Roman', Times, serif !important;
+}
+
+.ql-font-georgia, .ql-font-georgia * {
+  font-family: Georgia, serif !important;
+}
+
+.ql-font-verdana, .ql-font-verdana * {
+  font-family: Verdana, Geneva, sans-serif !important;
+}
+
+.ql-font-trebuchet, .ql-font-trebuchet * {
+  font-family: 'Trebuchet MS', Helvetica, sans-serif !important;
+}
+
+.ql-font-tahoma, .ql-font-tahoma * {
+  font-family: Tahoma, Geneva, sans-serif !important;
+}
+
+.ql-font-palatino, .ql-font-palatino * {
+  font-family: 'Palatino Linotype', 'Book Antiqua', Palatino, serif !important;
+}
+
+.ql-font-impact, .ql-font-impact * {
+  font-family: Impact, Charcoal, sans-serif !important;
+}
+
+.ql-font-comic, .ql-font-comic * {
+  font-family: 'Comic Sans MS', cursive !important;
+}
+
+.ql-font-courier, .ql-font-courier * {
+  font-family: 'Courier New', Courier, monospace !important;
+}
+
+.ql-font-lucida, .ql-font-lucida * {
+  font-family: 'Lucida Console', Monaco, monospace !important;
+}
+
+.ql-editor h1,
+div[innerHTML] h1,
+.content-display h1 {
+  font-size: 2.5rem !important;
+  font-weight: 700 !important;
+  margin: 1.5rem 0 1rem 0 !important;
+  line-height: 1.3 !important;
+  color: #1a1a1a !important;
+}
+
+.ql-editor h2,
+div[innerHTML] h2,
+.content-display h2 {
+  font-size: 2rem !important;
+  font-weight: 700 !important;
+  margin: 1.25rem 0 0.875rem 0 !important;
+  line-height: 1.35 !important;
+  color: #1a1a1a !important;
+}
+
+.ql-editor h3,
+div[innerHTML] h3,
+.content-display h3 {
+  font-size: 1.75rem !important;
+  font-weight: 600 !important;
+  margin: 1rem 0 0.75rem 0 !important;
+  line-height: 1.4 !important;
+  color: #1a1a1a !important;
+}
+
+.ql-editor h4,
+div[innerHTML] h4,
+.content-display h4 {
+  font-size: 1.5rem !important;
+  font-weight: 600 !important;
+  margin: 0.875rem 0 0.625rem 0 !important;
+  line-height: 1.45 !important;
+  color: #1a1a1a !important;
+}
+
+.ql-editor h5,
+div[innerHTML] h5,
+.content-display h5 {
+  font-size: 1.25rem !important;
+  font-weight: 600 !important;
+  margin: 0.75rem 0 0.5rem 0 !important;
+  line-height: 1.5 !important;
+  color: #1a1a1a !important;
+}
+
+.ql-editor h6,
+div[innerHTML] h6,
+.content-display h6 {
+  font-size: 1.125rem !important;
+  font-weight: 600 !important;
+  margin: 0.625rem 0 0.5rem 0 !important;
+  line-height: 1.5 !important;
+  color: #1a1a1a !important;
+}
+
+.ql-editor p,
+div[innerHTML] p,
+.content-display p {
+  margin: 0 0 1rem 0 !important;
+  line-height: 1.8 !important;
+  font-size: 1rem !important;
+}
+
+.ql-editor ul,
+div[innerHTML] ul,
+.content-display ul {
+  padding-left: 2rem !important;
+  margin: 1rem 0 !important;
+  list-style-type: disc !important;
+}
+
+.ql-editor ol,
+div[innerHTML] ol,
+.content-display ol {
+  padding-left: 2rem !important;
+  margin: 1rem 0 !important;
+  list-style-type: decimal !important;
+}
+
+.ql-editor li,
+div[innerHTML] li,
+.content-display li {
+  margin: 0.5rem 0 !important;
+  line-height: 1.8 !important;
+  padding-left: 0.5rem !important;
+}
+
+.ql-editor ul li::marker,
+div[innerHTML] ul li::marker,
+.content-display ul li::marker {
+  font-weight: 700 !important;
+  color: #1a1a1a !important;
+}
+
+.ql-editor ol li::marker,
+div[innerHTML] ol li::marker,
+.content-display ol li::marker {
+  font-weight: 700 !important;
+  color: #1a1a1a !important;
+}
+
+.ql-editor ul ul,
+.ql-editor ol ol,
+.ql-editor ul ol,
+.ql-editor ol ul,
+div[innerHTML] ul ul,
+div[innerHTML] ol ol,
+div[innerHTML] ul ol,
+div[innerHTML] ol ul {
+  margin: 0.25rem 0 !important;
+}
+
+.ql-editor a,
+div[innerHTML] a,
+.content-display a {
+  color: #015B96 !important;
+  text-decoration: underline !important;
+  font-weight: 500 !important;
+  transition: all 0.2s ease !important;
+}
+
+.ql-editor a:hover,
+div[innerHTML] a:hover,
+.content-display a:hover {
+  color: #014578 !important;
+  text-decoration: underline !important;
+  font-weight: 600 !important;
+}
+
+.ql-align-left,
+.ql-editor .ql-align-left,
+div[innerHTML] .ql-align-left {
+  text-align: left !important;
+}
+
+.ql-align-center,
+.ql-editor .ql-align-center,
+div[innerHTML] .ql-align-center {
+  text-align: center !important;
+}
+
+.ql-align-right,
+.ql-editor .ql-align-right,
+div[innerHTML] .ql-align-right {
+  text-align: right !important;
+}
+
+.ql-align-justify,
+.ql-editor .ql-align-justify,
+div[innerHTML] .ql-align-justify {
+  text-align: justify !important;
+}
+
+.ql-indent-1,
+.ql-editor .ql-indent-1,
+div[innerHTML] .ql-indent-1 {
+  padding-left: 3rem !important;
+}
+
+.ql-indent-2,
+.ql-editor .ql-indent-2,
+div[innerHTML] .ql-indent-2 {
+  padding-left: 6rem !important;
+}
+
+.ql-indent-3,
+.ql-editor .ql-indent-3,
+div[innerHTML] .ql-indent-3 {
+  padding-left: 9rem !important;
+}
+
+.ql-indent-4,
+.ql-editor .ql-indent-4,
+div[innerHTML] .ql-indent-4 {
+  padding-left: 12rem !important;
+}
+
+.ql-indent-5,
+.ql-editor .ql-indent-5,
+div[innerHTML] .ql-indent-5 {
+  padding-left: 15rem !important;
+}
+
+.ql-indent-6,
+.ql-editor .ql-indent-6,
+div[innerHTML] .ql-indent-6 {
+  padding-left: 18rem !important;
+}
+
+.ql-indent-7,
+.ql-editor .ql-indent-7,
+div[innerHTML] .ql-indent-7 {
+  padding-left: 21rem !important;
+}
+
+.ql-indent-8,
+.ql-editor .ql-indent-8,
+div[innerHTML] .ql-indent-8 {
+  padding-left: 24rem !important;
+}
+
+.ql-editor [class*="ql-color-"],
+div[innerHTML] [class*="ql-color-"] {
+  color: inherit !important;
+}
+
+.ql-editor [class*="ql-bg-"],
+div[innerHTML] [class*="ql-bg-"] {
+  background-color: inherit !important;
+}
+
+.ql-editor iframe,
+.ql-editor video,
+div[innerHTML] iframe,
+div[innerHTML] video,
+.content-display iframe,
+.content-display video {
+  max-width: 100% !important;
+  height: auto !important;
+  margin: 1rem 0 !important;
+  display: block !important;
+}
+
+.ql-video {
+  width: 100% !important;
+  height: 400px !important;
+}
+
+.ql-editor img,
+div[innerHTML] img,
+.content-display img {
+  max-width: 100% !important;
+  height: auto !important;
+  margin: 1rem 0 !important;
+  display: block !important;
+}
+
+.ql-editor blockquote,
+div[innerHTML] blockquote,
+.content-display blockquote {
+  border-left: 4px solid #015B96 !important;
+  padding-left: 1rem !important;
+  margin: 1rem 0 !important;
+  font-style: italic !important;
+  color: #555 !important;
+}
+
+.ql-editor pre,
+div[innerHTML] pre,
+.content-display pre {
+  background-color: #f5f5f5 !important;
+  padding: 1rem !important;
+  border-radius: 4px !important;
+  overflow-x: auto !important;
+  margin: 1rem 0 !important;
+  font-family: 'Courier New', Courier, monospace !important;
+  font-size: 0.9rem !important;
+}
+
+.ql-editor code,
+div[innerHTML] code,
+.content-display code {
+  background-color: #f5f5f5 !important;
+  padding: 0.2rem 0.4rem !important;
+  border-radius: 3px !important;
+  font-family: 'Courier New', Courier, monospace !important;
+  font-size: 0.9em !important;
+}

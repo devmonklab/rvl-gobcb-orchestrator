@@ -1,0 +1,24 @@
+.col-12.logo {
+  border: 1px solid #dfe7ef;
+  border-radius: 10px !important;
+}
+
+::ng-deep .custom-multiselect .p-multiselect-label {
+  flex-wrap: wrap !important;
+  align-items: flex-start !important;
+  overflow-x: hidden !important;
+  max-height: auto;
+}
+
+::ng-deep .custom-multiselect .p-multiselect-token {
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: unset !important;
+  display: inline-block !important;
+  max-width: 100%;
+  height: auto !important;
+}
+
+::ng-deep .custom-multiselect {
+  width: 100% !important;
+}

@@ -1,0 +1,142 @@
+<!-- Navigation Tabs -->
+<div class="mb-3">
+  <p-tabMenu [model]="navigationItems" [activeItem]="activeItem"></p-tabMenu>
+</div>
+
+<div class="card">
+  <div class="flex justify-content-between align-items-center mb-4">
+    <div class="flex align-items-center gap-2">
+      <h3 class="text-2xl mb-0">FAQ's</h3>
+      <div class="flex-shrink" style=" display: flex; align-items: center; justify-content: center;">
+        <i class="pi pi-info-circle text-black cursor-pointer"
+          pTooltip="Create and manage frequently asked questions. Add questions and answers to help users find information quickly. Published FAQs will appear on the user portal."
+          tooltipPosition="top" tooltipStyleClass="custom-tooltip"></i>
+      </div>
+      <button (click)="toggleOrderState()"
+        [class]="'p-button h-2rem always-shadow ' + (isChangingOrder ? 'p-button-outlined' : 'p-button-text')"
+        [ngStyle]="{ color: isChangingOrder ? '#015B96' : '#6B7280', fontSize: '12px'}" *ngIf="faqList.length > 1">
+        <i class="pi" [ngClass]="isChangingOrder ? 'pi-check' : 'pi-sort-alt'"></i>
+        <span *ngIf="isChangingOrder">Confirm Order</span>
+        <span *ngIf="!isChangingOrder">Change Order</span>
+      </button>
+    </div>
+    <button pButton label="Add New FAQ" icon="pi pi-plus" class="p-button-primary" (click)="showAddDialog()">
+    </button>
+  </div>
+
+  <div *ngIf="isLoading" class="flex justify-content-center align-items-center p-4">
+    <p-progressSpinner></p-progressSpinner>
+  </div>
+
+  <!-- <div *ngIf="!isLoading && faqList.length === 0" class="text-center p-6">
+    <i class="pi pi-question-circle text-6xl text-400 mb-3"></i>
+    <p class="text-xl text-600">No FAQs found</p>
+    <p class="text-500">Click "Add New FAQ" to create your first FAQ item</p>
+  </div> -->
+
+  <p-table #dt2 [value]="faqList" [paginator]="true" [rows]="10" [rowsPerPageOptions]="[10, 20, 30, 50, 100]"
+    [showCurrentPageReport]="true" currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
+    [globalFilterFields]="['title', 'description']" (onRowReorder)="onRowReorder($event)">
+
+    <ng-template pTemplate="header">
+      <tr>
+        <th *ngIf="isChangingOrder" style="width: 3rem"></th>
+        <th scope="col">Order</th>
+        <th scope="col">Question</th>
+        <th scope="col">Answer</th>
+        <th scope="col">Published</th>
+        <th scope="col">Created/Modified by</th>
+        <th scope="col"></th>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-faq let-rowIndex="rowIndex">
+      <tr *ngIf="faqList.length > 0" [pReorderableRow]="rowIndex">
+        <td *ngIf="isChangingOrder">
+          <i class="pi pi-bars cursor-move" pReorderableRowHandle></i>
+        </td>
+        <td>#{{ faq.displayOrder || (rowIndex + 1) }}</td>
+        <td>
+          <span class="font-semibold">{{ faq.question || faq.title }}</span>
+        </td>
+        <td>
+          <div class="description-cell" [innerHTML]="faq.description"
+            style="max-width: 300px; overflow: hidden; text-overflow: ellipsis;"></div>
+        </td>
+        <td>
+          <div style="display: flex; justify-content: flex-start; align-items: center;">
+            <p-inputSwitch [(ngModel)]="faq.isPublished" (onChange)="togglePublished(faq)"
+              [disabled]="faq.updating || isChangingOrder">
+            </p-inputSwitch>
+          </div>
+        </td>
+        <td>
+          <div class="flex flex-column">
+            <span>{{faq.createdBy || 'System' }}</span>
+            <span class="text-xs text-gray-500">{{ (faq.createdAt) | date: 'd MMM, y h:mma' }}</span>
+          </div>
+        </td>
+        <td>
+          <i class="pi pi-ellipsis-v cursor-pointer ml-3" title="View Options" (click)="showMenu($event, faq)"
+            [class.opacity-50]="faq.updating || isChangingOrder"
+            [style.cursor]="faq.updating || isChangingOrder ? 'not-allowed' : 'pointer'"></i>
+        </td>
+      </tr>
+    </ng-template>
+
+    <ng-template pTemplate="emptymessage">
+      <tr>
+        <td [attr.colspan]="isChangingOrder ? 8 : 7" class="text-center p-4">
+          <div class="flex flex-column align-items-center gap-3">
+            <i class="pi pi-question-circle text-4xl text-400"></i>
+            <span class="text-lg text-600">No FAQs found</span>
+            <span class="text-sm text-500">Click "Add New FAQ" to create your first FAQ item</span>
+          </div>
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+</div>
+
+<p-menu #menu [popup]="true" [model]="menuItems"></p-menu>
+
+<p-dialog [(visible)]="showDialog" [header]="dialogMode === 'create' ? 'Create FAQ' : 'Edit FAQ'" [modal]="true"
+  [style]="{width: '600px'}" [closable]="!dialogLoading" [closeOnEscape]="!dialogLoading">
+
+  <form [formGroup]="faqForm" class="flex flex-column gap-4">
+    <div>
+      <label for="question" class="block font-medium mb-2">Question/Title <span class="text-red-500">*</span></label>
+      <input pInputText id="question" formControlName="title" class="w-full" placeholder="Enter your question">
+      <small class="p-error" *ngIf="faqForm.get('title')?.errors?.['required'] && faqForm.get('title')?.touched">
+        Question is required.
+      </small>
+    </div>
+
+    <div>
+      <label for="answer" class="block font-medium mb-2">Answer <span class="text-red-500">*</span></label>
+      <textarea pInputTextarea id="answer" formControlName="content" class="w-full" [rows]="6"
+        placeholder="Enter the answer...">
+      </textarea>
+      <small class="p-error" *ngIf="faqForm.get('content')?.errors?.['required'] && faqForm.get('content')?.touched">
+        Answer is required.
+      </small>
+    </div>
+
+    <div class="flex align-items-center gap-2">
+      <p-checkbox formControlName="isPublished" [binary]="true" inputId="dialogPublished">
+      </p-checkbox>
+      <label for="dialogPublished">Published</label>
+    </div>
+  </form>
+
+  <ng-template pTemplate="footer">
+    <div class="flex justify-content-end gap-2">
+      <button pButton label="Cancel" icon="pi pi-times" class="p-button-text" (click)="hideDialog()"
+        [disabled]="dialogLoading">
+      </button>
+      <button pButton [label]="dialogMode === 'create' ? 'Create' : 'Update'"
+        [icon]="dialogMode === 'create' ? 'pi pi-check' : 'pi pi-cross'" class="p-button-primary" (click)="saveFaq()"
+        [disabled]="!faqForm.valid || dialogLoading" [loading]="dialogLoading">
+      </button>
+    </div>
+  </ng-template>
+</p-dialog>

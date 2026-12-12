@@ -1,0 +1,276 @@
+<div class="flex justify-content-between align-items-center">
+    <div class="flex flex-column gap-2 py-2">
+        <div class="text-4xl text-black-alpha-90">Ticket Configuration</div>
+        <div class="flex flex-wrap justify-content-start">
+            <div class="mr-2">
+                Ticket Layout
+            </div>
+            <div class="mr-2">
+                <i class="pi pi-angle-right p-1"></i>
+            </div>
+            <div>
+                Ticket Layout Details
+            </div>
+        </div>
+    </div>
+
+</div>
+<div class="card col-12">
+    <h5>Ticket Layout Details</h5>
+    <div class="w-full">
+        <form [formGroup]="ticketForm">
+            <div class="flex flex-column gap-3">
+                <div class="flex w-full gap-4">
+                    <div class="w-full">
+                        <label for="program" class="text-lg ml-1 mb-3">Select a Program</label>
+                        <p-dropdown id="program" formControlName="programId" [options]="programList" optionLabel="name"
+                            optionValue="id" [styleClass]="'min-w-full mt-2'" placeholder="Select a Program"
+                            (onChange)="onProgramChange()">
+                        </p-dropdown>
+                    </div>
+
+                    <div class="w-full">
+                        <div class="">
+                            <label class="text-lg ml-1 mb-3" for="layoutName">Enter Ticket Layout Name</label>
+                            <input pInputText type="text" id="layoutName" formControlName="layoutName"
+                                class="w-full mt-2" />
+                        </div>
+                    </div>
+                </div>
+                <div class="flex w-full gap-4">
+                    <div class="w-full">
+                        <label for="venueId" class="text-lg ml-1 mb-3">Select a Venue</label>
+                        <p-dropdown id="venueId" formControlName="venueId" [options]="filteredVenues" optionLabel="name"
+                            optionValue="id" [styleClass]="'min-w-full mt-2'"
+                            [placeholder]="ticketForm.value.programId ? 'Select a Venue' : 'Please select a program first'"
+                            (onChange)="onVenueChange()" [disabled]="!ticketForm.value.programId">
+                        </p-dropdown>
+                    </div>
+                    <div class="w-full">
+                        <label for="galleryId" class="text-lg ml-1 mb-3">Select a Gallery</label>
+                        <p-dropdown id="galleryId" formControlName="galleryId" [options]="filteredGalleries"
+                            optionLabel="name" optionValue="id" [styleClass]="'min-w-full mt-2'"
+                            [placeholder]="ticketForm.value.venueId ? 'Select a gallery' : 'Please select a venue first'"
+                            [disabled]="!ticketForm.value.venueId">
+                        </p-dropdown>
+                    </div>
+                </div>
+                <div class="flex w-full gap-4">
+                    <div class="w-full">
+                        <label for="ticketType" class="text-lg ml-1 mb-3">Select Ticket Type</label>
+                        <p-dropdown id="ticketType" formControlName="ticketType" [options]="ticketTypes"
+                            [styleClass]="'min-w-full mt-2'" placeholder="Select ticket type">
+                        </p-dropdown>
+                    </div>
+                    <div class="w-full">
+                        <div class="">
+                            <label class="text-lg ml-1 mb-3" for="defaultText">Enter Default Text</label>
+                            <input pInputText type="text" id="defaultText" formControlName="defaultText"
+                                class="w-full mt-2" placeholder="Enter default text" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <div class="card mt-4">
+        <h6>Upload Ticket Design</h6>
+        <div class="flex flex-column gap-4">
+            <div class="flex flex-column sm:flex-row align-items-start sm:align-items-center justify-content-between gap-3 border-1 p-2 border-round w-full">
+                <div class="w-full sm:w-auto">
+                    <label class="text-lg text-gray-500">User - Single Segment</label>
+                </div>
+                <div class="flex flex-column sm:flex-row gap-2 sm:gap-4 w-full sm:w-auto">
+                    <div class="preview-container flex items-center justify-center">
+                        <span *ngIf="layoutDetails?.singleSegmentUserTicketPreviewUrl"
+                            class="cursor-pointer underline text-blue-700 align-items-center"
+                            (click)="openPreview(layoutDetails.singleSegmentUserTicketPreviewUrl)"
+                            style="display: flex; align-items: center; justify-content: center; height: 100%;">
+                            Preview Ticket
+                        </span>
+                    </div>
+                    <div class="flex items-center justify-center" style="height: 45px;">
+                        <i *ngIf="layoutDetails?.singleSegmentUserTicketPreviewUrl"
+                        class="pi pi-trash cursor-pointer justify-center text-red-500 mt-3 items-center" (click)="deleteFile('userSingle')"
+                        title="Delete File"></i>
+                    </div>
+                    <p-fileUpload #fileUploadRefUserSingle  mode="basic" name="file" (onSelect)="handleFileUpload($event, 'userSingle', fileUploadRefUserSingle )" class=""
+                        accept=".pdf" chooseLabel="Upload"
+                        [style]="{'width': '120px', 'height':'45px', 'background-color':'white', 'text-overflow': 'ellipsis','color': '#015B96','border-color':'#015B96', 'overflow': 'hidden'}">
+                    </p-fileUpload>
+                </div>
+            </div>
+
+            <div class="flex flex-column sm:flex-row align-items-start sm:align-items-center justify-content-between gap-3 border-1 p-2 border-round w-full">
+                <div class="w-full sm:w-auto">
+                    <label class="text-lg text-gray-500">User - Multiple Segment</label>
+                </div>
+                <div class="flex flex-column sm:flex-row gap-2 sm:gap-4 w-full sm:w-auto">
+                    <div class="preview-container flex items-center justify-center">
+                        <span *ngIf="layoutDetails?.multipleSegmentUserTicketPreviewUrl"
+                            class="cursor-pointer underline text-blue-700 align-items-center"
+                            (click)="openPreview(layoutDetails.multipleSegmentUserTicketPreviewUrl)"
+                            style="display: flex; align-items: center; justify-content: center; height: 100%;">
+                            Preview Ticket
+                        </span>
+                    </div>
+                    <div class="flex items-center justify-center" style="height: 45px;">
+                        <i *ngIf="layoutDetails?.multipleSegmentUserTicketPreviewUrl"
+                        class="pi pi-trash cursor-pointer justify-center text-red-500 mt-3 items-center" (click)="deleteFile('userMultiple')"
+                        title="Delete File"></i>
+                    </div>
+                    <p-fileUpload #fileUploadRefUserMultiple  mode="basic" name="file" (onSelect)="handleFileUpload($event, 'userMultiple', fileUploadRefUserMultiple )"
+                        class="" accept=".pdf" chooseLabel="Upload"
+                        [style]="{'width': '120px','height':'45px', 'background-color':'white', 'text-overflow': 'ellipsis','color': '#015B96','border-color':'#015B96', 'overflow': 'hidden'}">
+                    </p-fileUpload>
+                </div>
+            </div>
+
+            <div class="flex flex-column sm:flex-row align-items-start sm:align-items-center justify-content-between gap-3 border-1 p-2 border-round w-full">
+                <div class="w-full sm:w-auto">
+                    <label class="text-lg text-gray-500">Partner Sale - Single Segment</label>
+                </div>
+                <div class="flex flex-column sm:flex-row gap-2 sm:gap-4 w-full sm:w-auto">
+                    <div class="preview-container flex items-center justify-center">
+                        <span *ngIf="layoutDetails?.singleSegmentPartnerTicketPreviewUrl"
+                            class="cursor-pointer underline text-blue-700"
+                            (click)="openPreview(layoutDetails.singleSegmentPartnerTicketPreviewUrl)"
+                            style="display: flex; align-items: center; justify-content: center; height: 100%;">
+                            Preview Ticket
+                        </span>
+                    </div>
+                    <div class="flex items-center justify-center" style="height: 45px;">
+                        <i *ngIf="layoutDetails?.singleSegmentPartnerTicketPreviewUrl"
+                        class="pi pi-trash cursor-pointer justify-center text-red-500 mt-3 items-center" (click)="deleteFile('partnerSingle')"
+                        title="Delete File"></i>
+                    </div>
+                    <p-fileUpload #fileUploadRefPartnerSingle  mode="basic" name="file" (onSelect)="handleFileUpload($event, 'partnerSingle', fileUploadRefPartnerSingle )"
+                        class="" accept=".pdf" chooseLabel="Upload"
+                        [style]="{'width': '120px','height':'45px', 'background-color':'white', 'text-overflow': 'ellipsis','color': '#015B96','border-color':'#015B96', 'overflow': 'hidden'}">
+                    </p-fileUpload>
+                </div>
+            </div>
+
+            <div class="flex flex-column sm:flex-row align-items-start sm:align-items-center justify-content-between gap-3 border-1 p-2 border-round w-full">
+                <div class="w-full sm:w-auto">
+                    <label class="text-lg text-gray-500">Partner Sale - Multiple Segment</label>
+                </div>
+                <div class="flex flex-column sm:flex-row gap-2 sm:gap-4 w-full sm:w-auto">
+                    <div class="preview-container flex items-center justify-center">
+                        <span *ngIf="layoutDetails?.multipleSegmentPartnerTicketPreviewUrl"
+                            class="cursor-pointer underline text-blue-700"
+                            (click)="openPreview(layoutDetails.multipleSegmentPartnerTicketPreviewUrl)"
+                            style="display: flex; align-items: center; justify-content: center; height: 100%;">
+                            Preview Ticket
+                        </span>
+                    </div>
+                    <div class="flex items-center justify-center" style="height: 45px;">
+                        <i *ngIf="layoutDetails?.multipleSegmentPartnerTicketPreviewUrl"
+                        class="pi pi-trash cursor-pointer justify-center text-red-500 mt-3 items-center" (click)="deleteFile('partnerMultiple')"
+                        title="Delete File"></i>
+                    </div>
+                    <p-fileUpload #fileUploadRefPartnerMultiple  mode="basic" name="file" (onSelect)="handleFileUpload($event, 'partnerMultiple', fileUploadRefPartnerMultiple )"
+                        class="" accept=".pdf" chooseLabel="Upload"
+                        [style]="{'width': '120px','height':'45px', 'background-color':'white', 'text-overflow': 'ellipsis','color': '#015B96','border-color':'#015B96', 'overflow': 'hidden'}">
+                    </p-fileUpload>
+                </div>
+            </div>
+            <div class="flex flex-column sm:flex-row align-items-start sm:align-items-center justify-content-between gap-3 border-1 p-2 border-round w-full">
+                <div class="w-full sm:w-auto">
+                    <label class="text-lg text-gray-500">Complimentary - Single Segment</label>
+                </div>
+                <div class="flex flex-column sm:flex-row gap-2 sm:gap-4 w-full sm:w-auto">
+                    <div class="preview-container flex items-center justify-center">
+                        <span *ngIf="layoutDetails?.singleSegmentComplimentaryTicketPreviewUrl"
+                            class="cursor-pointer underline text-blue-700"
+                            (click)="openPreview(layoutDetails.singleSegmentComplimentaryTicketPreviewUrl)"
+                            style="display: flex; align-items: center; justify-content: center; height: 100%;">
+                            Preview Ticket
+                        </span>
+                    </div>
+                    <div class="flex items-center justify-center" style="height: 45px;">
+                        <i *ngIf="layoutDetails?.singleSegmentComplimentaryTicketPreviewUrl"
+                        class="pi pi-trash cursor-pointer justify-center text-red-500 mt-3 items-center" (click)="deleteFile('complimentarySingle')"
+                        title="Delete File"></i>
+                    </div>
+                    <p-fileUpload #fileUploadRefSingleComplimentary  mode="basic" name="file" (onSelect)="handleFileUpload($event, 'complimentarySingle', fileUploadRefSingleComplimentary)"
+                        class="" accept=".pdf" chooseLabel="Upload"
+                        [style]="{'width': '120px','height':'45px', 'background-color':'white', 'text-overflow': 'ellipsis','color': '#015B96','border-color':'#015B96', 'overflow': 'hidden'}">
+                    </p-fileUpload>
+                </div>
+            </div>
+            <div class="flex flex-column sm:flex-row align-items-start sm:align-items-center justify-content-between gap-3 border-1 p-2 border-round w-full">
+                <div class="w-full sm:w-auto">
+                    <label class="text-lg text-gray-500">Complimentary - Multiple Segment</label>
+                </div>
+                <div class="flex flex-column sm:flex-row gap-2 sm:gap-4 w-full sm:w-auto">
+                    <div class="preview-container flex items-center justify-center">
+                        <span *ngIf="layoutDetails?.multipleSegmentComplimentaryTicketPreviewUrl"
+                            class="cursor-pointer underline text-blue-700"
+                            (click)="openPreview(layoutDetails.multipleSegmentComplimentaryTicketPreviewUrl)"
+                            style="display: flex; align-items: center; justify-content: center; height: 100%;">
+                            Preview Ticket
+                        </span>
+                    </div>
+                    <div class="flex items-center justify-center" style="height: 45px;">
+                        <i *ngIf="layoutDetails?.multipleSegmentComplimentaryTicketPreviewUrl"
+                        class="pi pi-trash cursor-pointer justify-center text-red-500 mt-3 items-center" (click)="deleteFile('complimentaryMultiple')"
+                        title="Delete File"></i>
+                    </div>
+                    <p-fileUpload #fileUploadRefMultipleComplimentary mode="basic" name="file"
+                        (onSelect)="handleFileUpload($event, 'complimentaryMultiple', fileUploadRefMultipleComplimentary)" class="" accept=".pdf"
+                        chooseLabel="Upload"
+                        [style]="{'width': '120px','height':'45px', 'background-color':'white', 'text-overflow': 'ellipsis','color': '#015B96','border-color':'#015B96', 'overflow': 'hidden'}">
+                    </p-fileUpload>
+                </div>
+            </div>
+            <div class="flex flex-column sm:flex-row align-items-start sm:align-items-center justify-content-between gap-3 border-1 p-2 border-round w-full">
+                <div class="w-full sm:w-auto">
+                    <label class="text-lg text-gray-500">Backside of Ticket</label>
+                </div>
+                <div class="flex flex-column sm:flex-row gap-2 sm:gap-4 w-full sm:w-auto">
+                    <div class="preview-container flex items-center justify-center">
+                        <span *ngIf="backPageTicketUrl" 
+                              class="cursor-pointer underline text-blue-700" 
+                              (click)="openPreview(backPageTicketUrl)"
+                              style="display: flex; align-items: center; justify-content: center; height: 100%;">
+                            Preview Backside
+                        </span>
+                    </div>
+                    <div class="flex items-center justify-center" style="height: 45px;">
+                        <i *ngIf="backPageTicketUrl"
+                        class="pi pi-trash cursor-pointer justify-center text-red-500 mt-3 items-center" (click)="deleteFile('backside')"
+                        title="Delete File"></i>
+                    </div>
+                    <p-fileUpload #backPage mode="basic" name="file" (onSelect)="handleFileUpload($event, 'backside', backPage)"
+                        class="" accept=".pdf"  [auto]="false" chooseLabel="Upload"
+                        [style]="{'width': '120px','height':'45px', 'background-color':'white', 'text-overflow': 'ellipsis','color': '#015B96','border-color':'#015B96', 'overflow': 'hidden'}">
+                    </p-fileUpload>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="flex justify-content-end gap-4 mt-4 mr-5">
+        <button pButton class="p-button-primary" [disabled]="!ticketForm.valid" (click)="submitForm()">Save Changes</button>
+    </div>
+</div>
+
+<p-dialog header="Ticket Preview" [(visible)]="isPreviewVisible" [modal]="true" [style]="{'width': '50vw', 'height': '90vh'}">
+    <pdf-viewer
+        [src]="currentPreviewUrl"
+        [rotation]="0"
+        [original-size]="false"
+        [show-all]="true"
+        [fit-to-page]="false"
+        [zoom]="0.59"
+        [zoom-scale]="'page-width'"
+        [stick-to-page]="false"
+        [render-text]="true"
+        [external-link-target]="'blank'"
+        [autoresize]="false"
+        [show-borders]="false"
+        style="width: 100%; height: 100%;"
+    ></pdf-viewer>
+</p-dialog>

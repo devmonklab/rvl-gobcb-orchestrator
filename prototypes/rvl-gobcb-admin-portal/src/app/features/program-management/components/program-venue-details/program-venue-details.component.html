@@ -1,0 +1,161 @@
+<div class="flex justify-content-between align-items-center">
+  <div class="flex flex-column gap-2 py-2">
+    <div class="text-4xl text-black-alpha-90">Program Venue Details</div>
+    <div class="flex flex-wrap justify-content-start">
+      <div class="cursor-pointer mr-2" [routerLink]="'/program-management'"> Program Management </div>
+      <div class="mr-2">
+        <i class="pi pi-angle-right p-1"></i>
+      </div>
+      <div class="cursor-pointer mr-2" [routerLink]="['/program-management/program-home', programId]"> List Of Venues
+      </div>
+      <div class="mr-2">
+        <i class="pi pi-angle-right p-1"></i>
+      </div>
+      <div class="text-gray-400"> Program Venue Details </div>
+    </div>
+  </div>
+  <div>
+    <!-- [routerLink]="['/program-management/layoutCreate']" -->
+    <button pButton pRipple class="p-button-primary h-3rem" (click)="syncProgramVenueDetails()"
+    [disabled]="!isVenueSynced && isProgramVenueDetailsAvailable">
+      <i class="pi pi-refresh px-2"></i> Sync </button>
+  </div>
+</div>
+<p-treeTable [value]="treeData" [scrollable]="true">
+  <ng-template pTemplate="header">
+    <tr>
+      <th scope="col" class="w-4">Name</th>
+      <th scope="col">Is Enabled?</th>
+      <th scope="col">Is Sellable?</th>
+      <th scope="col">Is Seat Mapped?</th>
+      <th scope="col">Has Seat Number?</th>
+      <th scope="col">Entry Gate</th>
+      <th scope="col">Mini Gate</th>
+      <th scope="col">Total Seats</th>
+      <th scope="col">Base Price</th>
+    </tr>
+  </ng-template>
+  <ng-template pTemplate="body" let-rowNode let-rowData="rowData">
+    <tr [ttRow]="rowNode">
+      <td class="w-4">
+        <p-treeTableToggler [rowNode]="rowNode" /> {{ rowData.name }}
+      </td>
+      <td>
+        <input
+          type="checkbox"
+          class="custom-toggle"
+          [checked]="rowData.isEnabled"
+          (change)="onEnabledChangeNative(rowData, $event)"
+          [id]="'enabled-' + rowData.nodeKey">
+      </td>
+      <td>
+        <input
+          type="checkbox"
+          class="custom-toggle"
+          [checked]="rowData.isSellable"
+          (change)="onSellabledChangeNative(rowData, $event)"
+          [id]="'sellable-' + rowData.nodeKey">
+      </td>
+      <td>
+        <input
+          type="checkbox"
+          class="custom-toggle"
+          [checked]="rowData.isSeatMapped"
+          (change)="onSeatMappedChangeNative(rowData, $event)"
+          [id]="'seatmapped-' + rowData.nodeKey">
+      </td>
+      <td>
+        <div style="display: flex; align-items: center; gap: 6px;">
+          <input
+            type="checkbox"
+            class="custom-toggle"
+            [checked]="rowData.hasSeats"
+            [disabled]="true"
+            [id]="'hasseats-' + rowData.nodeKey">
+          <ng-container *ngIf="rowData.hasSeats">
+            <i class="pi pi-book" style="cursor: pointer;"
+             (click)="showSeatDetails(rowData.seats, rowData.galleryName, rowData.blockName, rowData.levelName,rowData)"></i>
+          </ng-container>
+        </div>
+      </td>
+
+      <td>{{ rowData.entryGates }}</td>
+      <td>{{ rowData.miniGates }}</td>
+
+      <td>
+        <ng-container *ngIf="rowData.type === 'level'">
+          <div *ngIf="!rowData.editingSeats; else editSeats" class="flex items-center gap-2"> {{ rowData.totalSeats | number
+            }} <i class="pi pi-pencil text-gray-500 cursor-pointer" [style.cursor]="rowData.hasSeats ? 'default' : 'pointer'"
+              (click)="!rowData.hasSeats && (rowData.editingSeats = true)"></i>
+          </div>
+          <ng-template #editSeats>
+            <div class="flex flex-column align-items-center justify-content-center w-full">
+              <div class="w-full flex align-items-center justify-content-center">
+                <input type="number" [(ngModel)]="rowData.totalSeats"
+                  class="p-inputtext p-component p-inputnumber-input w-full px-1" style="width: 100px;" />
+              </div>
+              <div class="flex justify-content-center mt-2">
+                <i class="pi pi-check text-green-600 cursor-pointer px-2" (click)="onSeatsOrPriceChange(rowData)"></i>
+                <i class="pi pi-times text-red-500 cursor-pointer px-2" (click)="rowData.editingSeats = false"></i>
+              </div>
+            </div>
+          </ng-template>
+        </ng-container>
+      </td>
+
+      <td>
+        <ng-container *ngIf="rowData.type === 'level'">
+          <div *ngIf="!rowData.editingPrice; else editPrice" class="flex items-center gap-2"> {{ rowData.basePrice | number }}
+            <i class="pi pi-pencil text-gray-500 cursor-pointer" (click)="rowData.editingPrice = true"></i>
+          </div>
+          <ng-template #editPrice>
+            <div class="flex flex-column align-items-center justify-content-center w-full">
+              <div class="w-full flex align-items-center justify-content-center">
+                <input type="number" [(ngModel)]="rowData.basePrice"
+                  class="p-inputtext p-component p-inputnumber-input w-full px-1" style="width: 100px;" />
+              </div>
+              <div class="flex justify-content-center mt-2">
+                <i class="pi pi-check text-green-600 cursor-pointer px-2" (click)="onSeatsOrPriceChange(rowData)"></i>
+                <i class="pi pi-times text-red-500 cursor-pointer px-2" (click)="rowData.editingPrice = false"></i>
+              </div>
+            </div>
+          </ng-template>
+        </ng-container>
+      </td>
+
+    </tr>
+  </ng-template>
+  <ng-template pTemplate="loadingbody">
+    <tr style="height:46px">
+      <td colspan="8">Loading Gallery data. Please wait..</td>
+    </tr>
+  </ng-template>
+</p-treeTable>
+
+<p-dialog header="Enter Seat Numbers" [(visible)]="displaySeatDialog" [modal]="true" [closable]="true" [style]="{ width: '600px' }">
+  <div class="mb-3">
+    <span>{{ selectedGalleryName }} > {{ selectedBlockName }} > {{ selectedLevelName }}</span>
+  </div>
+  <div class="p-fluid">
+    <div class="p-field gap-3">
+      <label for="existingSeats" style="color: black;">Existing Seat Numbers</label>
+      <div id="existingSeats" style="background-color: #f5f5f5; padding: 8px; margin-top: 6px; border-radius: 4px;">
+        {{ availableSeats.join(', ') }}
+      </div>
+    </div>
+    <div class="p-field mt-4 mb-4" style="background-color: #EAECF0; border-radius: 100px;">
+      <p-selectButton [options]="stateOptions" [(ngModel)]="isAddMode" optionLabel="label" optionValue="value" [styleClass]="isAddMode ? 'bg-green' : 'bg-red'" [allowEmpty]="false"></p-selectButton>
+    </div>
+    <div class="p-field">
+      <label for="seats" style="color: black;">Enter Seat Numbers</label>
+      <textarea style=" margin-top: 6px;" id="seats" pInputText [(ngModel)]="seatsValue" (ngModelChange)="validateSeats()" placeholder="Enter Seat Numbers e.g.(A1,B2,AB1)"></textarea>
+      <small *ngIf="invalidSeatsError" class="p-error">Invalid format. Use only uppercase letter, number and comma-separated values like A1,B2,GHA3</small>
+      <small *ngIf="duplicateWithPreviousError && isAddMode" class="p-error">Some seat numbers already exist in previous seats.</small>
+      <small *ngIf="noSuchSeatsError && !isAddMode" class="p-error">No such seats available to remove.</small>
+    </div>
+  </div>
+  <ng-template pTemplate="footer">
+    <button pButton type="button" label="Cancel" class="p-button-secondary" (click)="displaySeatDialog = false"></button>
+    <button pButton type="button" label="Confirm Seats" class="p-button-primary h-auto" (click)="confirmSeats()"></button>
+  </ng-template>
+</p-dialog>

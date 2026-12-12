@@ -1,0 +1,39 @@
+<div class="card">
+  <div class="col-12">
+    <form [formGroup]="landingForm">
+      <div class="flex align-items-start flex-wrap mb-3">
+        <div class="col-6 p-0">
+          <div class="flex flex-column mb-3">
+            <label for="displayOrder" class="font-semibold mb-2">Display Order<span class="text-red-400">
+                *</span></label>
+            <p-inputNumber id="displayOrder" formControlName="displayOrder" mode="decimal" [styleClass]="'w-full'"
+              [useGrouping]="false" />
+            <div
+              *ngIf="landingForm.get('displayOrder')?.invalid && (landingForm.get('displayOrder')?.dirty || landingForm.get('displayOrder')?.touched)">
+              <small class="p-error" *ngIf="landingForm.get('displayOrder')?.errors?.['invalidGraffitiOrder']">
+                Display order should be between 1-6.
+              </small>
+            </div>
+          </div>
+
+          @if(landingForm.value.type)
+          {
+          <div class="mb-3">
+            <app-image-upload [height]="minHeight" [width]="minWidth" [size]="selectedSize" [key]="componentKey" [showRemove]="true"
+              (fileSelected)="onImageSelected($event,1)" [browseText]="'Select image.'" [eventImage]="noImageAvailable"
+              [selectedImage]="imageUrl" >
+            </app-image-upload>
+          </div>
+          }
+        </div>
+        <div class="col-6">
+
+        </div>
+        <div>
+          <button pButton [label]="landingPageId == 0 ? 'Create' : 'Update'" (click)="submit()" class="p-button-primary"
+            (keydown.enter)="submit()" [disabled]="landingForm.invalid || (landingPageId > 0 && isUpdateDisabled)"></button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>

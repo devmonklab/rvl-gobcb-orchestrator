@@ -1,0 +1,13 @@
+.custom-container:has(.p-inputtext:focus) .floating-label,
+.custom-container:has(.p-inputtext:not(:placeholder-shown)) .floating-label {
+    position: absolute;
+    top: 20%;
+    left: 5px;
+    transform: translateY(-50%); 
+    background: white;
+    padding: 5px 5px;
+    font-size: 0.75rem;
+    color: #6c757d;
+    transition: all 0.2s ease-in-out;
+    pointer-events: none;
+}

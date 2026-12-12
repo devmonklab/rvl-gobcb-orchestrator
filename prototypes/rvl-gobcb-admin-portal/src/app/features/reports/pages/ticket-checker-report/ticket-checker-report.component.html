@@ -1,0 +1,119 @@
+<div class="text-4xl text-black-alpha-90 mb-4">Ticket Checker Detailed Report</div>
+<div class="flex flex-wrap justify-content-start gap-0">
+    <div class="mr-1">
+        Reports
+    </div>
+    <div class="px-1">
+        <i class="pi pi-angle-right p-1"></i>
+    </div>
+    <div>
+        Ticket Checker Detailed Report
+    </div>
+</div>
+<div class="card">
+    <section class="flex flex-row justify-content-between mb-2">
+        <div class="w-full md:w-auto">
+            <h3 class="text-2xl">Report List</h3>
+        </div>
+        <div class="flex justify-content-end gap-3">
+            <div class="p-inputgroup" style="height: 3rem; width: 100%;">
+                <p-autoComplete [(ngModel)]="selectedEvent" [suggestions]="filteredEvents"
+                    (completeMethod)="filterEvents($event)" field="name" placeholder="Select event*" [showEmptyMessage]="true"
+                    [style]="{ width: '100%', height: '3rem', 'border-top-left-radius': '0', 'border-bottom-left-radius': '0' }">
+                    <ng-template let-event #item>
+                        <div>{{ event.name }}</div>
+                    </ng-template>
+                    <ng-template #header>
+                        <div class="font-medium px-3 py-2">Available Event</div>
+                    </ng-template>
+                    <ng-template let-event pTemplate="empty">
+                        <div class="pl-3">
+                          No results found
+                        </div>
+                    </ng-template>
+                </p-autoComplete>
+            </div>
+            <div class="flex gap-2">
+                <button pButton label="Search" class="p-button-primary" style="height: 3rem; width: 100%;"
+                    (click)="getCheckerReport()">
+                </button>
+                <button pButton class="p-button-primary" label="Export" [disabled]="!this.selectedEvent?.id" (click)="exportReport()" style="height: 3rem; width: 100%;">
+                </button>
+            </div>
+        </div>
+    </section>
+<p-treeTable [value]="checkerDetails" [scrollable]="true">
+    <ng-template pTemplate="header">
+        <tr>
+            <th scope="col" class="w-4">Gate Name</th>
+            <th scope="col">Scanned Tickets Count</th>
+            <th scope="col">Manual Entry Count</th>
+            <th scope="col" style="padding-left: 20px;">Action</th>
+        </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-rowNode let-rowData="rowData">
+        <tr [ttRow]="rowNode">
+
+            <td class="w-4">
+                @if(rowNode.node.children){
+                <p-treeTableToggler [rowNode]="rowNode" />
+                {{ rowData.ticketCheckerGateName }}
+                }
+                @if(!rowNode.node.children){
+                <p-treeTableToggler [rowNode]="rowNode" />
+                {{ rowData.ticketCheckerName }}
+                }
+            </td>
+
+            <td>{{ rowData.entryCount }}</td>
+            <td>
+                {{ rowData.manualEntryCount }}
+            </td>
+            <td *ngIf="!rowNode.node.children"></td> 
+            <td *ngIf="rowNode.node.children">
+                <p-button icon="pi pi-info-circle" pTooltip="Details" [rounded]="true" class="px-1"
+                    (onClick)="getDuplicateEntry(rowData)" [text]="true" (keydown.enter)="getDuplicateEntry(rowData)"></p-button>
+            
+                <p-dialog header="Manual Entry Records" [modal]="true" [(visible)]="rowData.isDetailsShow" [closable]="true"
+                    [styleClass]="'w-3'">
+                    <span class="p-text-secondary block mb-5">{{rowData.ticketCheckerGateName}}</span>
+                    <p-table [value]="manualEntryTicketIds" [showCurrentPageReport]="true" styleClass="p-datatable-gridlines" [scrollable]="true" scrollHeight="40vh">
+                        <ng-template pTemplate="header">
+                            <tr>
+                                <th scope="col">Ticket IDs</th>
+                            </tr>
+            
+                        </ng-template>
+            
+                        <ng-template pTemplate="body" let-i="rowIndex" let-detailInfo>
+                            <tr>
+                                <td>{{ detailInfo }}</td>
+                            </tr>
+                        </ng-template>
+                    </p-table>
+                    <div class="flex justify-content-end gap-2 mt-4">
+                        <p-button label="Close" severity="secondary" (onClick)="rowData.isDetailsShow = false;" />
+                    </div>
+                </p-dialog>
+            </td>
+        </tr>
+    </ng-template>
+    <ng-template pTemplate="loadingbody">
+        <tr style="height:46px">
+            <td colspan="8">Loading data. Please wait..</td>
+        </tr>
+    </ng-template>
+    <ng-template pTemplate="footer">
+        <tr *ngIf="checkerDetails?.length > 0">
+            <td class="w-4">Total Summary</td>
+            <td>{{ this.totalEntryCount }}</td>
+            <td>{{ this.totalManualEntryCount }}</td>
+            <td></td>
+        </tr>
+    </ng-template>  
+    <ng-template pTemplate="emptymessage">
+        <tr *ngIf="isEmpty">
+            <td colspan="4" class="text-center">No Result Found</td>
+        </tr>
+    </ng-template>
+</p-treeTable>

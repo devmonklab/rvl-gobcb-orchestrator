@@ -1,0 +1,92 @@
+<div class="text-4xl text-black-alpha-90 mb-4">Revenue Report</div>
+<div class="flex flex-wrap justify-content-start gap-0">
+    <div class="mr-1">
+        Reports
+    </div>
+    <div class="px-1">
+        <i class="pi pi-angle-right p-1"></i>
+    </div>
+    <div>
+        Day-wise Revenue Reports
+    </div>
+</div>
+<div class="card">
+    <section class="flex flex-row justify-content-between mb-2">
+        <div class="w-full md:w-auto">
+            <h3 class="text-2xl">Report List</h3>
+        </div>
+        <div class="flex justify-content-end gap-3">
+            <div class="w-10 custom-container">
+                <span class="p-float-label">
+                    <p-calendar [(ngModel)]="rangeDates" selectionMode="range" 
+                        [iconDisplay]="'input'" placeholder=""
+                        [showIcon]="true" [styleClass]="'w-full h-12'" [readonlyInput]="true"/>
+                    <label class="floating-label">Select date/date-range*</label>
+                </span>
+            </div>
+            <div class="p-inputgroup w-10">
+                <p-autoComplete [(ngModel)]="selectedEvent" [suggestions]="filteredEvents"
+                    (completeMethod)="filterEvents($event)" field="name" placeholder="Select event (optional)"
+                    [style]="{ width: '100%', height: '3rem'}" [showEmptyMessage]="true">
+                    <ng-template let-event #item>
+                        <div>{{ event.name }}</div>
+                    </ng-template>
+                    <ng-template #header>
+                        <div class="font-medium px-3 py-2">Available Event</div>
+                    </ng-template>
+                    <ng-template let-event pTemplate="empty">
+                        <div class="pl-3">
+                          No results found
+                        </div>
+                    </ng-template>
+                </p-autoComplete>
+            </div>
+            <div class="flex w-10 gap-2">
+                <button pButton label="Search" class="p-button-primary" style="height: 3rem; width: 100%;"
+                    (click)="getRevenueReport()">
+                </button>
+                <button pButton label="Export" class="p-button-primary" style="height: 3rem; width: 100%;"
+                    (click)="exportReport()" [disabled]="!revenueReportData || revenueReportData.length === 0">
+                </button>
+            </div>
+        </div>
+    </section>
+   
+    <div *ngIf="displayRecords">
+        <p-table [value]="revenueReportData" [paginator]="revenueReportData?.length > 0 ? true : false"
+            [rows]="20" [rowsPerPageOptions]="[10, 20]" [totalRecords]="totalSize" [showCurrentPageReport]="true"
+            currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries">
+            <ng-template pTemplate="header">
+                <tr>
+                    <th scope="col">Event Name</th>
+                    <th scope="col">Date of Event</th>
+                    <th scope="col" pSortableColumn="date">Date of Purchase <p-sortIcon field="date"></p-sortIcon></th>
+                    <th scope="col">Tickets Sold</th>
+                    <th scope="col">Ticket Revenue (Excl. VAT & Service Charge)</th>
+                    <th scope="col">VAT Amount</th>
+                    <th scope="col">Service Charge Amount</th>
+                    <th scope="col">Total Revenue (Incl. VAT & Service Charge)</th>
+                </tr>
+            </ng-template>
+
+            <ng-template pTemplate="body" let-i="rowIndex" let-event>
+                <tr>
+                    <td>{{ event.eventName }}</td>
+                    <td>{{ event.eventDateTime }}</td>
+                    <td>{{ event.date }}</td>
+                    <td>{{ event.ticketsSold }}</td>
+                    <td>{{ event.ticketRevenueWithoutVatCharge }}</td>
+                    <td>{{ event.vat }}</td>
+                    <td>{{ event.serviceCharge }}</td>
+                    <td>{{ event.totalRevenue }}</td>
+                </tr>
+            </ng-template>
+            <ng-template pTemplate="emptymessage">
+                <tr>
+                  <td [attr.colspan]="6" class="text-center">
+                    No records found
+                  </td>
+                </tr>
+            </ng-template>
+        </p-table>
+    </div>

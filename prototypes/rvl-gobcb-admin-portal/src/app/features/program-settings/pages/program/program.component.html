@@ -1,0 +1,132 @@
+<div class="flex justify-content-between align-items-center">
+    <div class="flex flex-column gap-2 py-2">
+        <div class="text-4xl text-black-alpha-90">Programs</div>
+        <div class="flex flex-wrap justify-content-start">
+            <div class="mr-2">
+                Settings
+            </div>
+            <div class="mr-2">
+                <i class="pi pi-angle-right p-1"></i>
+            </div>
+            <div>
+                Programs
+            </div>
+        </div>
+    </div>
+    <div>
+        <button pButton pRipple class="p-button-primary h-3rem" (click)="showDialog()">
+            <i class="pi pi-plus px-2"></i> Add Program
+        </button>
+    </div>
+</div>
+<div class="card">
+    <p-table #dt2 [value]="ProgramList" [paginator]="true" [rows]="queryModel.pageSize"
+        [rowsPerPageOptions]="[10, 20, 30, 50, 100]" [totalRecords]="totalSize" [showCurrentPageReport]="true"
+        currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries">
+        <ng-template pTemplate="header">
+            <tr>
+                <th scope="col">Logo</th>
+                <th scope="col">Program Name</th>
+                <th scope="col">Short Name</th>
+                <th scope="col">Start Date Time</th>
+                <th scope="col">End Date Time</th>
+                <th scope="col" class="text-center">Action</th>
+            </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-i="rowIndex" let-programInfo>
+            <tr>
+                <td><p-image [src]="programInfo.logo" [alt]="'program'" width="80" height="30" class="shadow-4"
+                        [preview]="true" /></td>
+                <td>{{ programInfo.name }}</td>
+                <td>{{ programInfo.shortName }}</td>
+                <td>{{ programInfo.startDateTime | date:'d MMM, y hh:mm a'}}</td>
+                <td>{{ programInfo.endDateTime | date:'d MMM, y hh:mm a'}}</td>
+                <td class="flex justify-content-center text-center">
+                    <button pButton pRipple type="button" icon="pi pi-file-edit" pTooltip="Edit" tooltipPosition="top"
+                        class="p-button-rounded p-button-secondary p-button-text"
+                        (click)="viewProgramDetails(programInfo)"></button>
+                    <button *ngIf="programInfo.id !== 0" pButton pRipple type="button" icon="pi pi-trash"
+                        pTooltip="Delete" tooltipPosition="top"
+                        class="p-button-rounded p-button-secondary p-button-text" [style]="{ color: 'red' }"
+                        (click)="deleteProgram(programInfo.id)"></button>
+                </td>
+            </tr>
+        </ng-template>
+    </p-table>
+</div>
+
+<p-menu #menu [model]="items" [popup]="true" (onShow)="true"></p-menu>
+<p-dialog header="{{ programForm.value.id > 0 ? 'Update Program' : 'Create Program' }}" [modal]="true"
+    [(visible)]="programVisibleForm" [closable]="false" [styleClass]="'w-5'">
+    <form [formGroup]="programForm">
+        <div class="flex flex-row gap-4 ">
+            <div class="flex-1">
+                <div class="flex flex-row gap-4 mb-2">
+                    <div class="flex flex-column flex-grow-1">
+                        <label for="name" class="text mb-2">Program Name<span class="text-red-400"> *</span></label>
+                        <input pInputText id="name" formControlName="name" class="w-full"
+                            placeholder="Enter program name" />
+                        <small *ngIf="programForm.get('name')?.hasError('required') && programForm.get('name')?.touched"
+                            class="p-error align-items-right"
+                            style="display: block; text-align: right; margin: 0; padding: 0; font-size: 12px; color: #f44336;">
+                            Program name is required.
+                        </small>
+                    </div>
+                </div>
+                <div class="flex flex-row gap-4 mt-2 mb-2">
+                    <div class="flex flex-column flex-grow-1">
+                        <label for="shortName" class="text mb-2">Short Name<span class="text-red-400"> *</span></label>
+                        <input pInputText id="shortName" formControlName="shortName" placeholder="Enter short name" />
+                        <small
+                            *ngIf="programForm.get('shortName')?.hasError('required') && programForm.get('shortName')?.touched"
+                            class="p-error"
+                            style="display: block; text-align: right; margin: 0; padding: 0; font-size: 12px; color: #f44336;">
+                            Short name is required.
+                        </small>
+                    </div>
+                </div>
+                <div class="flex flex-row gap-4 mt-2 mb-2">
+                    <div class="flex flex-column flex-grow-1">
+                        <label for="startDateTime" class="text mb-2">Start Date Time<span class="text-red-400">
+                                *</span></label>
+                        <p-calendar id="startDateTime" formControlName="startDateTime" appendTo="body" [showIcon]="true"
+                            [styleClass]="'w-full'" [iconDisplay]="'input'" inputId="icondisplay" [showTime]="true"
+                            hourFormat="12" [minDate]="minDate" [showSeconds]="false"></p-calendar>
+                    </div>
+                </div>
+                <div class="flex flex-row gap-4 mt-2 mb-2">
+                    <div class="flex flex-column flex-grow-1">
+                        <label for="endDateTime" class="text mb-2">End Date Time<span class="text-red-400">
+                                *</span></label>
+                        <p-calendar id="endDateTime" [iconDisplay]="'input'" inputId="icondisplay"
+                            formControlName="endDateTime" [showSeconds]="false" [showIcon]="true"
+                            [styleClass]="'w-full'" [showTime]="true" hourFormat="12" appendTo="body"
+                            [minDate]="minEndDate"></p-calendar>
+                        <small
+                            *ngIf="programForm.get('endDateTime')?.hasError('endDateInvalid') && programForm.get('endDateTime')?.touched"
+                            class="p-error"
+                            style="display: block; text-align: right; margin: 0; padding: 0; font-size: 12px; color: #f44336;">
+                            End date must be after the start date
+                        </small>
+                    </div>
+                </div>
+            </div>
+            <div class="flex-1">
+                <div class="mb-3">
+                    <app-image-upload [height]="minHeight" [width]="minWidth" [size]="selectedSize" [key]="componentKey"
+                        (fileSelected)="onImageSelected($event)" [browseText]="'Upload image.'" class="mt-2"
+                        [eventImage]="noImageAvailable" [selectedImage]="imageUrl">
+                    </app-image-upload>
+                </div>
+            </div>
+
+        </div>
+        <div class="mt-4 flex gap-4 justify-content-end">
+            <p-button label="Cancel" severity="secondary"
+                (onClick)="programVisibleForm = false; editForm=false; clearForm()"></p-button>
+            <button pButton label="{{ programForm.value.id > 0 ? 'Update Program' : 'Add Program' }}"
+                class="p-button-primary" (click)="onSubmit()" (keydown.enter)="onSubmit();"
+                [disabled]="programForm.invalid"></button>
+        </div>
+    </form>
+</p-dialog>

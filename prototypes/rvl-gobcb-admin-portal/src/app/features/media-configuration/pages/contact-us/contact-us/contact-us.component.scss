@@ -1,0 +1,27 @@
+ /* Ensuring that switches are centered */
+  :host ::ng-deep .p-inputswitch {
+    display: flex;
+    justify-content: center;
+    margin: 0 auto;
+  }
+
+  :host ::ng-deep .p-inputswitch-slider {
+    background-color: #e0e0e0 !important; 
+  }
+
+  :host ::ng-deep .p-inputswitch-checked .p-inputswitch-slider {
+    background-color: #015B96 !important;
+  }
+
+  :host ::ng-deep .p-inputswitch-slider:before {
+    background-color: #ffffff !important;
+  }
+
+  ::ng-deep .bg-green .p-button {
+    border-radius: 100px !important;
+    background: #EAECF0 !important;
+    color: #637381 !important;
+    border: none !important;
+    box-shadow: none !important;
+    transition: background 0.2s;
+}

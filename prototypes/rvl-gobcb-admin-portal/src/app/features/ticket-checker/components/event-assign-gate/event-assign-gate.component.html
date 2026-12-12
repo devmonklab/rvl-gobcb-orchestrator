@@ -1,0 +1,38 @@
+<p-table [value]="eventsGates" [paginator]="false" [rows]="5" [responsiveLayout]="'scroll'">
+  <ng-template pTemplate="header">
+    <tr>
+      <th>Event Name</th>
+      <th>Event Date</th>
+      <th>Venue Name</th>
+      <th>Gate Name</th>
+      <th>Download Enabled</th>
+      <th>Action</th>
+    </tr>
+  </ng-template>
+  <ng-template pTemplate="body" let-eventgate>
+    <tr>
+      <td>{{ eventgate.eventName }}</td>
+      <td>{{ eventgate.eventDate | dateFormat }}</td>
+      <td>{{ eventgate.venueName }}</td>
+      <td>{{ eventgate.gateName }}</td>
+      <td>
+
+        <p-toggleButton
+          [(ngModel)]="eventgate.isDownloadEnable"
+          onLabel="Yes"
+          offLabel="No"
+          onIcon="pi pi-check"
+          offIcon="pi pi-times"
+          (onChange)="toggleDownload($event, eventgate)"
+        ></p-toggleButton>
+
+      </td>
+      <td>
+        <div class="flex gap-1">
+          <button class="p-button p-button-danger p-2" (click)="removeGateUser(eventgate)">Remove</button>
+        </div>
+
+      </td>
+    </tr>
+  </ng-template>
+</p-table>

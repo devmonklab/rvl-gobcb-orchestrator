@@ -1,0 +1,74 @@
+<div class="text-4xl text-black-alpha-90 mb-4">{{ isUpdateMode ? 'Update' : 'Create' }} Venue</div>
+<div class="flex flex-wrap justify-content-start gap-0">
+    <div class="cursor-pointer mr-2" [routerLink]="'/venue-management'">
+        Venue Management
+    </div>
+    <div class="px-1">
+        <i class="pi pi-angle-right p-1"></i>
+    </div>
+    <div>
+        {{ isUpdateMode ? 'Update' : 'Create' }} Venue
+    </div>
+</div>
+<div class="card">
+    <form [formGroup]="venueForm" (ngSubmit)="onSubmit()">
+        <div class="flex flex-column gap-2">
+            <div class="flex w-full gap-4">
+                <div class="w-full flex flex-column gap-1">
+                    <label class="mb-1">Venue Name<span class="text-red-400">*</span></label>
+                    <input pInputText formControlName="name" class="w-full h-auto" placeholder="Enter venue name" />
+                    <small class="p-error" *ngIf="venueForm.get('name')?.invalid && venueForm.get('name')?.touched">
+                        <span *ngIf="venueForm.get('name')?.errors?.['required']">Venue name is required.</span>
+                        <span *ngIf="venueForm.get('name')?.errors?.['maxlength']">Maximum 80 characters allowed.</span>
+                    </small>
+                </div>
+                <div class="w-full flex flex-column gap-1">
+                    <label class="mb-1">Venue Location<span class="text-red-400">*</span></label>
+                    <input pInputText formControlName="location" class="w-full h-auto" placeholder="Enter venue location" />
+                    <small class="p-error" *ngIf="venueForm.get('location')?.invalid && venueForm.get('location')?.touched">
+                        <span *ngIf="venueForm.get('location')?.errors?.['required']">Venue location is required.</span>
+                        <span *ngIf="venueForm.get('location')?.errors?.['maxlength']">Maximum 20 characters allowed.</span>
+                    </small>
+                </div>
+            </div>
+            <div class="flex w-full gap-4 mb-3">
+                <div class="w-full flex flex-column gap-1">
+                    <label class="mb-1">Short Name<span class="text-red-400">*</span></label>
+                    <input pInputText formControlName="shortName" class="w-full h-auto" placeholder="Enter venue short name" (keydown.space)="false"/>
+                    <small class="p-error" *ngIf="venueForm.get('shortName')?.invalid && venueForm.get('shortName')?.touched">
+                        <span *ngIf="venueForm.get('shortName')?.errors?.['required']">Short name is required.</span>
+                        <span *ngIf="venueForm.get('shortName')?.errors?.['maxlength']">Maximum 15 characters allowed.</span>
+                    </small>
+                </div>
+                <div class="w-full flex flex-column gap-1">
+                    <label class="">Venue Type<span class="text-red-400">*</span></label>
+                    <p-dropdown [options]="venueTypes" [styleClass]="'min-w-full'" formControlName="type"
+                        placeholder="Select a venue type" class="w-full h-auto">
+                    </p-dropdown>
+                    <small class="p-error" *ngIf="venueForm.get('type')?.invalid && venueForm.get('type')?.touched">
+                        <span *ngIf="venueForm.get('type')?.errors?.['required']">Venue type is required.</span>
+                    </small>
+                </div>
+            </div>
+            <div class="w-full">
+                <!-- SANDBOX-ONLY: sample venue maps (src/app/sandbox/ui/sample-svg-picker.component.ts) -->
+                <app-sandbox-sample-svg (filePicked)="onVenueImageSelected($event)" />
+                <div class="w-full">
+                    <app-svg-upload
+                      [height]="430"
+                      [width]="1320"
+                      [showRemove]="!isVenueAssigned"
+                      (fileSelected)="onVenueImageSelected($event)"
+                      [venueImage]="venueImage"
+                      [selectedImage]="venueDetails?.svgMapImage??''"
+                      [browseText]="'Select Venue SVG File.'"></app-svg-upload>
+                  </div>
+            </div>
+            <div class="flex justify-content-end">
+                <button pButton pRipple class="p-button-primary h-3rem" type="submit" [disabled]="venueForm.invalid || isVenueAssigned || !venueForm.dirty">
+                     Continue <i class="pi pi-arrow-right
+                     px-2"></i></button>
+            </div>
+        </div>
+    </form>
+</div>

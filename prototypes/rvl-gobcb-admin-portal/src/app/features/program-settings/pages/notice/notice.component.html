@@ -1,0 +1,133 @@
+<div class="flex justify-content-between align-items-center">
+    <div class="flex flex-column gap-2 py-2">
+        <div class="text-4xl text-black-alpha-90">Notices</div>
+        <div class="flex flex-wrap justify-content-start gap-0">
+            <div class="mr-1" [routerLink]="'/settings'" style="cursor: pointer;">
+                Settings
+            </div>
+            <div class="px-3">
+                <i class="pi pi-angle-right p-1"></i>
+            </div>
+            <div>
+                Notices
+            </div>
+        </div>
+    </div>
+    <div>
+        <button pButton pRipple class="p-button-primary h-3rem" (click)="showDialog()">
+            <i class="pi pi-plus px-2"></i> Create Notice
+        </button>
+    </div>
+</div>
+<div class="card">
+    <section class="flex flex-row justify-content-between">
+        <div>
+            <h3 class="text-2xl">Notices</h3>
+        </div>
+        <div class="flex flex-row justify-content-end gap-3">
+            <div class="flex flex-row justify-content-between h-3rem">
+                <span class="p-input-icon-left">
+                    <i class="pi pi-search"></i>
+                    <input pInputText type="text" #filter (input)="onGlobalFilter(dt2, $event)"
+                        placeholder="Search description" class="w-full" />
+                </span>
+            </div>
+        </div>
+    </section>
+
+    <p-table #dt2 [value]="noticeList" [paginator]="true" [rows]="queryModel.pageSize"
+        [rowsPerPageOptions]="[10, 20, 30, 50, 100]" [totalRecords]="totalSize" [globalFilterFields]="['description']"
+        [showCurrentPageReport]="true" currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries">
+        <ng-template pTemplate="header">
+            <tr>
+                <th scope="col">Description</th>
+                <th scope="col" pSortableColumn="startDateTime">Start Date<p-sortIcon
+                        field="startDateTime"></p-sortIcon></th>
+                <th scope="col" pSortableColumn="endDateTime">End Date<p-sortIcon field="endDateTime"></p-sortIcon></th>
+                <th scope="col">Published</th>
+                <th scope="col" class="text-center">Action</th>
+            </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-i="rowIndex" let-noticeInfo>
+            <tr>
+                <td [innerHTML]="noticeInfo.description.length > 20 ? (noticeInfo.description | slice:0:20) + '...' : noticeInfo.description" class="w-2 h-1rem"></td>                   
+                <td>{{ noticeInfo.startDateTime | date:'d MMM, y hh:mm a' }}</td>
+                <td>{{ noticeInfo.endDateTime | date:'d MMM, y hh:mm a' }}</td>
+                <td>
+                    <p-tag [value]="noticeInfo.isPublished ? 'Yes' : 'No'" [style]="noticeInfo.isPublished
+                        ? { background: '#12B76A29', color: '#027A48', width: '60px' }
+                        : { background: '#FDA71229', color: '#C56A09', width: '60px' }"></p-tag>
+                </td>
+                <td class="flex justify-content-center text-center">
+                    <button pButton pRipple type="button" icon="pi pi-file-edit" pTooltip="Edit" tooltipPosition="top"
+                        class="p-button-rounded p-button-secondary p-button-text"
+                        (click)="viewNoticeDetails(noticeInfo)"></button>
+                    <button pButton pRipple type="button" icon="pi pi-trash" pTooltip="Delete" tooltipPosition="top"
+                        class="p-button-rounded p-button-secondary p-button-text" [style]="{ color: 'red' }"
+                        (click)="deleteNotice(noticeInfo.id)"></button>
+                </td>
+            </tr>
+        </ng-template>
+        <ng-template pTemplate="emptymessage">
+            <tr>
+                <td [attr.colspan]="6" class="text-center">
+                    No records found
+                </td>
+            </tr>
+        </ng-template>
+    </p-table>
+</div>
+<p-menu #menu [model]="items" [popup]="true" (onShow)="true"></p-menu>
+<p-dialog header="{{ noticeForm.value.id > 0 ? 'Update notice' : 'Create Notice' }}" [modal]="true" [(visible)]="noticeVisibleForm"
+    [closable]="false" [styleClass]="'w-6'">
+    <form [formGroup]="noticeForm">
+        <div class="field">
+            <label for="description" class="text-xl mb-2">Description</label>
+            <p-editor id="description" formControlName="description" [style]="{ height: '150px' }">
+                <ng-template pTemplate="header">
+                    <span class="ql-formats">
+                        <button type="button" class="ql-bold" aria-label="Bold"></button>
+                        <button type="button" class="ql-italic" aria-label="Italic"></button>
+                        <button type="button" class="ql-underline" aria-label="Underline"></button>
+                    </span>
+                </ng-template>
+            </p-editor>
+            <small class="p-error block"
+            *ngIf="noticeForm.get('description')?.invalid && noticeForm.get('description')?.touched">
+            <span *ngIf="noticeForm.get('description')?.errors?.['required'] || noticeForm.get('description')?.errors?.['whitespace']">Description is required.</span>
+            <span *ngIf="noticeForm.get('description')?.errors?.['maxlength']">Maximum 260 character limit exceeded.</span>
+            </small>
+        </div>
+        <div class="flex flex-row gap-4 mt-4">
+            <div class="flex flex-column flex-grow-1">
+                <label for="startDateTime" class="text-xl mb-2">Start Date & Time</label>
+                <p-calendar id="startDateTime" formControlName="startDateTime" [showTime]="true" [showIcon]="true"
+                    hourFormat="12" dateFormat="yy-mm-dd" class="compact-calendar"  [styleClass]="'w-full'" appendTo="body"
+                    placeholder="Enter start date" [minDate]="minStartDate"></p-calendar>
+            </div>
+            <div class="flex flex-column flex-grow-1">
+                <label for="endDateTime" class="text-xl mb-2">End Date & Time</label>
+                <p-calendar id="endDateTime" formControlName="endDateTime" [showTime]="true" [showIcon]="true"
+                    hourFormat="12" dateFormat="yy-mm-dd" [styleClass]="'w-full'" appendTo="body"
+                    placeholder="Enter end date" [minDate]="minEndDate" class="compact-calendar"
+                    [disabled]="!noticeForm.get('startDateTime')?.value"></p-calendar>
+                <small class="p-error"
+                    *ngIf="noticeForm.get('endDateTime')?.errors?.['endDateInvalid'] && noticeForm.get('endDateTime')?.touched">
+                    End date cannot be before start date.
+                </small>
+            </div>
+        </div>
+        <div class="field-checkbox mt-4">
+            <p-checkbox id="isPublished" formControlName="isPublished" [binary]="true"
+                label="Is Published"></p-checkbox>
+        </div>
+        <div class="mt-4 flex gap-4 justify-content-end">
+            <p-button label="Cancel" severity="secondary"
+                (onClick)="noticeVisibleForm = false; editForm=false; clearForm()"></p-button>
+            <button pButton label="{{ noticeForm.value.id > 0 ? 'Update Notice' : 'Add Notice' }}" class="p-button-primary"
+                (click)="onSubmit()"
+                (keydown.enter)="onSubmit();"
+                [disabled]="noticeForm.invalid"></button>
+        </div>
+    </form>
+</p-dialog>

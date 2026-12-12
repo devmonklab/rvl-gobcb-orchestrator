@@ -1,0 +1,97 @@
+<div class="flex justify-content-between gap-3">
+  <div class="w-10">
+    <form [formGroup]="eventsForm">
+      <table class="table-bordered w-full">
+        <thead>
+            <th>Gate Name</th>
+            <th>Gallery Names</th>
+            <th>Ticket Checkers</th>
+            <th> Actions</th>
+        </thead>
+        <tbody formArrayName="events">
+          <ng-container *ngFor="let eventGroup of eventsFormArray.controls; let i = index" [formGroupName]="i">
+            <tr>
+              <td style="width: 20%;">{{ eventGroup.get('entryGateName')?.value }}</td>
+              <td>
+                <div *ngFor="let name of eventGroup.get('galleryNames')?.value.split(',')">
+                  {{ name }}
+                </div>
+              </td>
+              <td style="width: 50%;">
+                <div class="chips-container flex gap-2 w-full">
+                  <div class="w-10">
+                    <p-autoComplete #autoComp formControlName="searchQuery" [forceSelection]="true"
+                      [suggestions]="eventGroup.get('suggestions')?.value" [multiple]="true" (paste)="onUserIdsPaste($event, i)"
+                      (completeMethod)="searchUsers(i, $event)" (onSelect)="onSelectUser(i, $event)"
+                      (onUnselect)="onUserRemove(i, $event)" optionLabel="name"
+                      [placeholder]="eventGroup.get('searchQuery')?.value.length == 0 ? 'Enter ticket checker names' : ''">
+                      <ng-template let-item pTemplate="selectedItem">
+                        <input type="checkbox" [checked]="item.isDownloadEnable"
+                          (change)="toggleDownloadEnable(i, item, $event)" style="margin-right: 4px" />
+                        <span class="selected-item">{{ item.name }}</span>
+                      </ng-template>
+                      <ng-template let-user pTemplate="item">
+                        <div class="flex align-items-center gap-2">
+                          {{ user.name }} - {{ user.phone }}
+                        </div>
+                      </ng-template>
+                      <ng-template pTemplate="empty">
+                        <div class="pl-3">No results found</div>
+                      </ng-template>
+                    </p-autoComplete>
+
+
+                    <div class="flex items-center justify-end">
+                      <img src="assets/layout/images/copy.svg"
+                          alt="Copy Icon" title="Copy User IDs"
+                          class="mt-2 cursor-pointer"
+                          style="width: 20px; height: 20px;"
+                          (click)="copySelectedUserIds(i)"
+                          aria-label="Copy Issue ID" />
+                      @if(copySuccess[i]){
+                         <span class="text-green-500 ml-2 mt-1">Copied!</span>
+                       }@else {
+                          <span class="text-green-500 ml-2 mt-1">Copy</span>
+                       }
+                    </div>
+
+                  </div>
+                  <div>
+                    @if (getSegment(i).get('canSave')?.value) {
+                    <button class="p-button p-button-primary py-2" (click)="saveEventUsers(i)">
+                      Save
+                    </button>
+                    }
+
+                  </div>
+                </div>
+              </td>          
+            </tr>
+          </ng-container>
+        </tbody>
+      </table>
+      <!-- EnableAll button moved outside the form/table -->
+      <div class="mt-3">
+        <button pButton type="button" class="p-button p-button-success" pTooltip="Grant download permissions to all assigned ticket checkers for this event" (click)="onEnableAllAllGatesClick()">
+          Enable All
+        </button>
+        <button pButton type="button" class="p-button p-button-danger ml-2" pTooltip="Revoke download permissions from all ticket checkers for this event" (click)="onDisableAllAllGatesClick()">
+          Disable All
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <div class="w-2 h-2">
+    @if (showInstructions) {
+    <div class="card surface-50">
+      <div class="text-color-secondary font-italic">
+        <p>Enter the <strong>names</strong> of ticket checkers for each gate.</p>
+        <p>Select the Checkbox next to a Ticket Checker name to enable <strong>download</strong> access</p>
+        <p>Click the <strong>Save</strong> button to apply the changes.</p>
+      </div>
+    </div>
+    }
+
+  </div>
+</div>

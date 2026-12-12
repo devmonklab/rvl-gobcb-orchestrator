@@ -1,0 +1,10 @@
+.ql-toolbar {
+    display: flex;
+    align-items: center;
+}
+
+.ql-editor {
+    min-height: 120px; /* Adjust height as needed */
+    max-height: 200px;
+    overflow-y: auto;
+}

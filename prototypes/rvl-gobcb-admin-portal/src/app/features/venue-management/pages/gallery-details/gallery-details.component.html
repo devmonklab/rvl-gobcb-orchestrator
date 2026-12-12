@@ -1,0 +1,541 @@
+<!-- SANDBOX-ONLY: two-column layout — the layout table on the left, the venue map beside it -->
+<div class="sandbox-layout">
+<div class="sandbox-layout-main">
+<div class="flex justify-content-between align-items-center">
+  <div class="flex flex-column gap-2 py-2">
+    <div class="text-4xl text-black-alpha-90">Configure Venue Layout</div>
+    <div class="flex flex-wrap justify-content-start">
+      <div class="cursor-pointer mr-2" [routerLink]="'/venue-management'">
+        Venue Management
+      </div>
+      <!-- <div class="mr-2">
+        <i class="pi pi-angle-right p-1"></i>
+      </div>
+      <div>
+        Gallery Layout
+      </div> -->
+      <div class="mr-2">
+        <i class="pi pi-angle-right p-1"></i>
+      </div>
+      <div>
+        Update Gallery Layout
+      </div>
+    </div>
+  </div>
+  <div>
+    <p><i class="pi pi-map-marker"></i> {{venueName + ', ' + venueLocation}}.</p>
+  </div>
+</div>
+
+<div class="card">
+  <form [formGroup]="galleryForm" (ngSubmit)="submitForm()">
+    <div class="flex justify-content-between mb-2">
+      <p class="text-2xl text-black-alpha-70">Gallery Layout</p>
+      <div class="flex align-items-center gap-3">
+        <span *ngIf="shouldDisableButton()" class="text-orange-500 text-sm">
+          Layout cannot be saved until all venue details <br> for active galleries are fully provided.
+        </span>
+        <button pButton type="submit" label="Save Layout" [disabled]="shouldDisableButton()" class="p-button-primary h-auto"></button>
+      </div>
+    </div>
+    <p-table [value]="galleries.controls" [tableStyle]="{ 'min-width': '80rem', 'table-layout': 'fixed' }">
+      <ng-template pTemplate="header">
+        <tr>
+          <th style="width: 14%;">Type</th>
+          <th style="width: 12%;">Name</th>
+          <th style="width: 8%;">Is Enabled?</th>
+          <th style="width: 8%;">Is Sellable?</th>
+          <th style="width: 8%;">Is Seat Mapped?</th>
+          <th style="width: 10%;">Has Seat Number?</th>
+          
+          <th style="width: 13%;">SVG ID/Key</th>
+          <th style="width: 10%;" class="text-right">Entry Gate</th>
+          <th style="width: 10%;" class="text-right">Mini Gate</th>
+          <th style="width: 7%;">Total Capacity</th>
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="body" let-gallery let-i="rowIndex">
+        <tr [formGroup]="getGalleryGroup(i)" [ngStyle]="{'background-color':'#F6FBFF'}" [attr.data-sandbox-key]="gallery.get('svgKey')?.value" (mouseenter)="sandboxMapKey = gallery.get('svgKey')?.value" (mouseleave)="sandboxMapKey = ''"> <!-- SANDBOX-ONLY: map highlight -->
+          <td>
+            <div class="d-flex flex-column align-items-start gap-1">
+              <p style="cursor: pointer;">
+                Gallery
+                <i [ngClass]="expandedGalleries.has(i) ? 'pi pi-chevron-down' : 'pi pi-chevron-right'"
+                  (click)="toggleGallery(i)"></i>
+              </p>
+              <ng-container *ngIf="expandedGalleries.has(i)">
+                <p-button [text]="true" severity="success" label="+ Add Block" (click)="addBlock(i)" [disabled]="hasVenueRunningEvents"
+                  [styleClass]="'h-1 px-3'">
+                </p-button>
+                  @if(showRemoveGalleryIcon()){
+                    <i class="pi pi-trash mb-2" style="cursor: pointer; color: red; margin-left: 4px;"
+                   title="delete gallery" (click)="removeGalleryWithIdZero()"></i>
+                  }
+              </ng-container>
+            </div>
+          </td>
+          <td>
+            <div class="table-cell">
+              <div *ngIf="gallery.get('id').value !== 0 && !isEditingName[i]" (click)="!isVenueAssigned && (isEditingName[i] = true)">
+                <!-- {{ gallery.get('name').value || 'Enter Gallery Name' }} -->
+                  <ng-container *ngIf="gallery.get('name')?.value; else placeholder">
+                      {{ gallery.get('name')?.value }}
+                    </ng-container>
+
+                    <ng-template #placeholder>
+                      <span class="text-sm text-gray-400 italic">Enter Gallery Name</span>
+                    </ng-template>
+                @if(!isVenueAssigned){
+                  <i
+                    class="pi pi-book"
+                    style="cursor: pointer; margin-left: 8px;"
+                    [ngStyle]="{
+                      color: gallery.get('name').invalid && (gallery.get('name').dirty || gallery.get('name').touched)
+                        ? 'red'
+                        : '#153c55'
+                    }"
+                    (click)="toggleEdit('galleryName', i)"
+                  ></i>
+                }
+             </div>
+              <input
+                *ngIf="gallery.get('id').value === 0 || isEditingName[i]"
+                pInputText
+                formControlName="name"
+                placeholder="Enter gallery name"
+                (blur)="isEditingName[i] = false"
+                [ngClass]="{'ng-invalid': gallery.get('name').invalid && (gallery.get('name').dirty || gallery.get('name').touched)}"
+              />
+              <div *ngIf="gallery.get('name').invalid && (gallery.get('name').dirty || gallery.get('name').touched)" class="p-error" style="font-size: 12px;">
+                <span *ngIf="gallery.get('name').errors?.['required']">Gallery name is required.</span>
+                <span *ngIf="gallery.get('name').errors?.['maxlength']">Max 50 characters allowed.</span>
+                <span *ngIf="gallery.get('name').errors?.['duplicateName']">Gallery name already exists.</span>
+              </div>
+            </div>
+          </td>
+          <td><p-inputSwitch formControlName="isActive"></p-inputSwitch></td>
+          <td><p-inputSwitch formControlName="isSellable"></p-inputSwitch></td>
+          <td><p-inputSwitch formControlName="isSeatMapped"></p-inputSwitch></td>
+          <td style="text-align: center; vertical-align: middle;">-</td>
+
+          <td>
+            <div class="table-cell">
+              <div *ngIf="gallery.get('id').value !== 0 && !isEditingSvgKey[i]" (click)="!isVenueAssigned && (isEditingSvgKey[i] = true)">
+                <!-- {{ gallery.get('svgKey').value || 'Enter SVG Key' }} -->
+                  <ng-container *ngIf="gallery.get('svgKey')?.value; else placeholder">
+                    {{ gallery.get('svgKey')?.value }}
+                  </ng-container>
+                  <ng-template #placeholder>
+                    <span class="text-sm text-gray-400 italic">Enter Gallery SVG Key</span>
+                  </ng-template>
+                @if(!isVenueAssigned){
+                  <i
+                    class="pi pi-book"
+                    style="cursor: pointer; margin-left: 8px;"
+                    [ngStyle]="{
+                      color: gallery.get('svgKey').invalid && (gallery.get('svgKey').dirty || gallery.get('svgKey').touched)
+                        ? 'red'
+                        : '#153c55'
+                    }"
+                    (click)="toggleEdit('gallerySvgKey', i)"
+                  ></i>
+                }
+              </div>
+              <input
+                *ngIf="gallery.get('id').value === 0 || isEditingSvgKey[i]"
+                pInputText
+                formControlName="svgKey"
+                placeholder="Enter gallery svgID"
+                (blur)="isEditingSvgKey[i] = false"
+                [ngClass]="{'ng-invalid': gallery.get('svgKey').invalid && (gallery.get('svgKey').dirty || gallery.get('svgKey').touched)}"
+              />
+              <div *ngIf="gallery.get('svgKey').invalid && (gallery.get('svgKey').dirty || gallery.get('svgKey').touched)" class="p-error" style="font-size: 12px;">
+                <span *ngIf="gallery.get('svgKey').errors?.['required']">SVG Key is required.</span>
+              </div>
+            </div>
+          </td>
+          <td class="text-right">-</td>
+          <td class="text-right">-</td>
+          <td class="text-center">{{ getGalleryCapacity(i) }}</td>
+        </tr>
+
+        <ng-container *ngIf="expandedGalleries.has(i)">
+          <ng-container *ngFor="let block of getBlocks(i).controls; let j = index">
+            <ng-container [formGroup]="getBlockGroup(i, j)">
+              <tr [ngStyle]="{'background-color':'#F6FEF9'}" [attr.data-sandbox-key]="block.get('svgKey')?.value" (mouseenter)="sandboxMapKey = block.get('svgKey')?.value" (mouseleave)="sandboxMapKey = ''"> <!-- SANDBOX-ONLY: map highlight -->
+                <td>
+                  <div class="d-flex flex-column align-items-start gap-1">
+                    <p style="cursor: pointer;">
+                      &nbsp;&nbsp;&nbsp;└── Block
+                      <i [ngClass]="expandedBlocks.has(i + '-' + j) ? 'pi pi-chevron-down' : 'pi pi-chevron-right'"
+                        (click)="toggleBlock(i, j)"></i>
+                    </p>
+                    <ng-container *ngIf="expandedBlocks.has(i + '-' + j)">
+                      <div class="d-flex align-items-center gap-1">
+                        <p-button [text]="true" severity="success" label="+ Add Level" (click)="addLevel(i,j)" [disabled]="hasVenueRunningEvents"
+                          [styleClass]="'h-2 px-3'" />
+                          @if(block.get('id')?.value === 0) {
+                            <i class="pi pi-trash mb-3" style="cursor: pointer; color: red;" title="delete block"
+                              (click)="removeBlock(i,j)"></i>
+                          }
+                      </div>
+                    </ng-container>
+                  </div>
+                </td>
+                <td>
+                  <div class="table-cell">
+                    <div *ngIf="block.get('id')?.value !== 0 && !isEditingBlockName[i + '-' + j]"
+                      (click)="!isVenueAssigned && (isEditingBlockName[i + '-' + j] = true)">
+                      <!-- {{ block.get('name')?.value || 'Enter Block Name' }} -->
+                         <ng-container *ngIf="block.get('name')?.value; else blockPlaceholder">
+                            {{ block.get('name')?.value }}
+                          </ng-container>
+
+                          <ng-template #blockPlaceholder>
+                            <span class="text-sm text-gray-400 italic">Enter Block Name</span>
+                          </ng-template>
+                      @if(!isVenueAssigned){
+                        <i
+                          class="pi pi-book"
+                          style="cursor: pointer; margin-left: 8px;"
+                          [ngStyle]="{
+                            color: block.get('name')?.invalid && (block.get('name')?.dirty || block.get('name')?.touched)
+                              ? 'red'
+                              : '#153c55'
+                          }"
+                          (click)="toggleEdit('blockName', i, j)"
+                        ></i>
+                      }
+                    </div>
+                    <input
+                      *ngIf="block.get('id')?.value === 0 || isEditingBlockName[i + '-' + j]"
+                      pInputText
+                      formControlName="name"
+                      placeholder="Enter Block Name"
+                      (blur)="isEditingBlockName[i + '-' + j] = false"
+                      [ngClass]="{'ng-invalid': block.get('name')?.invalid && (block.get('name')?.dirty || block.get('name')?.touched)}"
+                    />
+                    <div *ngIf="block.get('name')?.invalid && (block.get('name')?.dirty || block.get('name')?.touched)" class="p-error" style="font-size: 12px;">
+                      <span *ngIf="block.get('name')?.errors?.['required']">Block name is required.</span>
+                      <span *ngIf="block.get('name')?.errors?.['maxlength']">Max 36 characters allowed.</span>
+                      <span *ngIf="block.get('name')?.errors?.['duplicateBlockName']">Block name already exists in this gallery.</span>
+                    </div>
+                  </div>
+                </td>
+                <td><p-inputSwitch formControlName="isActive"></p-inputSwitch></td>
+                <td><p-inputSwitch formControlName="isSellable"></p-inputSwitch></td>
+                <td><p-inputSwitch formControlName="isSeatMapped"></p-inputSwitch></td>
+                <td style="text-align: center; vertical-align: middle;">-</td>
+
+                <td>
+                  <div class="table-cell">
+                    <div *ngIf="block.get('id')?.value !== 0 && !isEditingBlockSvgKey[i + '-' + j]"
+                      (click)="!isVenueAssigned && isEditingBlockSvgKey[i + '-' + j] = true">
+                      <!-- {{ block.get('svgKey')?.value || 'Enter Block SVG Key' }} -->
+                        <ng-container *ngIf="block.get('id')?.value; else blockSvgPlaceholder">
+                            {{ block.get('svgKey')?.value }}
+                          </ng-container>
+                          <ng-template #blockSvgPlaceholder>
+                            <span class="text-sm text-gray-400 italic">Enter Block SVG Key</span>
+                          </ng-template>
+                      @if(!isVenueAssigned){
+                          <i class="pi pi-book" style="cursor: pointer; margin-left: 8px; color: #153c55;" (click)="toggleEdit('blockSvgKey', i)"></i>
+                      }
+                    </div>
+                    <input *ngIf="block.get('id')?.value === 0 || isEditingBlockSvgKey[i + '-' + j]" pInputText
+                      formControlName="svgKey" placeholder="Enter block svgID"
+                      (blur)="isEditingBlockSvgKey[i + '-' + j] = false" />
+                  </div>
+                </td>
+                <td class="text-right">-</td>
+                <td class="text-right">-</td>
+                <td class="text-center">{{ getBlockCapacity(i,j) }}</td>
+              </tr>
+
+              <ng-container *ngIf="expandedBlocks.has(i + '-' + j)">
+                <tr *ngFor="let level of getLevels(i, j).controls; let k = index" [formGroup]="getLevelGroup(i, j, k)" [ngStyle]="{'background-color': '#FFFDF5'}" [attr.data-sandbox-key]="level.get('svgKey')?.value" (mouseenter)="sandboxMapKey = level.get('svgKey')?.value" (mouseleave)="sandboxMapKey = ''"> <!-- SANDBOX-ONLY: map highlight -->
+                  <td>
+                    <div class="d-flex flex-column align-items-start gap-1">
+                      <p>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;└── Level</p>
+                      <div class="flex align-items-center justify-content-center ap-1">
+                        <div>
+                          <p class="h-2 px-3 ml-3"></p>
+                        </div>
+                        @if(level.get('id')?.value===0){
+                          <i class="pi pi-trash" style="cursor: pointer; color: red;" title="delete level"
+                            (click)="removeLevel(i, j, k)"></i>
+                        }
+                      </div>
+                    </div>
+                  </td>
+                  <td>
+                    <div class="table-cell">
+                      <div *ngIf="level.get('id')?.value !== 0 && !isEditingLevelName[i + '-' + j + '-' + k]"
+                        (click)="!isVenueAssigned && isEditingLevelName[i + '-' + j + '-' + k] = true" >
+                        <!-- {{ level.get('name')?.value || 'Enter Level Name' }} -->
+                          <ng-container *ngIf="level.get('name')?.value; else levelPlaceholder">
+                            {{ level.get('name')?.value }}
+                          </ng-container>
+
+                          <ng-template #levelPlaceholder>
+                            <span class="text-sm text-gray-400 italic">Enter Level Name</span>
+                          </ng-template>
+                        @if(!isVenueAssigned){
+                          <i
+                            class="pi pi-book"
+                            style="cursor: pointer; margin-left: 8px;"
+                            [ngStyle]="{
+                              color: level.get('name')?.invalid && (level.get('name')?.dirty || level.get('name')?.touched)
+                                ? 'red'
+                                : '#153c55'
+                            }"
+                            (click)="toggleEdit('levelName', i, j, k)"
+                          ></i>
+                        }
+                      </div>
+                      <input
+                        *ngIf="level.get('id')?.value === 0 || isEditingLevelName[i + '-' + j + '-' + k]"
+                        pInputText
+                        formControlName="name"
+                        placeholder="Enter Level Name"
+                        (blur)="isEditingLevelName[i + '-' + j + '-' + k] = false"
+                        [ngClass]="{'ng-invalid': level.get('name')?.invalid && (level.get('name')?.dirty || level.get('name')?.touched)}"
+                      />
+                      <div *ngIf="level.get('name')?.invalid && (level.get('name')?.dirty || level.get('name')?.touched)" class="p-error" style="font-size: 12px;">
+                        <span *ngIf="level.get('name')?.errors?.['required']">Level name is required.</span>
+                        <span *ngIf="level.get('name')?.errors?.['maxlength']">Max 20 characters allowed.</span>
+                        <span *ngIf="level.get('name')?.errors?.['duplicateLevelName']">Level name already exists in this block.</span>
+                      </div>
+                    </div>
+                  </td>
+                  <td><p-inputSwitch formControlName="isActive"></p-inputSwitch></td>
+                  <td><p-inputSwitch formControlName="isSellable"></p-inputSwitch></td>
+                  <td><p-inputSwitch formControlName="isSeatMapped"></p-inputSwitch></td>
+                  <td>
+                    <div style="display: flex; align-items: center; justify-content: flex-start;gap: 20px;">
+                      <p-inputSwitch formControlName="hasSeats" (onChange)="onHasSeatsChange($event, i, j, k)"></p-inputSwitch>
+                      <ng-container *ngIf="level.get('hasSeats')?.value !== false; else dashTemplate">
+                        <i class="pi pi-book"
+                          style="cursor: pointer; margin-left: 3px;"
+                          (click)="openSeatsDialog(i, j, k, {
+                            venueId: getLevelGroup(i, j, k).get('venueId')?.value, 
+                            venueGalleryId: getLevelGroup(i, j, k).get('venueGalleryId')?.value, 
+                            galleryBlockId: getLevelGroup(i, j, k).get('galleryBlockId')?.value, 
+                            blockLevelId: getLevelGroup(i, j, k).get('id')?.value 
+                          })">
+                        </i>
+                      </ng-container>
+
+                      <ng-template #dashTemplate>
+                        <span>-</span>
+                      </ng-template>
+                    </div>
+                    <div *ngIf="level.get('hasSeats')?.value && level.get('seats')?.invalid && (level.get('seats')?.dirty || level.get('seats')?.touched)" class="p-error" style="font-size: 12px;">
+                      <span *ngIf="level.get('seats')?.errors?.['nonEmptySeats']">
+                        Seat number is required.
+                      </span>
+                    </div>
+                  </td>
+                  <td>
+                    <div class="table-cell">
+                      <div *ngIf="level.get('id')?.value !== 0 && !isEditingLevelSvgKey[i + '-' + j + '-' + k]"
+                        (click)="!isVenueAssigned && isEditingLevelSvgKey[i + '-' + j + '-' + k] = true" >
+                        <!-- {{ level.get('svgKey')?.value || 'Enter Level SVG Key' }} -->
+                          <ng-container *ngIf="level.get('id')?.value; else levelSvgPlaceholder">
+                            {{ level.get('svgKey')?.value }}
+                          </ng-container>
+                          <ng-template #levelSvgPlaceholder>
+                            <span class="text-sm text-gray-400 italic">Enter Level SVG Key</span>
+                          </ng-template>
+                        @if(!isVenueAssigned){
+                          <i class="pi pi-book" style="cursor: pointer; margin-left: 8px; color: #153c55;" (click)="toggleEdit('levelSvgKey', i)"></i>
+                        }
+                      </div>
+                      <input *ngIf="level.get('id')?.value === 0 || isEditingLevelSvgKey[i + '-' + j + '-' + k]"
+                        pInputText formControlName="svgKey" placeholder="Enter level svgID"
+                        (blur)="isEditingLevelSvgKey[i + '-' + j + '-' + k] = false" />
+                    </div>
+                  </td>
+                  <td style="width: 50%; min-width: 110px; overflow: visible;">
+                    <div style="display: flex; align-items: center; justify-content: flex-end;">
+                      <ng-container *ngFor="let entryGate of getLevelEntryGates(i, j, k).controls; let l = index">
+                        <div [formGroup]="getLevelEntryGateGroup(i, j, k, l)" style="display: flex; align-items: center;">
+                          <input *ngIf="entryGate.get('isActive')?.value" pInputText formControlName="name" style="min-width: 100%;"
+                              placeholder="Enter Entry Gate Name" readonly/>
+                        </div>
+                      </ng-container>
+                      <ng-container *ngIf="getLevelGroup(i, j, k).get('id')?.value !== 0; else dashTemplate">
+                        @if(!(isVenueAssigned && hasVenueRunningEvents)){
+                          <i class="pi pi-book" style="cursor: pointer; margin-left: 3px; flex-shrink: 0;" 
+                            (click)="openGateDialog(getLevelEntryGates(i, j, k).value, 'entry', {
+                            venueId: getLevelGroup(i, j, k).get('venueId')?.value,
+                            venueGalleryId: getLevelGroup(i, j, k).get('venueGalleryId')?.value,
+                            galleryBlockId: getLevelGroup(i, j, k).get('galleryBlockId')?.value,
+                            blockLevelId: getLevelGroup(i, j, k).get('id')?.value
+                          },{galleryIndex: i, blockIndex: j, levelIndex: k})"></i>
+                        }
+                      </ng-container>
+                      <ng-template #dashTemplate>
+                        <span>-</span>
+                      </ng-template>
+                    </div>
+                  </td>
+                  <td class="text-center" style="width: 50%; min-width: 110px; overflow: visible;">
+                    <div style="display: flex; align-items: center; justify-content: flex-end;">
+                      <ng-container *ngFor="let miniGate of getLevelMiniGates(i, j, k).controls; let l = index">
+                        <div [formGroup]="getLevelMiniGateGroup(i, j, k, l)" style="display: flex; align-items: center;">
+                          <input pInputText *ngIf="miniGate.get('isActive')?.value" formControlName="name"
+                            placeholder="Enter Mini Gate Name" style="min-width: 100%;" readonly />
+                        </div>
+                      </ng-container>
+                       <ng-container *ngIf="getLevelGroup(i, j, k).get('id')?.value !== 0; else dashTemplate">
+                        @if(!(isVenueAssigned && hasVenueRunningEvents)){
+                          <i class="pi pi-book" style="cursor: pointer; margin-left: 3px; flex-shrink: 0;"
+                            (click)="openGateDialog(getLevelMiniGates(i, j, k).value, 'mini', {
+                            venueId: getLevelGroup(i, j, k).get('venueId')?.value,
+                            venueGalleryId: getLevelGroup(i, j, k).get('venueGalleryId')?.value,
+                            galleryBlockId: getLevelGroup(i, j, k).get('galleryBlockId')?.value,
+                            blockLevelId: getLevelGroup(i, j, k).get('id')?.value
+                          },{galleryIndex: i, blockIndex: j, levelIndex: k})"></i>
+                        }
+                      </ng-container>
+                      <ng-template #dashTemplate>
+                        <span>-</span>
+                      </ng-template>
+                    </div>
+                  </td>
+                  <td class="text-center">
+                      <div class="table-cell">
+                        <ng-container *ngIf="level.get('hasSeats')?.value === true">
+                          <div>
+                            {{ level.get('seatingCapacity')?.value }}
+                          </div>
+                        </ng-container>
+                        <ng-container *ngIf="level.get('hasSeats')?.value === false">
+                          <div *ngIf="!isEditingLevelSeatCapacity[i + '-' + j + '-' + k]" (click)="isEditingLevelSeatCapacity[i + '-' + j + '-' + k] = true">
+                            {{ level.get('seatingCapacity')?.value }}
+                            <i class="pi pi-book" style="margin-left: 8px; color: #153c55; cursor: pointer;" 
+                            [ngStyle]="{
+                            color: level.get('seatingCapacity')?.invalid && (level.get('seatingCapacity')?.dirty || level.get('seatingCapacity')?.touched)
+                              ? 'red'
+                              : '#153c55'
+                            }"
+                            (click)="openSeatsDialog(i, j, k, {
+                              venueId: getLevelGroup(i, j, k).get('venueId')?.value, 
+                              venueGalleryId: getLevelGroup(i, j, k).get('venueGalleryId')?.value, 
+                              galleryBlockId: getLevelGroup(i, j, k).get('galleryBlockId')?.value, 
+                              blockLevelId: getLevelGroup(i, j, k).get('id')?.value 
+                            })"></i>
+                          </div>
+                          <input
+                            *ngIf="isEditingLevelSeatCapacity[i + '-' + j + '-' + k]"
+                            pInputText
+                            placeholder="Enter Level Capacity"
+                            formControlName="seatingCapacity"
+                             (input)="onCapacityInput($event, i, j, k)"
+                            (blur)="isEditingLevelSeatCapacity[i + '-' + j + '-' + k] = false; storeManualCapacity(i, j, k, level.get('seatingCapacity')?.value);"
+                            [ngClass]="{'ng-invalid': level.get('seatingCapacity')?.invalid && (level.get('seatingCapacity')?.dirty || level.get('seatingCapacity')?.touched)}"
+                          />
+                          <div *ngIf="level.get('seatingCapacity')?.invalid && (level.get('seatingCapacity')?.dirty || level.get('seatingCapacity')?.touched)" class="p-error" style="font-size: 12px;">
+                            <span *ngIf="level.get('seatingCapacity')?.errors?.['required']">Capacity is required.</span>
+                            <span *ngIf="level.get('seatingCapacity')?.errors?.['min']">Capacity must be greater than 0.</span>
+                          </div>
+                        </ng-container>
+                      </div>
+                  </td>
+                </tr>
+              </ng-container>
+            </ng-container>
+          </ng-container>
+        </ng-container>
+      </ng-template>
+      <ng-template pTemplate="footer">
+        <tr>
+          <td style="white-space: nowrap;">
+            <p-button
+              label="+ Add Gallery"
+              [text]="true"
+              severity="success"
+              [styleClass]="'h-2 px-3'"
+              (click)="addGallery()"
+              [disabled]="hasVenueRunningEvents"
+            />
+          </td>
+        </tr>
+    </ng-template>
+    </p-table>
+  </form>
+</div>
+</div>
+<!-- SANDBOX-ONLY: venue map panel (src/app/sandbox/ui/venue-map.component.ts) -->
+<app-sandbox-venue-map [svgMapImage]="sandboxSvgMap" [highlightKey]="sandboxMapKey" (regionSelected)="sandboxSelectRegion($event)" />
+</div>
+<p-dialog header="Manage {{ dialogSource === 'entry' ? 'Entry' : 'Mini' }} Gates" [(visible)]="displayGateDialog"
+  [modal]="true" [style]="{width: '40vw'}" (onHide)="onDialogClose()">
+  <div class="mb-3">
+    <span>{{ getDialogHeaderInfo() }}</span>
+  </div>
+  <form [formGroup]="gateForm">
+    <p-table [value]="gateFormArray.controls" [tableStyle]="{ 'min-width': '30rem' }">
+      <ng-template pTemplate="header">
+        <tr>
+          <th style="width: 65%;">{{ dialogSource === 'entry' ? 'Entry' : 'Mini' }} Gate Name</th>
+          <th class="text-center" style="width: 35%;">Is Active?</th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-gate let-i="rowIndex">
+        <tr [formGroup]="gate">
+          <td>
+            <input
+              pInputText
+              formControlName="name"
+              placeholder="Enter {{ dialogSource === 'entry' ? 'Entry' : 'Mini' }} Gate Name"
+              [readonly]="gate.get('id')?.value !== 0"
+              [ngClass]="{'ng-invalid': gate.get('name')?.invalid && (gate.get('name')?.dirty || gate.get('name')?.touched)}"
+            />
+            <div *ngIf="gate.get('name')?.invalid && (gate.get('name')?.dirty || gate.get('name')?.touched)" class="p-error" style="font-size: 12px;">
+              <span *ngIf="gate.get('name')?.errors?.['required']">Gate name is required.</span>
+              <span *ngIf="gate.get('name')?.errors?.['maxlength']">Max 36 characters allowed.</span>
+            </div>
+          </td>
+          <td>
+            <p-inputSwitch formControlName="isActive" (onChange)="toggleGateActivation(i)"></p-inputSwitch>
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+    <p-footer class="flex justify-content-between gap-2 p-2">
+      <p-button label="Add New {{ dialogSource === 'entry' ? 'Entry' : 'Mini' }} Gate" [text]="true" severity="success" (click)="addNewGate()" [disabled]="newGateCreated"/>
+      <button pButton class="p-button-primary" type="button" label="Confirm Update" (click)="submitGates()"
+        [disabled]="gateForm.invalid"></button>
+    </p-footer>
+  </form>
+</p-dialog>
+<p-dialog header="Enter Seat Numbers" [(visible)]="isSeatsDialogVisible" [modal]="true" [closable]="true" [style]="{ width: '600px' }">
+  <div class="mb-3">
+    <span>{{ getDialogHeaderInfo() }}</span>
+  </div>
+  <div class="p-fluid">
+    <div class="p-field" *ngIf="existingSeats && existingSeats.length > 0">
+      <label for="existingSeats" class="mb-2" style="color: black; margin-bottom: 4px">Existing Seat Numbers</label>
+      <div id="existingSeats" style="background-color: #fff; padding: 8px; margin-top: 6px; border-radius: 4px;">
+        {{ existingSeats.join(', ') }}
+      </div>
+    </div>
+     <div class="p-field mt-4 mb-4" style="background-color: #EAECF0; border-radius: 100px;">
+      <p-selectButton [options]="stateOptions" [(ngModel)]="isAddMode" optionLabel="label" optionValue="value" [styleClass]="isAddMode ? 'bg-green' : 'bg-red'" [allowEmpty]="false"></p-selectButton>
+    </div>
+    <div class="p-field">
+      <label for="seats" class="mb-2" style="color: black; margin-bottom: 4px">Enter Seat Numbers</label>
+      <textarea style=" margin-top: 6px;" id="seats" pInputText [(ngModel)]="seatsValue" (ngModelChange)="validateSeats()" placeholder="Enter Seat Numbers e.g.(A1,B2,AB1)"></textarea>
+      <small *ngIf="invalidSeatsError" class="p-error">Invalid format. Use only uppercase letter, number and comma-separated values like A1,B2,GHA3</small>
+      <small *ngIf="duplicateWithPreviousError  && isAddMode" class="p-error">Some seat numbers already exist in previous seats.</small>
+      <small *ngIf="noSuchSeatsError  && !isAddMode" class="p-error">No such seats available to remove.</small>
+    </div>
+  </div>
+  <ng-template pTemplate="footer">
+    <button pButton type="button" label="Cancel" class="p-button-secondary" (click)="isSeatsDialogVisible = false"></button>
+    <button pButton type="button" label="Confirm Seats" class="p-button-primary h-auto" (click)="confirmSeats()"></button>
+  </ng-template>
+</p-dialog>

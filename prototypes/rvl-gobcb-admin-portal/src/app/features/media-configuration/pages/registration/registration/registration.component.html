@@ -1,0 +1,105 @@
+<div>
+    <!-- <div class="flex items-center gap-2 mb-4">
+        <div class="p-field mt-4 mb-4" style="background-color: #EAECF0; border-radius: 100px;">
+            <p-selectButton [options]="stateOptions" [(ngModel)]="isAddMode" optionLabel="label" optionValue="value"
+                [styleClass]="isAddMode ? 'bg-green' : 'bg-red'" [allowEmpty]="false"></p-selectButton>
+        </div>  
+    </div> -->
+    <div>
+        <section class="flex flex-row justify-content-between">
+            <div class="flex items-center gap-2">
+                <h3 class="text-2xl mb-0">Registration Image</h3>
+                <div class="flex-shrink" style=" display: flex; align-items: center; justify-content: center;">
+                    <i class="pi pi-info-circle text-black cursor-pointer" style="margin-top: -3px;" pTooltip="To upload a Registration Page's media content, add the image using the preview and clear options. 
+        The uploaded image will be displayed in the Registration Page on the user portal." tooltipPosition="top"
+                        tooltipStyleClass="custom-tooltip"></i>
+                </div>
+                <button (click)="toggleOrderState()" class="banner-button" [ngClass]="{ 'active-state': isChangingOrder }">
+                    <i class="pi button-icon" [ngClass]="isChangingOrder ? 'pi-check' : 'pi-sort-alt'"></i>
+                    <span class="button-text">
+                    <span *ngIf="isChangingOrder">Confirm Order</span>
+                    <span *ngIf="!isChangingOrder">Change Order</span>
+                    </span>
+                </button>
+            </div>
+
+            <div>
+                <button pButton pRipple class="h-3rem" [ngClass]="{'p-button-primary': registerList?.length < 5,
+      'p-button-secondary': registerList?.length >= 5}" (click)="onAddRegisterClick()">
+                    <i class="pi pi-plus px-2"></i> Add Image
+                </button>
+            </div>
+        </section>
+
+        <p-table #dt2 [value]="registerList" [paginator]="true" [rows]="10" [rowsPerPageOptions]="[10, 20, 30, 50, 100]"
+            [showCurrentPageReport]="true"
+            currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
+            [globalFilterFields]="['title']" (onRowReorder)="onRowReorder($event)">
+            <ng-template pTemplate="header">
+                <tr>
+                    <th *ngIf="isChangingOrder" style="width: 3rem"></th>
+                    <th scope="col">Order</th>
+                    <th scope="col">Image</th>
+                    <th scope="col">Status</th>
+                    <th scope="col">Published</th>
+                    <th scope="col">Created/Modified by</th>
+                    <th scope="col"></th>
+                </tr>
+            </ng-template>
+
+            <ng-template pTemplate="body" let-pageInfo let-rowIndex="rowIndex">
+
+                <tr *ngIf="registerList?.length > 0" [pReorderableRow]="rowIndex">
+                    <td *ngIf="isChangingOrder">
+                        <i class="pi pi-bars cursor-move" pReorderableRowHandle></i>
+                    </td>
+                    <td>#{{ pageInfo.displayOrder }}</td>
+                    <td><p-image [src]="pageInfo.imageUrl" [alt]="'landing'" width="80" class="shadow-4"
+                            [preview]="true" />
+                    </td>
+                    <td>
+                        <div style="display: flex; justify-content: flex-start; align-items: center;">
+                            <p-inputSwitch [(ngModel)]="pageInfo.isPublished" (onChange)="onStatusChange(pageInfo)">
+                            </p-inputSwitch>
+                        </div>
+                    </td>
+                    <td>
+                        <p-tag [value]="pageInfo.isPublished ? 'Yes' : 'No'" [style]="pageInfo.isPublished
+                        ? { background: '#12B76A29', color: '#027A48', width: '60px' }
+                        : { background: '#FDA71229', color: '#C56A09', width: '60px' }"></p-tag>
+                    </td>
+                    <td>
+                        <div class="flex flex-column">
+                            <span>{{ pageInfo.createdBy }}</span>
+                            <span class="text-xs text-gray-500">{{ pageInfo.createdAt | date: 'd MMM, y h:mma' }}</span>
+                        </div>
+                    </td>
+                    <td>
+                        <i class="pi pi-ellipsis-v cursor-pointer ml-3" title="View Options"
+                            (click)="setCurrentRegister(pageInfo.id); menu.toggle($event); getMenuItems(pageInfo);"></i>
+                    </td>
+                </tr>
+            </ng-template>
+            <ng-template pTemplate="emptymessage">
+                <tr>
+                    <td [attr.colspan]="6" class="text-center">
+                        No records found
+                    </td>
+                </tr>
+            </ng-template>
+        </p-table>
+    </div>
+    <!-- <div *ngIf="!isAddMode">
+        <div class="flex items-center gap-2">
+            <h3 class="text-2xl mb-0">Verification Method</h3>
+            <div class="flex-shrink" style=" display: flex; align-items: center; justify-content: center;">
+                <i class="pi pi-info-circle text-black cursor-pointer" pTooltip="To upload a Registration Page's media content, add the image using the preview and clear options. 
+        The uploaded image will be displayed in the Registration Page on the user portal." tooltipPosition="top"
+                    tooltipStyleClass="custom-tooltip"></i>
+            </div>
+        </div>
+    </div> -->
+    <p-menu #menu [model]="items" [popup]="true" (onShow)="true"></p-menu>
+</div>
+
+<p-overlayPanel #op [showCloseIcon]="false" [style]="{ width: '450px' }"> </p-overlayPanel>

@@ -1,0 +1,278 @@
+.card {
+  padding: 1.5rem;
+}
+
+:host ::ng-deep .ql-editor {
+  min-height: 400px;
+  font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  font-size: 14px;
+  line-height: 1.6;
+  color: #1a1a1a;
+}
+
+/* Force all text elements to use dark color unless they have inline color style */
+:host ::ng-deep .ql-editor p,
+:host ::ng-deep .ql-editor h1,
+:host ::ng-deep .ql-editor h2,
+:host ::ng-deep .ql-editor h3,
+:host ::ng-deep .ql-editor h4,
+:host ::ng-deep .ql-editor h5,
+:host ::ng-deep .ql-editor h6,
+:host ::ng-deep .ql-editor li {
+  color: #1a1a1a;
+}
+
+:host ::ng-deep .ql-toolbar {
+  border: 1px solid #e5e7eb;
+  border-bottom: none;
+  background: #f8fafc;
+  padding: 8px;
+  border-radius: 6px 6px 0 0;
+}
+
+:host ::ng-deep .ql-container {
+  border: 1px solid #e5e7eb;
+  border-radius: 0 0 6px 6px;
+  background: #ffffff;
+}
+
+:host ::ng-deep .ql-formats {
+  margin-right: 12px;
+}
+
+/* Fix toolbar button and icon sizing */
+:host ::ng-deep .ql-toolbar button {
+  width: 28px !important;
+  height: 28px !important;
+  padding: 3px 5px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+:host ::ng-deep .ql-toolbar button svg {
+  width: 18px !important;
+  height: 18px !important;
+}
+
+:host ::ng-deep .ql-toolbar .ql-picker {
+  height: 28px !important;
+}
+
+:host ::ng-deep .ql-toolbar .ql-picker-label {
+  padding: 2px 8px !important;
+  height: 28px !important;
+  line-height: 24px !important;
+}
+
+:host ::ng-deep .ql-toolbar .ql-stroke {
+  fill: none;
+  stroke: #6b7280;
+}
+
+:host ::ng-deep .ql-toolbar .ql-fill {
+  fill: #6b7280;
+  stroke: none;
+}
+
+:host ::ng-deep .ql-toolbar button:hover,
+:host ::ng-deep .ql-toolbar button.ql-active {
+  color: #2563eb;
+}
+
+:host ::ng-deep .ql-toolbar button:hover .ql-stroke {
+  stroke: #2563eb;
+}
+
+:host ::ng-deep .ql-toolbar button:hover .ql-fill {
+  fill: #2563eb;
+}
+
+:host ::ng-deep .ql-toolbar button.ql-active .ql-stroke {
+  stroke: #2563eb;
+}
+
+:host ::ng-deep .ql-toolbar button.ql-active .ql-fill {
+  fill: #2563eb;
+}
+
+:host ::ng-deep .ql-picker {
+  color: #6b7280;
+}
+
+:host ::ng-deep .ql-picker-label:hover,
+:host ::ng-deep .ql-picker-label.ql-active {
+  color: #2563eb;
+}
+
+/* Fix link tooltip UI */
+:host ::ng-deep .ql-snow .ql-tooltip {
+  background-color: #1f2937 !important;
+  border: 1px solid #374151 !important;
+  border-radius: 6px !important;
+  color: #f9fafb !important;
+  padding: 8px 12px !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  min-width: 300px !important;
+  max-width: 400px !important;
+  z-index: 9999 !important;
+}
+
+:host ::ng-deep .ql-snow .ql-tooltip input[type=text] {
+  width: 200px !important;
+  border: 1px solid #4b5563 !important;
+  background-color: #374151 !important;
+  color: #f9fafb !important;
+  padding: 5px 10px !important;
+  border-radius: 4px !important;
+}
+
+:host ::ng-deep .ql-snow .ql-tooltip a.ql-action::after,
+:host ::ng-deep .ql-snow .ql-tooltip a.ql-remove::before {
+  color: #60a5fa !important;
+}
+
+:host ::ng-deep .ql-snow .ql-tooltip::before {
+  border-top-color: #374151 !important;
+}
+
+:host ::ng-deep .ql-snow .ql-tooltip-arrow {
+  border-top-color: #1f2937 !important;
+}
+
+/* Custom font families */
+/* Add Inter font support */
+:host ::ng-deep .ql-font-inter {
+  font-family: 'Inter', sans-serif;
+}
+
+:host ::ng-deep .ql-font-serif {
+  font-family: Georgia, Times, serif;
+}
+
+:host ::ng-deep .ql-font-monospace {
+  font-family: 'Courier New', Courier, monospace;
+}
+
+:host ::ng-deep .ql-font-arial { 
+  font-family: Arial, Helvetica, sans-serif; 
+}
+
+:host ::ng-deep .ql-font-helvetica { 
+  font-family: Helvetica, Arial, sans-serif; 
+}
+
+:host ::ng-deep .ql-font-times { 
+  font-family: 'Times New Roman', Times, serif; 
+}
+
+:host ::ng-deep .ql-font-georgia { 
+  font-family: Georgia, serif; 
+}
+
+:host ::ng-deep .ql-font-verdana { 
+  font-family: Verdana, Geneva, sans-serif; 
+}
+
+:host ::ng-deep .ql-font-trebuchet { 
+  font-family: 'Trebuchet MS', Helvetica, sans-serif; 
+}
+
+:host ::ng-deep .ql-font-tahoma { 
+  font-family: Tahoma, Geneva, sans-serif; 
+}
+
+:host ::ng-deep .ql-font-palatino { 
+  font-family: 'Palatino Linotype', 'Book Antiqua', Palatino, serif; 
+}
+
+:host ::ng-deep .ql-font-impact { 
+  font-family: Impact, Charcoal, sans-serif; 
+}
+
+:host ::ng-deep .ql-font-comic { 
+  font-family: 'Comic Sans MS', cursive; 
+}
+
+:host ::ng-deep .ql-font-courier { 
+  font-family: 'Courier New', Courier, monospace; 
+}
+
+:host ::ng-deep .ql-font-lucida { 
+  font-family: 'Lucida Console', Monaco, monospace; 
+}
+
+/* Custom sizes */
+:host ::ng-deep .ql-size-small {
+  font-size: 0.75em;
+}
+
+:host ::ng-deep .ql-size-large {
+  font-size: 1.5em;
+}
+
+:host ::ng-deep .ql-size-huge {
+  font-size: 2.5em;
+}
+
+:host ::ng-deep .ql-editor ul li::marker {
+  font-weight: 900 !important;
+  color: #000000 !important;
+  font-size: 1.2em !important;
+}
+
+:host ::ng-deep .ql-editor ol li::marker {
+  font-weight: 900 !important;
+  color: #000000 !important;
+}
+
+:host ::ng-deep .ql-editor a {
+  color: #015B96 !important;
+  text-decoration: underline !important;
+  font-weight: 500 !important;
+}
+
+:host ::ng-deep .ql-editor a:hover {
+  color: #014578 !important;
+}
+
+:host ::ng-deep .ql-size-10px { 
+  font-size: 10px; 
+}
+
+:host ::ng-deep .ql-size-12px { 
+  font-size: 12px; 
+}
+
+:host ::ng-deep .ql-size-14px { 
+  font-size: 14px; 
+}
+
+:host ::ng-deep .ql-size-16px { 
+  font-size: 16px; 
+}
+
+:host ::ng-deep .ql-size-18px { 
+  font-size: 18px; 
+}
+
+:host ::ng-deep .ql-size-20px { 
+  font-size: 20px; 
+}
+
+:host ::ng-deep .ql-size-24px { 
+  font-size: 24px; 
+}
+
+:host ::ng-deep .ql-size-32px { 
+  font-size: 32px; 
+}
+
+:host ::ng-deep .ql-size-42px { 
+  font-size: 42px; 
+}
+
+:host ::ng-deep .ql-size-54px { 
+  font-size: 54px; 
+}

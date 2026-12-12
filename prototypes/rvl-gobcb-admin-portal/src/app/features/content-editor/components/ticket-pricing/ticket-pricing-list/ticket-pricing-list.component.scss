@@ -1,0 +1,11 @@
+:host ::ng-deep .p-inputswitch-slider {
+    background-color: #e0e0e0 !important;
+}
+
+:host ::ng-deep .p-inputswitch-checked .p-inputswitch-slider {
+    background-color: #015B96 !important;
+}
+
+:host ::ng-deep .p-inputswitch-slider:before {
+    background-color: #ffffff !important;
+}

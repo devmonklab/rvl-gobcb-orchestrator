@@ -1,0 +1,11 @@
+::ng-deep .p-datatable .p-datatable-header {
+  padding: 0;
+}
+
+td{
+  padding: 0 1rem;
+}
+
+:host ::ng-deep .p-inputswitch-checked .p-inputswitch-slider {
+  background-color: #258125 !important;
+}

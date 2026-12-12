@@ -1,0 +1,633 @@
+<p-treeTable [value]="files" [scrollable]="true">
+    <ng-template pTemplate="header">
+        <tr>
+            <th scope="col" class="w-3">Name</th>
+            <th scope="col">Default capacity</th>
+            <th scope="col">Remaining Allocated</th>
+            <th scope="col">Deallocated</th>
+            <th scope="col">Total capacity</th>
+            <th scope="col">Remaining Reserved</th>
+            <th scope="col">Released</th>
+            <th scope="col">Seat Numbers</th>
+            <th scope="col">Available online capacity</th>
+            <th scope="col">Price</th>
+        </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-rowNode let-rowData="rowData">
+        <tr [ttRow]="rowNode">
+
+            <td class="w-3">
+                <p-treeTableToggler [rowNode]="rowNode" />
+                {{ rowData.name }}
+            </td>
+
+            <td>{{ rowData.defaultSeats }}</td>
+            <td>
+                {{ rowData.allocated - rowData.deAllocated }}
+                <p-button [text]="true" [rounded]="true" (onClick)="openAllocateListView(rowData, 'Allocate')"
+                    [size]="'small'" *ngIf="!rowNode.node.children">
+                    <i class="pi pi-book"></i>
+                </p-button>
+
+                <p-dialog header="Seat Allocation Details" [modal]="true" [(visible)]="rowData.isAllocateViewing"
+                    [closable]="false" [styleClass]="'w-5'">
+                    <span class="p-text-secondary block mb-5">{{rowData.galleryName}} > {{rowData.blockName}} >
+                        {{rowData.levelName}}</span>
+                    <p-table [value]="allocateList" [showCurrentPageReport]="true">
+                        <ng-template pTemplate="header">
+        <tr>
+            <th scope="col">Adjustment Number</th>
+            <th scope="col">Action Type</th>
+            <th scope="col">Ticketing Capacity</th>
+            <th scope="col">Seats</th>
+        </tr>
+    </ng-template>
+
+    <ng-template pTemplate="body" let-i="rowIndex" let-detailInfo>
+        <tr>
+            <td>{{ detailInfo.adjustmentNumber }}</td>
+            <td>{{ detailInfo.action }}</td>
+            <td>{{ detailInfo.ticketingCapacity }}</td>
+            <td>
+                <span *ngIf="detailInfo.seats && detailInfo.seats.trim()">{{ detailInfo.seats }}</span>
+                <span *ngIf="!detailInfo.seats || !detailInfo.seats.trim()">-</span>
+            </td>
+        </tr>
+    </ng-template>
+    </p-table>
+    <div class="flex justify-content-end gap-2 mt-4">
+        <p-button label="Cancel" severity="secondary" (onClick)="rowData.isAllocateViewing = false;" />
+        <p-button type="submit" (onClick)="openAllocateForm(rowData)">Add</p-button>
+    </div>
+    </p-dialog>
+    </td>
+    <td>
+        {{ rowData.deAllocated }}
+        <p-button [text]="true" [rounded]="true" (onClick)="openDeallocateListView(rowData)" [size]="'small'"
+            *ngIf="!rowNode.node.children">
+            <i class="pi pi-book"></i>
+        </p-button>
+
+        <p-dialog header="Seat Allocation and Deallocation Details" [modal]="true"
+            [(visible)]="rowData.isDeAllocateViewing" [closable]="false" [styleClass]="'w-5'">
+            <span class="p-text-secondary block mb-5">{{rowData.galleryName}} > {{rowData.blockName}} >
+                {{rowData.levelName}}</span>
+            <p-table [value]="allocateDeallocateList" [showCurrentPageReport]="true">
+                <ng-template pTemplate="header">
+                    <tr>
+                        <th scope="col">Adjustment Number</th>
+                        <th scope="col">Action Type</th>
+                        <th scope="col">Ticketing Capacity</th>
+                        <th scope="col">Seats</th>
+                    </tr>
+                </ng-template>
+
+                <ng-template pTemplate="body" let-i="rowIndex" let-detailInfo>
+                    <tr>
+                        <td>{{ detailInfo.adjustmentNumber }}</td>
+                        <td>{{ detailInfo.action }}</td>
+                        <td>{{ detailInfo.ticketingCapacity }}</td>
+                        <td>
+                            <span *ngIf="detailInfo.seats && detailInfo.seats.trim()">{{ detailInfo.seats }}</span>
+                            <span *ngIf="!detailInfo.seats || !detailInfo.seats.trim()">-</span>
+                        </td>
+                    </tr>
+                </ng-template>
+            </p-table>
+            <div class="flex justify-content-end gap-2 mt-4">
+                <p-button label="Cancel" severity="secondary" (onClick)="rowData.isDeAllocateViewing = false;" />
+                <p-button type="submit" (onClick)="openDeallocateForm(rowData)">Add</p-button>
+            </div>
+        </p-dialog>
+    </td>
+
+    <td>{{ rowData.totalCapacity }}</td>
+    <td>
+        {{ rowData.remainingReservedSeat }}
+        <p-button [text]="true" [rounded]="true" (onClick)="openReservationListView(rowData)" [size]="'small'"
+            *ngIf="!rowNode.node.children">
+            <i class="pi pi-book"></i>
+        </p-button>
+
+        <p-dialog header="Seat Reservation Details" [modal]="true" [(visible)]="rowData.isReservedViewing"
+            [closable]="false" [styleClass]="'w-7'">
+            <span class="p-text-secondary block mb-5">{{rowData.galleryName}} > {{rowData.blockName}} >
+                {{rowData.levelName}}</span>
+            <p-table [value]="reservationList" [showCurrentPageReport]="true">
+                <ng-template pTemplate="header">
+                    <tr>
+                        <th scope="col">Reservation Number</th>
+                        <th scope="col">Reservation Type</th>
+                        <th scope="col">Ticket Type</th>
+                        <th scope="col">Action Type</th>
+                        <th scope="col">Reserved Seats</th>
+                        <th scope="col">Total Capacity</th>
+                        <th scope="col">Available Online Capacity</th>
+                    </tr>
+
+                </ng-template>
+
+                        <ng-template pTemplate="body" let-i="rowIndex" let-detailInfo >
+                            <tr>
+                                <td>{{ detailInfo.reservationNumber }}</td>
+                                <td>{{ getReservationCategoryLabel(detailInfo.reservationCategory, detailInfo.releaseCategory) }}</td>
+                                <td>{{ getTicketTypeLabel(detailInfo.type) }}</td>
+                                <td>{{ detailInfo.action }}</td>
+                                <td>{{ detailInfo.numberOfSeats }}
+                                     <p-button [text]="true" [rounded]="true" (onClick)="showReservedSeatDialog(detailInfo, rowData)" [size]="'small'" *ngIf="rowData.hasSeats">
+                                        <i class="pi pi-book"></i>
+                                     </p-button>
+                                </td>
+                                <td>{{ rowData.totalCapacity + numberOfReleasedSeatsArray[i] }}</td>
+                                <td>{{ rowData.totalCapacity + numberOfReleasedSeatsArray[i+1] - totalRelesedSeats[i+1]}}</td>
+                    </tr>
+                </ng-template>
+            </p-table>
+            <div class="flex justify-content-end gap-2 mt-4">
+                <p-button label="Cancel" severity="secondary" (onClick)="rowData.isReservedViewing = false;" />
+                <p-button type="submit" (onClick)="openReservationForm(rowData);">Add</p-button>
+            </div>
+        </p-dialog>
+    </td>
+    <td>
+        {{ rowData.released }}
+        <p-button [text]="true" [rounded]="true" (onClick)="openReleaseListView(rowData)" [size]="'small'"
+            *ngIf="!rowNode.node.children">
+            <i class="pi pi-book"></i>
+        </p-button>
+
+        <p-dialog header="Seat Release Details" [modal]="true" [(visible)]="rowData.isReleasedViewing"
+            [closable]="false" [styleClass]="'w-9'">
+            <span class="p-text-secondary block mb-5">{{rowData.galleryName}} > {{rowData.blockName}}
+                {{rowData.levelName}}</span>
+            <p-table [value]="reservationReleaseList" [showCurrentPageReport]="true">
+                <ng-template pTemplate="header">
+                    <tr>
+                        <th scope="col">Reservation Number</th>
+                        <th scope="col">Reservation/Release Type</th>
+                        <th scope="col">Ticket Type</th>
+                        <th scope="col">Action Type</th>
+                        <th scope="col">Initial Reserved/Released Seats</th>
+                        <th scope="col">Remaining Reserved</th>
+                        @if (rowData.hasSeats) {
+                        <th scope="col">View Seats</th>
+                        }
+
+                    </tr>
+
+                </ng-template>
+
+                <ng-template pTemplate="body" let-i="rowIndex" let-detailInfo>
+                    <tr>
+                        <td>{{ detailInfo.reservationNumber }}</td>
+                        <td>{{ getReservationCategoryLabel(detailInfo.reservationCategory, detailInfo.releaseCategory)
+                            }}</td>
+                        <td>{{ getTicketTypeLabel(detailInfo.type) }}</td>
+                        <td>{{ detailInfo.action }}</td>
+                        <td>{{ detailInfo.numberOfSeats }}</td>
+                        <td>{{ detailInfo.remainingReservedSeat }}</td>
+                        @if (rowData.hasSeats) {
+                        <td class="flex">
+                            <button pButton pRipple type="button" icon="pi pi-eye" pTooltip="Details"
+                                tooltipPosition="top" class="p-button-rounded p-button-secondary p-button-text"
+                                (click)="openViewSeatsDialogForRelease(rowData, detailInfo)"></button>
+                        </td>
+                        }
+
+                    </tr>
+                </ng-template>
+            </p-table>
+            <div class="flex justify-content-end gap-2 mt-4">
+                <p-button label="Cancel" severity="secondary" (onClick)="rowData.isReleasedViewing = false;" />
+                <p-button type="submit" (onClick)="openReleaseForm(rowData);">Add</p-button>
+            </div>
+        </p-dialog>
+    </td>
+    <td>
+        <p-button [text]="true" [rounded]="true" (onClick)="showSeatDialog(rowData)" [size]="'small'"
+            *ngIf="rowData.hasSeats">
+            <i class="pi pi-book"></i>
+        </p-button>
+    </td>
+    <td>{{ rowData.availableOnlineCapacity }}</td>
+    <td *ngIf="rowNode.node.children">
+        {{ '' }}
+    </td>
+    <td pTooltip="Click to update" tooltipPosition="top" *ngIf="!rowNode.node.children" class="w-full">
+        <div *ngIf="!rowData.isUnitPriceEditing" (click)="toggleUpdateMode(rowData); seatUnitPrice = rowData.unitPrice;"
+            (keydown.enter)="toggleUpdateMode(rowData)" class="cursor-pointer">
+            <div class="flex flex-wrap align-items-center gap-2">
+                {{ rowData.unitPrice }}
+                <i class="pi pi-pencil"></i>
+            </div>
+
+        </div>
+
+        <div *ngIf="rowData.isUnitPriceEditing"
+            class="w-full flex flex-column align-items-center justify-content-center">
+            <div class="w-full flex align-items-center justify-content-center">
+                <p-inputNumber [(ngModel)]="seatUnitPrice" [useGrouping]="false" [styleClass]="'w-full'"
+                    [inputStyleClass]="'w-full px-1'" [minFractionDigits]="2" [maxFractionDigits]="2" />
+            </div>
+
+            <div class="flex justify-content-center">
+                <p-button icon="pi pi-check" [rounded]="true" class="px-1" (click)="updatePriceByLevel(rowData)"
+                    [text]="true" (keydown.enter)="updatePriceByLevel(rowData)"></p-button>
+                <p-button icon="pi pi-times" [rounded]="true" severity="danger" (click)="cancelUnitPrice(rowData)"
+                    [text]="true" (keydown.enter)="cancelUnitPrice(rowData)"></p-button>
+            </div>
+        </div>
+    </td>
+    </tr>
+    </ng-template>
+    <ng-template pTemplate="loadingbody">
+        <tr style="height:46px">
+            <td colspan="8">Loading gallery data. Please wait..</td>
+        </tr>
+    </ng-template>
+</p-treeTable>
+
+<p-dialog header="Allocate Seats" [modal]="true" [(visible)]="isAllocateFormVisible" [closable]="false"
+    [styleClass]="'w-4'">
+    <form [formGroup]="allocateForm">
+        <div *ngIf="!hierarchyData?.hasSeats" class="flex align-items-start mb-5 w-full">
+            <label for="ticketingCapacity" class="font-semibold w-3">No of Seats:</label>
+            <span class="w-9">
+                <p-inputNumber id="ticketingCapacity" class="flex-auto w-full" formControlName="ticketingCapacity"
+                    [styleClass]="'w-full'" [useGrouping]="false" />
+            </span>
+        </div>
+        <div *ngIf="hierarchyData?.hasSeats" class="flex flex-column mb-5 w-full">
+            <div class="mb-3">
+                <label class="font-semibold">Existing Seats:</label>
+                <div>{{ hierarchyData?.seatsArray?.join(', ') }}</div>
+            </div>
+            <div>
+                <label for="seats" class="font-semibold">Enter Seats:</label>
+                <textarea style="margin-top: 6px;" id="seats" pInputText formControlName="seats"
+                    [(ngModel)]="seatsValueForAllocation" (keydown.space)="$event.preventDefault()"
+                    (ngModelChange)="validateAllocationSeats()" (paste)="onPasteSeats($event)"
+                    placeholder="Enter Seat Numbers e.g.(A1,B2,AB1)" class="w-full"></textarea>
+                <div *ngIf="(allocateForm.get('seats')?.invalid && (allocateForm.get('seats')?.dirty || allocateForm.get('seats')?.touched)) || invalidSeatsError"
+                    class="text-red-500">Invalid format. Use uppercase letters, numbers, and commas (e.g. A1,B2,GHA3)
+                </div>
+                <div *ngIf="seatStringExists" class="text-red-500">Some seats already exist!</div>
+            </div>
+        </div>
+        <div class="flex justify-content-end gap-2">
+            <p-button label="Cancel" severity="secondary"
+                (onClick)="isAllocateFormVisible = false; allocateFormClear()" />
+            <p-button type="submit" (onClick)="isAllocateFormVisible = false; createAllocate();"
+                [disabled]="allocateForm?.invalid || invalidSeatsError">Add</p-button>
+        </div>
+    </form>
+</p-dialog>
+
+<p-dialog header="Deallocate Seats" [modal]="true" [(visible)]="isDeallocateFormVisible" [closable]="false"
+    [styleClass]="'w-4'">
+    <form [formGroup]="deAllocateForm">
+        <div class="flex flex-column align-items-start mb-3 w-full">
+            <label for="caId" class="font-semibold w-full mb-2">Adjustment Number:</label>
+            <span class="w-full">
+                <p-dropdown [options]="allocateList" formControlName="caId" optionLabel="adjustmentNumber"
+                    optionValue="id" placeholder="Select CA Id" [styleClass]="'min-w-full'" appendTo="body"
+                    (onChange)="updateDeallocateMax(deAllocateForm.value.caId)" />
+            </span>
+
+        </div>
+        <div *ngIf="hierarchyData?.hasSeats" class="flex flex-column mb-5 w-full">
+            <div class="flex flex-column mb-3" *ngIf="deAllocateForm.get('caId')?.value">
+                <label class="font-semibold mb-2">Existing Seats:</label>
+                <div>{{ hierarchyData?.seatsArray?.join(', ') }}</div>
+            </div>
+            <div>
+                <label for="seats" class="font-semibold">Enter Seats:</label>
+                <textarea id="seats" pInputText formControlName="seats" [(ngModel)]="deallocationSeats"
+                    (keydown.space)="$event.preventDefault()" (ngModelChange)="validateDeallocateSeats()"
+                    placeholder="Enter Seat Numbers e.g.(A1,B2,AB1)" class="w-full"></textarea>
+                <div *ngIf="invalidSeatsErrorForDeallocation" class="text-red-500">Invalid seat format or non-existing
+                    seats entered.</div>
+            </div>
+        </div>
+        <div class="flex align-items-start mb-5 w-full" *ngIf="!hierarchyData?.hasSeats">
+            <label for="ticketingCapacity" class="font-semibold w-3">No of Seats:</label>
+            <span class="w-9">
+                <p-inputNumber id="ticketingCapacity" class="flex-auto w-full" formControlName="ticketingCapacity"
+                    [styleClass]="'w-full'" [useGrouping]="false" />
+            </span>
+        </div>
+        <div class="flex justify-content-end gap-2">
+            <p-button label="Cancel" severity="secondary"
+                (onClick)="isDeallocateFormVisible = false; deAllocateFormClear()" />
+            <p-button type="submit" (onClick)="isDeallocateFormVisible = false; createDeallocate()"
+                [disabled]="deAllocateForm.invalid || invalidSeatsErrorForDeallocation">Add</p-button>
+        </div>
+    </form>
+</p-dialog>
+
+<p-dialog header="Reserve Seats" [modal]="true" [(visible)]="isReservationFormVisible" [closable]="false"
+    [styleClass]="'w-4'">
+    <form [formGroup]="reservationForm">
+        <p>You have {{selectedRowData?.availableCapacity}} seats available for reservation.</p>
+        <div *ngIf="selectedRowData?.hasSeats" class="mb-3">
+            <p>Available Seats: {{availableSeatsForReserve.join(', ')}}</p>
+        </div>
+
+        <div *ngIf="selectedRowData?.hasSeats" class="flex align-items-center mb-3 w-full">
+            <label for="seats" class="font-semibold w-3">Seats:</label>
+            <span class="w-9">
+                <textarea pInputText id="seats" formControlName="seats" rows="3" class="w-full"
+                    (input)="validateReservationSeats()"></textarea>
+                <div *ngIf="invalidReservationSeatsError" class="text-red-500">Invalid seat format or non-existing seats
+                    entered.</div>
+            </span>
+        </div>
+        <div *ngIf="!selectedRowData?.hasSeats">
+            <div class="flex align-items-center mb-3 w-full">
+                <label for="isPercentage" class="font-semibold w-3">Is Percentage:</label>
+                <span class="w-9">
+                    <p-checkbox id="isPercentage" formControlName="isPercentage" [binary]="true"></p-checkbox>
+                </span>
+            </div>
+
+            <div *ngIf="reservationForm.get('isPercentage')?.value" class="flex align-items-center mb-3 w-full">
+                <label for="percentageValue" class="font-semibold w-3">Percentage Value:</label>
+                <span class="w-9">
+                    <p-inputNumber id="percentageValue" class="flex-auto w-full" autocomplete="off"
+                        formControlName="percentageValue" [styleClass]="'w-full'" [useGrouping]="false"
+                        mode="decimal" />
+                </span>
+            </div>
+
+            <div class="flex align-items-center mb-5 w-full">
+                <label for="totalSeat" class="font-semibold w-3">Total Seat:</label>
+                <span class="w-9">
+                    <p-inputNumber id="totalSeat" class="flex-auto w-full" autocomplete="off"
+                        formControlName="numberOfSeats" [styleClass]="'w-full'" [useGrouping]="false"
+                        [disabled]="reservationForm.get('isPercentage')?.value" />
+                </span>
+            </div>
+        </div>
+        <div class="flex align-items-center mb-5 w-full">
+            <label for="reservationCategory" class="font-semibold w-3">Reservation Type:</label>
+            <span class="w-9">
+                <p-dropdown appendTo="body" formControlName="reservationCategory" [options]="reservationCategories"
+                    [styleClass]="'w-full'" optionLabel="label" optionValue="value"
+                    placeholder="Select Reservation Type">
+                </p-dropdown>
+            </span>
+        </div>
+
+        <!-- Ticket Type: Only shown if showTicketType is true -->
+        <div class="flex align-items-center mb-5 w-full" *ngIf="showTicketType()">
+            <label for="ticketType" class="font-semibold w-3">Ticket Type:</label>
+            <span class="w-9">
+                <p-dropdown appendTo="body" formControlName="ticketType" [options]="ticketTypes" [styleClass]="'w-full'"
+                    optionLabel="label" optionValue="value" placeholder="Select Ticket Type">
+                </p-dropdown>
+            </span>
+        </div>
+
+
+        <div class="flex justify-content-end gap-2">
+            <p-button label="Cancel" severity="secondary"
+                (onClick)="isReservationFormVisible = false; reserveFormClear()" />
+            <p-button type="submit" (onClick)="isReservationFormVisible = false; createReservation()"
+                [disabled]="reservationForm.invalid || invalidReservationSeatsError">Add</p-button>
+        </div>
+    </form>
+</p-dialog>
+
+<p-dialog header="Release Seats" [modal]="true" [(visible)]="isReleaseFormVisible" [closable]="false"
+    [styleClass]="'w-4'">
+    <form [formGroup]="releaseForm">
+        <div class="flex align-items-center mb-5 w-full">
+            <label for="ticketType" class="font-semibold w-3">Reservation Type:</label>
+            <span class="w-9">
+                <p-dropdown appendTo="body" formControlName="reservationCategory" [options]="reservationCategories"
+                    [styleClass]="'w-full'" optionLabel="label" optionValue="value"
+                    placeholder="Select Reservation Category"
+                    (onChange)="onReservationCategoryChange($event.value)"></p-dropdown>
+            </span>
+        </div>
+        <div class="flex align-items-center mb-5 w-full"
+            *ngIf="releaseForm.get('reservationCategory')?.value !== 'ReservedOnly'">
+            <label for="ticketType" class="font-semibold w-3">Ticket Type:</label>
+            <span class="w-9">
+                <p-dropdown appendTo="body" formControlName="ticketType" [options]="ticketTypes" [styleClass]="'w-full'"
+                    optionLabel="label" optionValue="value" placeholder="Select Ticket Type"
+                    (onChange)="onTicketTypeChange($event.value)"></p-dropdown>
+            </span>
+        </div>
+        <div class="flex align-items-center mb-5 w-full">
+            <label for="reservationId" class="font-semibold w-3">Reservation Number:</label>
+            <span class="w-9">
+                <p-dropdown [options]="reserveOnlyWithReservationAndTicketTypeList" formControlName="reservationId"
+                    optionLabel="reservationNumber" optionValue="id" placeholder="Select Reservation Id"
+                    [styleClass]="'w-full'" appendTo="body"
+                    (onChange)="updateReleaseMax(releaseForm.value.reservationId)" />
+            </span>
+        </div>
+        <div class="flex align-items-center mb-5 w-full" *ngIf="releaseForm.get('reservationId')?.value">
+            <label class="w-3"></label> <!-- empty label to keep spacing consistent -->
+            <span class="w-9 text-gray-700 font-semibold" style="font-size: 0.875rem;">
+                You have {{ releaseHierarchyData.remainingReservedSeat }} seats available for release
+            </span>
+        </div>
+        <div *ngIf="releaseHierarchyData?.hasSeats" class="mb-5 w-full">
+            <div class="flex align-items-center mb-3 w-full" *ngIf="releaseForm.get('reservationId')?.value">
+                <label class="font-semibold w-3">Existing Seats:</label>
+                <div class="border-1 border-gray-300 rounded px-2 py-1 bg-gray-50 w-9" style="border-radius: 6px;">
+                    <p class="p-2 m-0">{{ releaseHierarchyData?.releaseSeatsArray?.join(', ') }}</p>
+                </div>
+            </div>
+            <div class="flex align-items-center w-full">
+                <label for="seats" class="font-semibold w-3">Enter Seats:</label>
+                <textarea id="seats" pInputText formControlName="seats" [(ngModel)]="releaseSeats"
+                    (ngModelChange)="validateReleaseSeats()" placeholder="Enter Seat Numbers e.g.(A1,B2,AB1)"
+                    class="w-9" rows="3"></textarea>
+                <div *ngIf="invalidReleaseSeatsError" class="text-red-500 mt-1 ml-3">Invalid seat format or non-existing
+                    seats entered.</div>
+            </div>
+        </div>
+
+        <div *ngIf="!releaseHierarchyData?.hasSeats" class="flex flex-column align-items-start mb-5 w-full">
+            <div class="flex align-items-center mb-3 w-full">
+                <label for="isPercentage" class="font-semibold w-3">Is Percentage:</label>
+                <span class="w-9">
+                    <p-checkbox id="isPercentage" formControlName="isPercentage" [binary]="true"></p-checkbox>
+                </span>
+            </div>
+
+            <div *ngIf="releaseForm.get('isPercentage')?.value" class="flex align-items-center mb-3 w-full">
+                <label for="percentageValue" class="font-semibold w-3">Percentage Value:</label>
+                <span class="w-9">
+                    <p-inputNumber id="percentageValue" class="flex-auto w-full" autocomplete="off"
+                        formControlName="percentageValue" [styleClass]="'w-full'" [useGrouping]="false"
+                        mode="decimal" />
+                </span>
+            </div>
+            <div class="flex align-items-center mb-3 w-full">
+                <label for="totalSeat" class="font-semibold w-3">Total Seat:</label>
+                <span class="w-9">
+                    <p-inputNumber id="totalSeat" class="flex-auto w-full" autocomplete="off"
+                        formControlName="numberOfSeats" [styleClass]="'w-full'" [useGrouping]="false"
+                        [disabled]="releaseForm.get('isPercentage')?.value" />
+                </span>
+            </div>
+        </div>
+
+        <div class="flex align-items-center mb-3 w-full">
+            <label for="ticketType" class="font-semibold w-3">Release Type:</label>
+            <span class="w-9">
+                <p-dropdown appendTo="body" formControlName="releaseType" [options]="releaseTypes"
+                    [styleClass]="'w-full'" optionLabel="label" optionValue="value"
+                    placeholder="Select Reservation Category"></p-dropdown>
+            </span>
+        </div>
+        <div class="flex align-items-center mb-5 w-full"
+            *ngIf="releaseForm.get('releaseType')?.value !== 'ReservedOnly' && releaseForm.get('releaseType')?.value !== 'ToOnline'">
+            <label for="ticketTypeRelease" class="font-semibold w-3">Ticket Type:</label>
+            <span class="w-9">
+                <p-dropdown appendTo="body" formControlName="ticketTypeRelease" [options]="ticketTypes"
+                    [styleClass]="'w-full'" optionLabel="label" optionValue="value"
+                    placeholder="Select Ticket Type"></p-dropdown>
+            </span>
+        </div>
+        <div class="flex justify-content-end gap-2">
+            <p-button label="Cancel" severity="secondary"
+                (onClick)="isReleaseFormVisible = false; releaseFormClear()" />
+            <p-button type="submit" (onClick)="isReleaseFormVisible = false; createRelease()"
+                [disabled]="releaseForm.invalid || invalidReleaseSeatsError">Add</p-button>
+        </div>
+    </form>
+</p-dialog>
+<p-dialog header="Seat Numbers" [modal]="true" [(visible)]="isSeatDialogVisible" [style]="{ width: '60vw' }">
+    <!-- <span class="p-text-secondary block">
+        {{selectedRowData?.galleryName}}>{{selectedRowData?.blockName}}>{{selectedRowData?.levelName}}
+    </span> -->
+    <div class="flex flex-wrap justify-content-between align-items-center gap-3 mb-2" style="row-gap: 8px;">
+        <span class="p-text-secondary block" style="font-size: 15px;">
+            {{selectedRowData?.galleryName}} > {{selectedRowData?.blockName}} > {{selectedRowData?.levelName}}
+        </span>
+        <div class="flex gap-3 flex-wrap">
+            <div class="flex align-items-center">
+                <span
+                    style="display:inline-block;width:18px;height:18px;border-radius:4px;background:#fff3cd;border:1px solid #ffe066;margin-right:6px;"></span>
+                <span style="font-size:13px;">Pending</span>
+            </div>
+            <div class="flex align-items-center">
+                <span
+                    style="display:inline-block;width:18px;height:18px;border-radius:4px;background:#d1e7dd;border:1px solid #52b788;margin-right:6px;"></span>
+                <span style="font-size:13px;">Purchased</span>
+            </div>
+            <div class="flex align-items-center">
+                <span
+                    style="display:inline-block;width:18px;height:18px;border-radius:4px;background:#ffcccc;border:1px solid #ff0000;margin-right:6px;"></span>
+                <span style="font-size:13px;">Reserved</span>
+            </div>
+            <div class="flex align-items-center">
+                <span
+                    style="display:inline-block;width:18px;height:18px;border-radius:4px;background:#F9FAFB;border:1px solid #98A2B3;margin-right:6px;"></span>
+                <span style="font-size:13px;">Available</span>
+            </div>
+        </div>
+    </div>
+    <hr>
+
+    <div style="max-height: 60vh; overflow: auto;">
+        <div class="flex flex-wrap gap-2 justify-start">
+            <div *ngFor="let seat of selectedRowData?.seatsArray" [ngStyle]="selectedRowData?.pendingSeatsArray?.includes(seat) ? {'background-color': '#fff3cd', 'border-color': '#ffe066'}
+         : selectedRowData?.purchasedSeatsArray?.includes(seat)
+            ? {'background-color': '#d1e7dd', 'border-color': '#52b788'}
+            : selectedRowData?.reservedSeatsArray?.includes(seat)
+            ? {'background-color': '#ffcccc', 'border-color': '#ff0000'}
+            : {'background-color': '#F9FAFB', 'border-color': '#98A2B3'}
+  " class="w-16 h-20 flex flex-column align-items-center justify-content-center rounded-lg text-xs font-medium text-center cursor-pointer"
+                style="border: 1px solid #98A2B3; background-color: #F9FAFB; border-radius: 6px; width: 54px; height: 50px; margin: 8px;">
+                <img src="assets/layout/images/seatIcon.svg" alt="seat" class="w-5 h-5" style="margin-top: 12px;" />
+                <span style="margin-bottom: 12px; font-size: 12px; font-style: normal;">
+                    {{ seat }}</span>
+            </div>
+        </div>
+    </div>
+</p-dialog>
+
+<p-dialog header="Reserved Seats" [modal]="true" [(visible)]="isReservedSeatDialogVisibleForReleaseForm"
+    [style]="{ width: '40vw' }">
+
+    <div class="flex flex-wrap justify-content-between align-items-center gap-3 mb-2">
+        <span class="p-text-secondary block" style="font-size: 15px;">
+            {{selectedRowData?.galleryName}} > {{selectedRowData?.blockName}} > {{selectedRowData?.levelName}}
+        </span>
+        <div class="flex align-items-center">
+            <span
+                style="display:inline-block;width:18px;height:18px;border-radius:4px;background:#ffcccc;border:1px solid #ff0000;margin-right:6px;"></span>
+            <span style="font-size:13px;">Reserved</span>
+        </div>
+    </div>
+    <div class="flex gap-6 mb-3" style="font-size: 14px; font-weight: 600;">
+        <div>Ticket Type: {{ seatsViewInfo.ticketType || 'N/A' }}</div>
+        <div>Reservation Type: {{ seatsViewInfo.reservationType || 'N/A' }}</div>
+        <div>Total Reserved Count: {{ seatsViewInfo.totalReservedCount }}</div>
+    </div>
+
+    <hr>
+
+    <div style="max-height: 50vh; overflow: auto;">
+        <div class="flex flex-wrap gap-2 justify-start">
+            <div *ngFor="let seat of releaseHierarchyData?.releaseSeatsArray"
+                [ngStyle]="{'background-color': '#ffcccc', 'border-color': '#ff0000'}"
+                class="w-16 h-20 flex flex-column align-items-center justify-content-center rounded-lg text-xs font-medium text-center cursor-pointer"
+                style="border: 1px solid #ff0000; border-radius: 6px; width: 54px; height: 50px; margin: 8px;">
+
+                <img src="assets/layout/images/seatIcon.svg" alt="seat" class="w-5 h-5" style="margin-top: 12px;" />
+                <span style="margin-bottom: 12px; font-size: 12px; font-style: normal;">
+                    {{ seat }}
+                </span>
+            </div>
+        </div>
+    </div>
+</p-dialog>
+
+<!-- Reserved Seat Dialog -->
+<p-dialog header="Seat Numbers" [modal]="true" [(visible)]="isReservedSeatDialogVisible" [style]="{ width: '60vw' }" [draggable]="true">
+    <div class="flex flex-wrap justify-content-between align-items-center gap-3 mb-2" style="row-gap: 8px;">
+        <span class="p-text-secondary block" style="font-size: 15px;">
+        {{selectedRowData?.galleryName}} > {{selectedRowData?.blockName}} > {{selectedRowData?.levelName}}
+        </span>
+        <div class="flex gap-3 flex-wrap">
+        <div class="flex align-items-center">
+            <span style="display:inline-block;width:18px;height:18px;border-radius:4px;background:#ffcccc;border:1px solid #ff0000;margin-right:6px;"></span>
+            <span style="font-size:13px;">Reserved</span>
+        </div>
+        </div>
+    </div>
+    <div class="flex gap-6 mb-3" style="font-size: 14px; font-weight: 600;">
+        <div>Ticket Type: {{ seatsViewInfoForReserve.ticketType || 'N/A' }}</div>
+        <div>Reservation Type: {{ seatsViewInfoForReserve.reservationType || 'N/A' }}</div>
+        <div>Total Reserved Count: {{ seatsViewInfoForReserve.totalReservedCount }}</div>
+    </div>
+
+    <hr>
+
+    <div style="max-height: 60vh; overflow: auto;">
+        <div class="flex flex-wrap gap-2 justify-start">
+            <div *ngFor="let seat of selectedRowData?.seatsArray"
+            [ngStyle]="selectedRowData?.reservedSeatsArray?.includes(seat)
+                ? {'background-color': '#ffcccc', 'border-color': '#ff0000'}
+                : {'background-color': '#F9FAFB', 'border-color': '#98A2B3'}
+    "
+            class="w-16 h-20 flex flex-column align-items-center justify-content-center rounded-lg text-xs font-medium text-center cursor-pointer"
+                style="border: 1px solid #98A2B3; background-color: #F9FAFB; border-radius: 6px; width: 54px; height: 50px; margin: 8px;">
+                <img
+                src="assets/layout/images/seatIcon.svg"
+                alt="seat"
+                class="w-5 h-5" style="margin-top: 12px;"
+                />
+                <span style="margin-bottom: 12px; font-size: 12px; font-style: normal;">
+                    {{ seat }}</span>
+            </div>
+        </div>
+    </div>
+</p-dialog>

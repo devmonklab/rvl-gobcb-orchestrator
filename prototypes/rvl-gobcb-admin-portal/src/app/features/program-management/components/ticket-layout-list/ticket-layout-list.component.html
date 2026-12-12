@@ -1,0 +1,117 @@
+<div class="card">
+    <section class="flex flex-row justify-content-between items-center">
+        <div>
+            <h3 class="text-2xl">All Venues</h3>
+        </div>
+        <div>
+            <button pButton type="button" icon="pi pi-sliders-h" label="Ticket Attributes" class="p-button-info p-button-outlined" (click)="showTicketAttributesDialog()"></button>
+        </div>
+    </section>
+
+  <p-table #dt2 [value]="venues" [paginator]="true" [rows]="10" [rowsPerPageOptions]="[10, 20, 30, 50, 100]"
+      [totalRecords]="venues.length" [showCurrentPageReport]="true"
+      currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries">
+      <ng-template pTemplate="header">
+          <tr>
+              <th scope="col">Venue Name</th>
+              <th scope="col">Location</th>
+              <th scope="col">View Details</th>
+          </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-venue>
+          <tr>
+              <td>{{ venue.name }}</td>
+              <td>{{ venue.location }}</td>
+              <td>
+                  <button class="hover:underline border-none cursor-pointer" (click)="viewVenueDetails(programId, venue.id)">
+                      <i class="pi pi-eye"></i>
+                  </button>
+              </td>
+          </tr>
+      </ng-template>
+  </p-table>
+</div>
+
+<p-dialog header="Ticket Attributes - {{ isExhibitionHall ? 'Exhibition Hall' : 'Stadium' }}"
+           [(visible)]="ticketAttributesVisible"
+           [modal]="true"
+           [closable]="true"
+           [styleClass]="'w-3 ticket-attributes-dialog'"
+           [breakpoints]="{ '1199px': '75vw', '575px': '90vw' }">
+
+  <div class="p-text-secondary block mb-4">
+    Configure ticket attributes for the selected program/venue.
+  </div>
+
+  <div class="attributes-columns flex gap-4">
+
+    <!-- Checkbox Column -->
+    <div class="checkbox-column w-1/2">
+
+      <!-- STADIUM FIELDS -->
+      <ng-container *ngIf="!isExhibitionHall">
+        <div class="checkbox-row">
+          <p-checkbox [(ngModel)]="ticketAttributes.showGallery" [binary]="true" inputId="gallery" label="Gallery" (onChange)="onToggleAttribute('showGallery', $event.checked)"></p-checkbox>
+        </div>
+        <div class="checkbox-row">
+          <p-checkbox [(ngModel)]="ticketAttributes.showBlock" [binary]="true" inputId="block" label="Block" (onChange)="onToggleAttribute('showBlock', $event.checked)"></p-checkbox>
+        </div>
+        <div class="checkbox-row">
+          <p-checkbox [(ngModel)]="ticketAttributes.showLevelRow" [binary]="true" inputId="levelrow" label="Level/Row" (onChange)="onToggleAttribute('showLevelRow', $event.checked)"></p-checkbox>
+        </div>
+        <div class="checkbox-row">
+          <p-checkbox [(ngModel)]="ticketAttributes.showEntryGate" [binary]="true" inputId="entrygate" label="Entry gate" (onChange)="onToggleAttribute('showEntryGate', $event.checked)"></p-checkbox>
+        </div>
+        <div class="checkbox-row">
+          <p-checkbox [(ngModel)]="ticketAttributes.showMiniGate" [binary]="true" inputId="minigate" label="Mini gate" (onChange)="onToggleAttribute('showMiniGate', $event.checked)"></p-checkbox>
+        </div>
+        <div class="checkbox-row">
+          <p-checkbox [(ngModel)]="ticketAttributes.showVenueName" [binary]="true" inputId="venuename" label="Venue name" (onChange)="onToggleAttribute('showVenueName', $event.checked)"></p-checkbox>
+        </div>
+        <div class="checkbox-row">
+          <p-checkbox [(ngModel)]="ticketAttributes.showSegmentDateTime" [binary]="true" inputId="segmentdatetime" label="Segment date and time" (onChange)="onToggleAttribute('showSegmentDateTime', $event.checked)"></p-checkbox>
+        </div>
+      </ng-container>
+
+      <!-- EXHIBITION HALL FIELDS -->
+      <ng-container *ngIf="isExhibitionHall">
+        <div class="checkbox-row">
+          <p-checkbox [(ngModel)]="ticketAttributes.showTicketType" [binary]="true" inputId="tickettype" label="Ticket Type" (onChange)="onToggleAttribute('showTicketType', $event.checked)"></p-checkbox>
+        </div>
+        <div class="checkbox-row">
+          <p-checkbox [(ngModel)]="ticketAttributes.showEntryTime" [binary]="true" inputId="entrytime" label="Entry Time" (onChange)="onToggleAttribute('showEntryTime', $event.checked)"></p-checkbox>
+        </div>
+        <div class="checkbox-row">
+          <p-checkbox [(ngModel)]="ticketAttributes.showExitTime" [binary]="true" inputId="exittime" label="Exit Time" (onChange)="onToggleAttribute('showExitTime', $event.checked)"></p-checkbox>
+        </div>
+      </ng-container>
+
+    </div>
+
+    <!-- Order Preview Column -->
+    <div class="order-column w-1/2">
+      <p class="font-semibold">Order Preview</p>
+      <ul class="list-none p-0 m-0 w-full">
+        <li *ngFor="let key of (isExhibitionHall ? attributeOrderExhibitionHall : attributeOrder); let i = index"
+            class="draggable-item mb-2 flex align-items-center justify-content-between"
+            draggable="true"
+            (dragstart)="dragStart($event, i)"
+            (dragover)="dragOver($event, i)"
+            (drop)="drop($event, i)">
+          <div class="flex align-items-center gap-3">
+            <i class="pi pi-arrows-alt"></i>
+            <span>{{ getAttributeLabel(key) }}</span>
+          </div>
+        </li>
+      </ul>
+    </div>
+
+  </div>
+
+  <!-- Footer Buttons -->
+  <div class="flex justify-content-end gap-2 mt-4">
+    <button pButton type="button" class="p-button p-button-secondary" (click)="closeTicketAttributesDialog()">Cancel</button>
+    <button pButton type="button" class="p-button p-button-primary" (click)="updateTicketAttributes()">Update</button>
+  </div>
+
+</p-dialog>

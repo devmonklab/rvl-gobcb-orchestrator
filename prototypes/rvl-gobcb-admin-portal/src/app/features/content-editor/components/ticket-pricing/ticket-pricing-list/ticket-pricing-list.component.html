@@ -1,0 +1,67 @@
+<div class="mb-3">
+  <p-tabMenu [model]="navigationItems" [activeItem]="activeItem"></p-tabMenu>
+</div>
+
+<div class="card">
+    <section class="flex flex-row justify-content-between">
+        <div>
+            <h3 class="text-2xl"
+                pTooltip="Click 'Add Pricing' to create new ticket pricing configurations. Set Program Name, Venue Name, Gallery Names, and Prices. Published pricing will be displayed in the user portal's Pricing Section."
+                tooltipPosition="top" [showDelay]="300">
+                All Ticket Pricing
+                <i class="pi pi-info-circle ml-2 text-sm text-gray-500"></i>
+            </h3>
+        </div>
+        <div class="flex flex-row justify-content-end gap-3">
+            <div class="flex flex-row justify-content-between h-3rem gap-2">
+                <button pButton pRipple class="p-button-primary h-3rem" (click)="navigateToCreate()">
+                    <i class="pi pi-plus px-2"></i> Add Pricing
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <p-table [value]="ticketPricingList" [lazy]="true" (onLazyLoad)="loadData($event)" [paginator]="true"
+        [rows]="queryModel.pageSize" [first]="first" [totalRecords]="totalSize"
+        [rowsPerPageOptions]="[10, 20, 30, 50, 100]" [showCurrentPageReport]="true"
+        currentPageReportTemplate="Showing {first} to {last} of {totalRecords} venues">
+        <ng-template pTemplate="header">
+            <tr style="background-color: #f9fafb;">
+                <th scope="col">Order</th>
+                <th scope="col">Program Name</th>
+                <th scope="col">Venue Name</th>
+                <th scope="col">Published</th>
+                <th scope="col">Action</th>
+            </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-item let-rowIndex="rowIndex">
+            <tr>
+                <td>#{{ (queryModel.pageOffset * queryModel.pageSize) + rowIndex + 1 }}</td>
+                <td>{{ item.programName }}</td>
+                <td>{{ item.venueName }}</td>
+                <td>
+                    <p-inputSwitch [(ngModel)]="item.isPublished" (onChange)="togglePublishStatus(item, $event)">
+                    </p-inputSwitch>
+                </td>
+                <td>
+                    <div class="flex gap-3">
+                        <i class="pi pi-eye text-md cursor-pointer mr-2" pTooltip="View Details" tooltipPosition="top"
+                            (click)="navigateToUpdate(item.id)"></i>
+                        <i class="pi pi-trash text-md cursor-pointer text-red-600" pTooltip="Delete"
+                            tooltipPosition="top" (click)="deleteTicketPricing(item)"></i>
+                    </div>
+                </td>
+            </tr>
+        </ng-template>
+        <ng-template pTemplate="emptymessage">
+            <tr>
+                <td [attr.colspan]="5" class="text-center">
+                    No records found
+                </td>
+            </tr>
+        </ng-template>
+    </p-table>
+
+</div>
+
+<p-overlayPanel #op [showCloseIcon]="false" [style]="{ width: '450px' }"> </p-overlayPanel>

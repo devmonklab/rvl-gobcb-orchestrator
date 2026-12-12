@@ -1,0 +1,97 @@
+::ng-deep .bg-green .p-button {
+    border-radius: 100px !important;
+    background: #EAECF0 !important;
+    color: #637381 !important;
+    border: none !important;
+    box-shadow: none !important;
+    transition: background 0.2s;
+}
+
+::ng-deep .bg-green .p-button.p-highlight {
+    background: #00A464 !important;
+    color: #fff !important;
+    border-radius: 100px !important;
+}
+
+::ng-deep .bg-red .p-button {
+    border-radius: 100px !important;
+    background: #EAECF0 !important;
+    color: #637381 !important;
+    border: none !important;
+    box-shadow: none !important;
+    transition: background 0.2s;
+}
+
+::ng-deep .bg-red .p-button.p-highlight {
+    background: #ef4444 !important;
+    color: #fff !important;
+    border-radius: 100px !important;
+}
+
+:host ::ng-deep .p-inputswitch {
+    display: flex;
+    justify-content: center;
+    margin: 0 auto;
+  }
+
+  :host ::ng-deep .p-inputswitch-slider {
+    background-color: #e0e0e0 !important; 
+  }
+
+  :host ::ng-deep .p-inputswitch-checked .p-inputswitch-slider {
+    background-color: #015B96 !important;
+  }
+
+  :host ::ng-deep .p-inputswitch-slider:before {
+    background-color: #ffffff !important;
+  }
+
+  /* Custom Toggle Switch Styles - Exactly matching PrimeNG dimensions */
+  .custom-toggle {
+    appearance: none;
+    width: 44px;  /* Matching PrimeNG width exactly */
+    height: 24px;  /* Increased height to match PrimeNG */
+    background-color: #e0e0e0;
+    border-radius: 12px;  /* Adjusted for new height */
+    position: relative;
+    cursor: pointer;
+    outline: none;
+    border: none;
+    transition: background-color 0.2s;
+    margin: 0 auto;
+    display: block;
+  }
+
+  .custom-toggle:before {
+    content: '';
+    position: absolute;
+    width: 20px;  /* Increased to match PrimeNG toggle button */
+    height: 20px;
+    border-radius: 50%;
+    background-color: #ffffff;
+    top: 2px;
+    left: 2px;
+    transition: transform 0.2s;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+  }
+
+  .custom-toggle:checked {
+    background-color: #015B96;
+  }
+
+  .custom-toggle:checked:before {
+    transform: translateX(20px);  /* Adjusted for PrimeNG dimensions (44px - 20px - 4px margin) */
+  }
+
+  .custom-toggle:hover:not(:disabled) {
+    box-shadow: 0 0 0 3px rgba(1, 91, 150, 0.1);
+  }
+
+  .custom-toggle:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  .custom-toggle:disabled:hover {
+    box-shadow: none;
+  }

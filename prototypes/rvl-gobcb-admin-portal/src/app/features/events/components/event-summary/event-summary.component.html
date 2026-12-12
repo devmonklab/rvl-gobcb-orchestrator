@@ -1,0 +1,31 @@
+<div class="card col-12 flex flex-wrap">
+    <div class="col-5">
+        <h4 class="font-bold">{{eventDetails?.name}}</h4>
+        <div class="flex flex-wrap justify-content-start font-normal text-color-secondary mb-3">
+            <div class="pr-3">
+                <p><i class="pi pi-calendar"></i> Start date: {{eventDetails?.startDateTime | date:'dd-MM-yyyy' }}</p>
+            </div>
+            <div>
+                <p><i class="pi pi-calendar"></i> End date: {{eventDetails?.endDateTime | date:'dd-MM-yyyy' }}</p>
+            </div>
+        </div>
+        <div>
+            <p><i class="pi pi-map-marker"></i> {{eventDetails?.venue.name+', '+ eventDetails?.venue.location}}.</p>
+        </div>
+    </div>
+    <div class="col-7 p-0">
+        <div class="grid justify-content-end">
+            <div *ngFor="let segment of eventDetails?.segments" class="col-5">
+                <div class="card surface-50 h-full">
+                    <p class="text-color-secondary">{{ segment.segmentType }}</p>
+                    <h4 class="font-medium text-lg">{{ segment.name }}</h4>
+                    <p-divider align="right" type="dashed" [styleClass]="'my-1'"></p-divider>
+                    <div class="flex justify-content-between align-items-center">
+                        <p class="m-0 pr-3">Starts: {{ segment.startDateTime | date:'hh:mm a' }}</p>
+                        <p class="m-0">Ends: {{ segment.endDateTime | date:'hh:mm a' }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

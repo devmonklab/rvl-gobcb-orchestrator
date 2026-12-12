@@ -1,0 +1,95 @@
+<div class="card">
+    <div class="flex justify-content-between">
+        <p class="font-bold text-xl">Raffle Draw Winner List</p>
+        <button class="p-button p-button-primary" (click)="openCreateWinnerModal()"><span
+                class="pi pi-plus mr-2"></span> Add New Winner</button>
+    </div>
+
+    <p-table [value]="raffleDrawWinnerList" [rows]="queryModel.pageSize" [totalRecords]="totalSize">
+        <ng-template pTemplate="header">
+            <tr>
+                <th>Ticket ID</th>
+                <th>Winner Name</th>
+                <th>Phone Number</th>
+                <th>Order ID</th>
+                <th>Date of Order</th>
+                <th>Purchase Medium</th>
+            </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-winner>
+            <tr>
+                <td>{{ winner.ticketNumber }}</td>
+                <td class="no-wrap">{{ winner.ticketHolderName || '-'}}</td>
+                <td>{{ winner.ticketHolderIdentification || '-'}}</td>
+                <td>{{ winner.orderNumber || '-' }}</td>
+                <td class="no-wrap">{{ winner.bookingOrderDateTime ? (winner.bookingOrderDateTime | date:'d MMM, y hh:mm a') : '-'}}</td>
+                <td>{{ winner.ticketType }}</td>
+            </tr>
+        </ng-template>
+        <ng-template pTemplate="emptymessage">
+            <tr>
+                <td colspan="6" class="text-center">No records found</td>
+            </tr>
+        </ng-template>
+    </p-table>
+</div>
+
+<p-dialog [(visible)]="showWinnerModal" [modal]="true" header="Add New Winner" [styleClass]="'w-3'">
+    <form [formGroup]="winnerForm">
+        <div class="p-fluid">
+            <div class="p-field mb-3">
+                <label class="mb-2">Ticket ID</label>
+                <input type="text" class="p-inputtext p-component mb-2" formControlName="ticketNumber" (keydown.space)="$event.preventDefault()">
+                <button *ngIf="!isTicketValidated" class="p-button p-button-primary mt-2 justify-content-center"
+                    (click)="validateTicket()" type="button">
+                    <span class="pi pi-verified mr-2"></span>
+                    <p class="align-items-center">Validate Ticket</p>
+                </button>
+            </div>
+
+            <div *ngIf="isTicketValidated">
+                <div class="p-field mb-3">
+                    <label class="mb-1">Winner Name</label>
+                    <input type="text" class="p-inputtext p-component" formControlName="ticketHolderName"
+                        (input)="preventLeadingWhitespace($event)" placeholder="Enter winner name"
+                        [readOnly]="isOnlineTicket">
+                </div>
+
+                <div class="p-field mb-3">
+                    <label class="mb-1">Phone Number</label>
+                    <p-inputGroup>
+                        <p-inputGroupAddon>+880</p-inputGroupAddon>
+                        <input type="text" class="p-inputtext p-component" (keydown)="onPhoneKeyDown($event)"
+                            (paste)="onPhonePaste($event)" formControlName="ticketHolderIdentification"
+                            placeholder="Enter phone number" [maxlength]="10"  [readOnly]="isOnlineTicket">
+
+                    </p-inputGroup>
+                </div>
+
+                <div class="p-field mb-3" *ngIf="isOnlineTicket">
+                    <label class="mb-1">Order ID</label>
+                    <input type="text" class="p-inputtext p-component" formControlName="orderNumber"
+                        [readOnly]="isOnlineTicket">
+                </div>
+
+                <div class="p-field mb-3">
+                    <label class="mb-1">Purchase Medium</label>
+                    <input type="text" class="p-inputtext p-component" formControlName="ticketType" [readOnly]="true">
+                </div>
+
+                <div class="p-field mb-3" *ngIf="isOnlineTicket">
+                    <label class="mb-1">Date of Order</label>
+                    <input class="p-inputtext p-component" formControlName="bookingOrderDateTime"
+                        [readOnly]="isOnlineTicket" />
+                </div>
+
+                <div class="flex justify-content-end gap-2 mt-4">
+                    <p-button label="Cancel" severity="secondary" (click)="closeModal()"></p-button>
+                    <p-button type="submit" severity="primary" (click)="saveWinner()" [disabled]="!winnerForm.valid">
+                        Save
+                    </p-button>
+                </div>
+            </div>
+        </div>
+    </form>
+</p-dialog>

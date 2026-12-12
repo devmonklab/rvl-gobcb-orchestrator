@@ -1,0 +1,262 @@
+<div class="text-4xl text-black-alpha-90 mb-4">Booking Orders</div>
+<div class="flex flex-wrap justify-content-start gap-0">
+    <div class="mr-1">
+        Reports
+    </div>
+    <div class="px-1">
+        <i class="pi pi-angle-right p-1"></i>
+    </div>
+    <div>
+        Booking Orders
+    </div>
+</div>
+<div class="card">
+    <section class="flex flex-row justify-content-between mb-2 min-w-full">
+        <div class="w-2">
+            <h3 class="text-2xl w-full">Order Lists</h3>
+        </div>
+        <div class="flex gap-3 justify-content-center">
+            <div class="w-10">
+                <p-autoComplete [(ngModel)]="selectedEvent" [suggestions]="filteredEvents" class="h-3rem"
+                    (completeMethod)="filterEvents($event)" field="name" placeholder="Select Event*"
+                    (onSelect)="onEventSelect()" [styleClass]="'min-w-full h-3rem'" [style]="{ width: '100%'}" [showEmptyMessage]="true">
+                    <ng-template let-event #item>
+                        <div>{{ event.name }}</div>
+                    </ng-template>
+                    <ng-template #header>
+                        <div class="font-medium px-3 py-2">Available Event</div>
+                    </ng-template>
+                    <ng-template let-event pTemplate="empty">
+                        <div class="pl-3">
+                          No results found
+                        </div>
+                    </ng-template>
+                </p-autoComplete>               
+            </div>
+            <div class="w-10 flex justify-content-center">
+                <p-dropdown [options]="uniqueStatuses" [(ngModel)]="selectedStatus" placeholder="Select Status"
+                    [styleClass]="'h-3rem'" [style]="{ minWidth: '200px', width: '100%'}" class="w-full">
+                </p-dropdown>
+            </div>
+            <div class="w-10" >
+                <input type="text" placeholder="Order Number" class="p-inputtext p-component w-full h-3rem" [(ngModel)]="orderNumber"/>
+            </div>
+            <div class="w-4">
+                <button pButton type="button" label="Search" class="p-button-primary w-full h-3rem"
+                    (click)="applyFilters(null)"></button>
+            </div>
+            <div class="w-4">
+                <button pButton class="p-button-primary w-full h-3rem" label="Export" (click)="exportReport()">
+                </button>
+            </div>
+        </div>
+    </section>
+    <div class="flex w-full gap-3 align-items-start">
+        <div class="w-9">
+            <p-table [value]="bookingOrderList" [lazy]="true" (onLazyLoad)="applyFilters($event)" styleClass="p-datatable-gridlines"
+                [paginator]="bookingOrderList?.length > 0 ? true: false" [rows]="20" [rowsPerPageOptions]="[20]"
+                [totalRecords]="totalSize" [showCurrentPageReport]="true"
+                currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries">
+                <ng-template pTemplate="header">
+                    <tr>
+                        <th scope="col">Order Number</th>
+                        <th scope="col" pSortableColumn="createdAt">Date<p-sortIcon field="createdAt"></p-sortIcon></th>
+                        <th scope="col">User Name</th>
+                        <th scope="col">No of Seats</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Details</th>
+                    </tr>
+                </ng-template>
+
+                <ng-template pTemplate="body" let-i="rowIndex" let-event>
+                    <tr *ngIf="bookingOrderList.length > 0; else noData">
+                        <td>{{ event.orderNumber }}</td>
+                        <td>{{ event.createdAt | date:'dd-MM-yyyy hh:mm a' }}</td>
+                        <td>{{ event?.user?.name }}</td>
+                        <td>{{ event.numberOfSeats }}</td>
+                        <td>
+                            <p-tag *ngIf="event?.status | statusTag as tag" [severity]="tag.severity"
+                                [value]="tag.value" [style]="tag.styles">
+                            </p-tag>
+                        </td>
+                        <td>
+                            <button pButton pRipple type="button" icon="pi pi-info-circle" pTooltip="Details"
+                                tooltipPosition="top" class="p-button-rounded p-button-secondary p-button-text"
+                                (click)="openBookingDetails(event)"></button>
+                        </td>
+                    </tr>
+                </ng-template>
+                <ng-template #noData>
+                    <tr>
+                        <td [attr.colspan]="6" class="text-center">
+                        No data available
+                        </td>
+                    </tr>
+                    </ng-template>
+            </p-table>
+        </div>
+        @if (selectedEvent?.eventId && bookingOrderList.length > 0) {
+        <div class="w-3">
+            
+            <table class="info-table mb-3">
+                <tr class="w-full">
+                    <td colspan="2" class="font-normal p-2" style="text-align:center !important">Seat Capacity Overview</td>
+                </tr>
+                <tr class="w-full">
+                    <th scope="col" class="p-2 w-8">Total Seat Capacity</th>
+                    <td class="p-2">{{ bookingSummary?.totalCapacity }}</td>
+                </tr>
+                <tr>
+                    <th scope="col" class="p-2">Tickets Sold Online</th>
+                    <td class="p-2">{{ bookingSummary?.totalSoldTickets }}</td>
+                </tr>
+                <tr>
+                    <th scope="col" class="p-2"> Available Tickets</th>
+                    <td class="p-2">{{ bookingSummary?.availableTickets }}</td>
+                </tr>
+                <tr>
+                    <th scope="col" class="p-2">Tickets Generated</th>
+                    <td class="p-2">{{ bookingSummary?.totalOnlineGeneratedTicket }}</td>
+                </tr>               
+                <tr>
+                    <th scope="col" class="p-2">Total Reservation </th>
+                    <td class="p-2">{{ bookingSummary?.totalReservedTickets }}</td>
+                </tr>
+                <!-- <tr>
+                    <th scope="col" class="p-2">Seats Reserved (FOC) </th>
+                    <td class="p-2">{{ bookingSummary?.totalFocTickets }}</td>
+                </tr>
+                <tr>
+                    <th scope="col" class="p-2">Seats Reserved (Partner Sale) </th>
+                    <td class="p-2">{{ bookingSummary?.totalPartnerSaleTickets }}</td>
+                </tr> -->
+
+            </table>
+
+            <table class="info-table">
+                <tr class="w-full">
+                    <td colspan="2" class="font-normal p-2" style="text-align:center !important">Order Summary</td>
+                </tr>
+                <tr class="w-full">
+                    <th scope="col" class="p-2 w-8">Online Orders Placed</th>
+                    <td class="p-2">{{ bookingSummary?.totalOrders }}</td>
+                </tr>
+                <tr class="w-full">
+                    <th scope="col" class="p-2 w-8">Successful Orders (Paid + Requested + Generated)</th>
+                    <td class="p-2"><span class="mr-1">{{bookingSummary?.totalSuccessfulOrders}}</span>({{bookingSummary?.totalSuccessfulOrdersInPercentage | number: '1.2-2' }}%)</td>
+                </tr>
+                <tr>
+                    <th scope="col" class="p-2">Failed Orders (Cancelled Orders)</th>
+                    <td class="p-2"><span class="mr-1">{{bookingSummary?.totalCancelledOrders}}</span>({{bookingSummary?.totalCancelledOrderInPercentage | number: '1.2-2' }}%)</td>
+                </tr>
+                <tr class="w-full">
+                    <th scope="col" class="p-2 w-8">Orders Marked as Paid</th>
+                    <td class="p-2"><span class="mr-1">{{bookingSummary?.totalPaidOrders}}</span>({{bookingSummary?.totalPaidOrdersInPercentage | number: '1.2-2' }}%)</td>
+                </tr>
+                <tr>
+                    <th scope="col" class="p-2">Orders for Ticket Generation Requests</th>
+                    <td class="p-2"><span class="mr-1">{{bookingSummary?.totalRequestedOrders}}</span>({{bookingSummary?.totalRequestedOrdersInPercentage | number: '1.2-2' }}%)</td>
+                </tr>
+                <tr>
+                    <th scope="col" class="p-2">Tickets Generated</th>
+                    <td class="p-2"><span class="mr-1">{{bookingSummary?.totalGeneratedOrders}}</span>({{bookingSummary?.totalGeneratedOrdersInPercentage | number: '1.2-2'}}%)</td>
+                </tr>
+            </table>
+        </div>
+        }
+
+    </div>
+</div>
+
+
+<p-dialog header="Booking Order Details" [modal]="true" [(visible)]="dialogVisible" [closable]="true"
+    [styleClass]="'w-4'">
+    <div class="mb-5">
+
+        <table class="info-table">
+            <tr>
+                <th scope="col" class="p-2">Event Name</th>
+                <td class="p-2">{{ bookingDetails?.eventName }}</td>
+            </tr>
+            <tr>
+                <th scope="col" class="p-2">Order Number and Status</th>
+                <td class="p-2"><span class="mr-1">{{ bookingDetails?.orderNumber }}</span> <p-tag *ngIf="bookingDetails?.status | statusTag as tag" [severity]="tag.severity"
+                    [value]="tag.value" [style]="tag.styles">
+                </p-tag>
+            </td>
+            </tr>
+            <tr>
+                <th scope="col" class="p-2">Order Date</th>
+                <td class="p-2">{{ bookingDetails?.createdAt | date:'dd-MM-yyyy hh:mm a' }}</td>
+            </tr>
+            <tr>
+                <th scope="col" class="p-2">User Name</th>
+                <td class="p-2">{{ bookingDetails?.user?.name }}</td>
+            </tr>
+            <tr>
+                <th scope="col" class="p-2">Email</th>
+                <td class="p-2">{{ bookingDetails?.user?.email }}</td>
+            </tr>
+            <tr>
+                <th scope="col" class="p-2">Verification Type</th>
+                <td class="p-2">{{ bookingDetails?.user?.verification_type | uppercase }}</td>
+            </tr>
+            <tr>
+                <th scope="col" class="p-2">Verification Id (NID/Passport)</th>
+                <td class="p-2">{{ bookingDetails?.user?.verification_id }}</td>
+            </tr>
+            <tr>
+                <th scope="col" class="p-2">Phone No</th>
+                <td class="p-2">{{ bookingDetails?.user?.phone }}</td>
+            </tr>
+            <tr>
+                <th scope="col" class="p-2">Number of Seats</th>
+                <td class="p-2">{{ bookingDetails?.numberOfSeats }}</td>
+            </tr>
+            <tr>
+                <th scope="col" class="p-2">Price Per Seat</th>
+                <td class="p-2">{{ bookingDetails?.pricePerSeat }}</td>
+            </tr>
+            <tr>
+                <th scope="col" class="p-2">VAT</th>
+                <td class="p-2">{{ bookingDetails?.vat }}</td>
+            </tr>
+            <tr>
+                <th scope="col" class="p-2">Service Charge</th>
+                <td class="p-2">{{ bookingDetails?.platformCharge }}</td>
+            </tr>
+            <tr>
+                <th scope="col" class="p-2">Discount</th>
+                <td class="p-2">{{ bookingDetails?.discount }}</td>
+            </tr>
+            <tr>
+                <th scope="col" class="p-2">ETP Billing Amount</th>
+                <td class="p-2">{{ bookingDetails?.totalCharge }}</td>
+            </tr>
+            <tr>
+                <th scope="col" class="p-2">DGePAY Processed Amount</th>
+                <td class="p-2">{{ paymentInfo?.amount}}</td>
+            </tr>
+            <tr>
+                <th scope="col" class="p-2">Payment Method</th>
+                <td class="p-2">{{ paymentInfo?.payment_method}}</td>
+            </tr>
+            <tr>
+                <th scope="col" class="p-2">TXN Message</th>
+                <td class="p-2">{{ paymentInfo?.message}}</td>
+            </tr>
+            <tr>
+                <th scope="col" class="p-2">TXN ID ETP</th>
+                <td class="p-2">{{ bookingDetails?.paymentTransactionId}}</td>
+            </tr>
+            <tr>
+                <th scope="col" class="p-2">Payment Gateway TXN ID</th>
+                <td class="p-2">{{ paymentInfo?.unique_txn_id }}</td>
+            </tr>
+            <tr>
+                <th scope="col" class="p-2">Third Party TXN ID</th>
+                <td class="p-2">{{ paymentInfo?.txn_number }}</td>
+            </tr>
+        </table>
+    </div>
+</p-dialog>

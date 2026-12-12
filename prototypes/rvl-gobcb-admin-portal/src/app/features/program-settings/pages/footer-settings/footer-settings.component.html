@@ -1,0 +1,81 @@
+<div class="card col-12">
+  <div class="footer-settings-container">
+    <div class="text-2xl text-black-alpha-90 mb-2">Social Site Settings</div>
+    <div class="flex flex-wrap justify-content-start mb-2">
+      <div class="mr-2">
+        Settings
+      </div>
+      <div class="mr-2">
+        <i class="pi pi-angle-right p-1"></i>
+      </div>
+      <div>
+        Footer Settings
+      </div>
+    </div>
+
+    <div class="card gap-3">
+      <form [formGroup]="socialUrlForm">
+        <h5>Social Media Links</h5>
+        <div class="field grid">
+          <label for="facebookUrl" class="col-2 mb-2 md:col-2 md:mr-2">Facebook URL</label>
+          <div class="col-4 md:col-4 ">
+            <div class="flex">
+              <span class="ml-2 mr-3">:</span>
+              <input id="facebookUrl" type="text" formControlName="facebookUrl" pInputText class="w-12" (input)="preventLeadingWhitespace($event)"/>
+            </div>
+            <div *ngIf="socialUrlForm.get('facebookUrl')?.invalid && socialUrlForm.get('facebookUrl')?.touched"
+              class="error-message text-red-600 ml-5">
+              Please enter a valid Facebook URL
+            </div>
+          </div>
+        </div>
+
+        <div class="field grid">
+          <label for="instagramUrl" class="col-2 mb-2 md:col-2 md:mr-2">Instagram URL</label>
+          <div class="col-4 md:col-4">
+            <div class="flex">
+              <span class="ml-2 mr-3">:</span>
+              <input id="instagramUrl" type="text" formControlName="instagramUrl" pInputText class="w-full" (input)="preventLeadingWhitespace($event)"/>
+            </div>
+            <div *ngIf="socialUrlForm.get('instagramUrl')?.invalid && socialUrlForm.get('instagramUrl')?.touched"
+              class="error-message text-red-600  ml-5">
+              Please enter a valid Instagram URL
+            </div>
+          </div>
+        </div>
+
+        <div class="field grid">
+          <label for="linkedinUrl" class="col-2 mb-2 md:col-2 md:mr-2">LinkedIn URL</label>
+          <div class="col-4 md:col-4">
+            <div class="flex">
+              <span class="ml-2 mr-3">:</span>
+              <input id="linkedinUrl" type="text" formControlName="linkedinUrl" pInputText class="w-full" (input)="preventLeadingWhitespace($event)"/>
+            </div>
+            <div *ngIf="socialUrlForm.get('linkedinUrl')?.invalid && socialUrlForm.get('linkedinUrl')?.touched"
+              class="error-message text-red-600  ml-5">
+              Please enter a valid LinkedIn URL
+            </div>
+          </div>
+        </div>
+
+        <div class="field grid">
+          <label for="twitterUrl" class="col-2 mb-2 md:col-2 md:mr-2">Twitter URL</label>
+          <div class="col-4 md:col-4">
+            <div class="flex">
+              <span class="ml-2 mr-3">:</span>
+              <input id="twitterUrl" type="text" formControlName="twitterUrl" pInputText class="w-full" (input)="preventLeadingWhitespace($event)"/>
+            </div>
+            <div *ngIf="socialUrlForm.get('twitterUrl')?.invalid && socialUrlForm.get('twitterUrl')?.touched"
+              class="error-message text-red-600  ml-5">
+              Please enter a valid Twitter URL
+            </div>
+          </div>
+        </div>
+
+        <button pButton type="button" label="Save Changes" [disabled]="!socialUrlForm.dirty || socialUrlForm.invalid"
+          (click)="updateSocialUrls()">
+        </button>
+      </form>
+    </div>
+  </div>
+</div>

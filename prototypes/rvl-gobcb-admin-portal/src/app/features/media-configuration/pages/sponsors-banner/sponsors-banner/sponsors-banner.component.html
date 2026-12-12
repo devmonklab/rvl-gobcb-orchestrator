@@ -1,0 +1,87 @@
+<div>
+  <section class="flex flex-row justify-content-between">
+    <div class="flex items-center gap-2">
+      <h3 class="text-2xl mb-0">Sponsor Banner</h3>
+      <div class="flex-shrink" style=" display: flex; align-items: center; justify-content: center;">
+        <i class="pi pi-info-circle text-black cursor-pointer" style="margin-top: -3px;" pTooltip="To configure sponsor logos, add the Preview Logo (sponsor's main logo) and Thumbnail Logos (smaller versions of the sponsor's logos). 
+          These logos will be displayed in the Sponsor's Section on the user portal." tooltipPosition="top"
+          tooltipStyleClass="custom-tooltip"></i>
+      </div>
+      <button (click)="toggleOrderState()" class="banner-button" [ngClass]="{ 'active-state': isChangingOrder }">
+        <i class="pi button-icon" [ngClass]="isChangingOrder ? 'pi-check' : 'pi-sort-alt'"></i>
+        <span class="button-text">
+          <span *ngIf="isChangingOrder">Confirm Order</span>
+          <span *ngIf="!isChangingOrder">Change Order</span>
+        </span>
+      </button>
+    </div>
+    <div>
+      <button pButton pRipple class="h-3rem"
+        [ngClass]="{'p-button-primary': sponsorBannerList?.length < 10,'p-button-secondary': sponsorBannerList?.length >= 10}"
+        (click)="onAddSponsorBannerClick()">
+        <i class="pi pi-plus px-2"></i> Add sponsor Banner
+      </button>
+    </div>
+  </section>
+
+  <p-table #dt2 [value]="sponsorBannerList" [paginator]="true" [rows]="10" [rowsPerPageOptions]="[10, 20, 30, 50, 100]"
+    [showCurrentPageReport]="true" currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
+    [globalFilterFields]="['title']" (onRowReorder)="onRowReorder($event)">
+    <ng-template pTemplate="header">
+      <tr>
+        <th *ngIf="isChangingOrder" style="width: 3rem"></th>
+        <th scope="col">Order</th>
+        <th scope="col">Preview</th>
+        <th scope="col">Thumbnail</th>
+        <th scope="col">Status</th>
+        <th scope="col">Published</th>
+        <th scope="col">Created/Modified by</th>
+        <th scope="col"></th>
+      </tr>
+    </ng-template>
+
+    <ng-template pTemplate="body" let-pageInfo let-rowIndex="rowIndex">
+
+      <tr *ngIf="sponsorBannerList?.length > 0" [pReorderableRow]="rowIndex">
+        <td *ngIf="isChangingOrder">
+          <i class="pi pi-bars cursor-move" pReorderableRowHandle></i>
+        </td>
+        <td>#{{ pageInfo.displayOrder }}</td>
+        <td><p-image [src]="pageInfo.imageUrl" [alt]="'landing'" width="80" class="shadow-4" [preview]="true" /></td>
+        <td><p-image [src]="pageInfo.thumbnailUrl" [alt]="'landing'" width="80" class="shadow-4" [preview]="true" />
+        </td>
+        <td>
+          <div style="display: flex; justify-content: flex-start; align-items: center;">
+            <p-inputSwitch [(ngModel)]="pageInfo.isPublished" (onChange)="onStatusChange(pageInfo)">
+            </p-inputSwitch>
+          </div>
+        </td>
+        <td>
+          <p-tag [value]="pageInfo.isPublished ? 'Yes' : 'No'" [style]="pageInfo.isPublished
+                        ? { background: '#12B76A29', color: '#027A48', width: '60px' }
+                        : { background: '#FDA71229', color: '#C56A09', width: '60px' }"></p-tag>
+        </td>
+        <td>
+          <div class="flex flex-column">
+            <span>{{ pageInfo.createdBy }}</span>
+            <span class="text-xs text-gray-500">{{ pageInfo.createdAt | date: 'd MMM, y h:mma' }}</span>
+          </div>
+        </td>
+        <td>
+          <i class="pi pi-ellipsis-v cursor-pointer ml-3" title="View Options"
+            (click)="setCurrentSponsorBanner(pageInfo.id); menu.toggle($event); getMenuItems(pageInfo);"></i>
+        </td>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="emptymessage">
+      <tr>
+        <td [attr.colspan]="12" class="text-center">
+          No records found
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+  <p-menu #menu [model]="items" [popup]="true" (onShow)="true"></p-menu>
+</div>
+
+<p-overlayPanel #op [showCloseIcon]="false" [style]="{ width: '450px' }"> </p-overlayPanel>

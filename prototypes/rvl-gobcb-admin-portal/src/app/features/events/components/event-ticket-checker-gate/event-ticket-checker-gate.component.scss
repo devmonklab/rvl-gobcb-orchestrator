@@ -1,0 +1,27 @@
+.table-bordered ::ng-deep table {
+  border-left: 1px  solid #e5e7eb;
+  width: 100%;
+  border-spacing: 0;
+  border-collapse: collapse;
+}
+
+.table-bordered th{
+  border-collapse: collapse !important;
+  border: 1px solid #e5e7eb;
+  padding: 8px;
+  text-align: left;
+}
+.table-bordered ::ng-deep td{
+
+  border-bottom: 1px solid #e5e7eb;
+  padding: 8px;
+  text-align: left;
+}
+
+.table-bordered ::ng-deep th {
+  background-color: #f4f4f4;
+}
+
+::ng-deep ::placeholder {
+  font-weight: 300;
+}

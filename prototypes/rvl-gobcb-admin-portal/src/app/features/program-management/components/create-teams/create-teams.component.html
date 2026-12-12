@@ -1,0 +1,137 @@
+
+<div class="flex justify-content-between align-items-center">
+  <div class="flex flex-column gap-2 py-2">
+      <div class="text-4xl text-black-alpha-90">Add Team</div>
+      <div class="flex flex-wrap justify-content-start">
+        <div class="cursor-pointer mr-2" [routerLink]="'/program-management'">
+              Program Management
+          </div>
+          <div class="mr-2">
+            <i class="pi pi-angle-right p-1"></i>
+          </div>
+          <div class="cursor-pointer mr-2" [routerLink]="['/program-management/program-home', programId]" [queryParams]="{ tab: 2 }">
+            Team Management
+          </div>
+          <div class="mr-2">
+              <i class="pi pi-angle-right p-1"></i>
+          </div>
+          <div class="text-gray-400">
+            Create Team
+          </div>
+      </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="col-12">
+    <form [formGroup]="teamCreateForm">
+
+      <div class="flex align-items-start flex-wrap mb-3">
+        <div class="col-6 p-0">
+          <div class="flex flex-column mb-3">
+            <h4 class="program-name">{{ programData?.name }}</h4>
+            <!-- <label for="programId" class="font-semibold mb-2">Program Name<span class="text-red-400"> *</span></label>
+            <span class="w-full">
+              <p-dropdown class="block" [styleClass]="'min-w-full'" [options]="programs" placeholder="Select a program"
+              optionLabel="name" optionValue="id" formControlName="programId" (onChange)="onProgramSelect($event.value)">
+          </p-dropdown>
+            </span>
+            <small class="p-error block"
+              *ngIf="teamCreateForm.get('programId')?.invalid && teamCreateForm.get('programId')?.dirty">
+              Program is required
+            </small> -->
+          </div>
+
+          <div class="flex flex-column mb-3">
+            <label for="name" class="font-semibold mb-2">Team Name<span class="text-red-400"> *</span></label>
+            <input pInputText placeholder="Team Name" aria-describedby="name-help" class="flex-auto"
+              formControlName="name" />
+            <small class="p-error block"
+              *ngIf="teamCreateForm.get('name')?.invalid && teamCreateForm.get('name')?.dirty">
+              <span *ngIf="teamCreateForm.get('name')?.errors?.required || teamCreateForm.get('name')?.errors?.whitespace">Name is required.</span>
+              <span *ngIf="teamCreateForm.get('name')?.errors?.maxlength">Name must not exceed 28 characters.</span>
+            </small>
+          </div>
+
+
+          <div class="flex flex-column mb-3">
+            <label for="name" class="font-semibold mb-2">Team Short Name<span class="text-red-400"> *</span></label>
+            <input pInputText placeholder="Team Short Name" aria-describedby="name-help" class="flex-auto"
+              formControlName="shortName" />
+            <small class="p-error block"
+              *ngIf="teamCreateForm.get('shortName')?.invalid && teamCreateForm.get('shortName')?.dirty">
+              <span *ngIf="teamCreateForm.get('shortName')?.errors?.required || teamCreateForm.get('shortName')?.errors?.whitespace">Short Name is required.</span>
+              <span *ngIf="teamCreateForm.get('shortName')?.errors?.maxlength">Short Name must not exceed 10 characters.</span>
+              <span *ngIf="teamCreateForm.get('shortName')?.errors?.pattern">Short Name must be a single word (no spaces).</span>
+            </small>
+          </div>
+
+          <div class="flex flex-column mb-3">
+            <p-checkbox
+              [binary]="true"
+              formControlName="isFlag"
+              label="Does this team have a flag?"
+            ></p-checkbox>
+          </div>
+          <div class="col-6 mt-4" *ngIf="teamCreateForm.get('isFlag')?.value">
+            <app-image-upload
+              [height]="96"
+              [width]="96"
+              [size]="2"
+              [showRemove]="teamId <= 0"
+              (fileSelected)="onFlagImageSelected($event)"
+              (fileRemoved)="onFlagImageRemoved()"
+              [browseText]="'Select team flag.'"
+              [eventImage]="flagRequired"
+              [selectedImage]="teamDetails?.flag ?? ''"
+              [disabled]="!this.isTeamEditable"
+            ></app-image-upload>
+            <small class="p-error block"
+              *ngIf="teamCreateForm.hasError('flagRequired') && teamCreateForm.get('isFlag')?.value">
+              Flag image is required when 'Does this team have a flag?' is checked.
+            </small>
+          </div>
+
+
+        </div>
+
+        <div class="col-6">
+          <app-image-upload
+            [height]="150"
+            [width]="150"
+            [size]="2"
+            [showRemove]="teamId<=0"
+            (fileSelected)="onTeamImageSelected($event)"
+            (fileRemoved)="onTeamImageRemoved()"
+            [browseText]="'Select team logo.'"
+            [eventImage]="teamImage"
+            [selectedImage]="teamDetails?.logo??''"
+            [disabled]="!this.isTeamEditable"
+           ></app-image-upload>
+        </div>
+        <div>
+          <!--
+          <span [pTooltip]="!this.isTeamEditable ? 'Program team cannot be edited because one or more events are published or expired.' : ''">
+            <button pButton [label]="teamId == 0 ? 'Create' : 'Update'" (click)="submit()" class="p-button-primary"
+              (keydown.enter)="submit()" [disabled]="teamCreateForm.invalid || !this.isTeamEditable"></button>
+          </span>
+          -->
+          <span
+            [pTooltip]="
+              !isTeamEditable
+                ? 'Program team cannot be edited because one or more events are published or expired.'
+                : (teamId > 0 && teamCreateForm.pristine)
+                  ? 'Make a change to enable update'
+                  : ''
+            ">
+            <button pButton [label]="teamId == 0 ? 'Create' : 'Update'" (click)="submit()" class="p-button-primary"
+              (keydown.enter)="submit()"
+              [disabled]="teamCreateForm.invalid || !isTeamEditable || (teamId > 0 && teamCreateForm.pristine)"></button>
+          </span>
+        </div>
+      </div>
+
+    </form>
+  </div>
+</div>
+

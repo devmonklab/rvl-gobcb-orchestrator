@@ -1,0 +1,43 @@
+<ul class="layout-menu">
+    <li *ngIf="!showLimitedMenu" class="back-to-global-menu" (click)="onBackToGlobalMenuClick()">&lt; Back to Global Menu</li>
+    <ng-container *ngFor="let item of model; let i = index;">
+        <li app-menuitem *ngIf="!item.separator" [item]="item" [index]="i" [root]="true"></li>
+        <li *ngIf="item.separator" class="menu-separator"></li>
+    </ng-container>
+</ul>
+<p-dialog
+  [(visible)]="showBackToGlobalMenuModal"
+  [modal]="true"
+  [closable]="false"
+  [dismissableMask]="false"
+  [style]="{ width: '20vw', minWidth: '350px', maxWidth: '70vw' }"
+>
+  <div class="dialog-content-center">
+    <i class="pi pi-sign-out big-icon"></i>
+    <div class="main-text">Are you sure you want to navigate to the Global Menu?</div>
+    <div class="sub-text">Are you sure you want to leave the program menu? You will be navigated to the global menu.</div>
+     <div
+      class="dialog-actions"
+      style="display: flex; justify-content: center; gap: 8px; margin-top: 16px;"
+    >
+      <button
+        pButton
+        type="button"
+        class="p-button-text p-button-outlined wide-btn"
+        style="margin-left: 3px;"
+        (click)="showBackToGlobalMenuModal = false"
+      >
+        Cancel
+      </button>
+      <button
+        pButton
+        type="button"
+        class="p-button-primary wide-btn"
+        style="margin-right: 3px;"
+        (click)="leaveToGlobalMenu()"
+      >
+        Leave
+      </button>
+    </div>
+  </div>
+</p-dialog>

@@ -1,0 +1,501 @@
+<div class="flex justify-content-end mb-3 gap-3">
+</div>
+
+<table class="p-datatable-table w-full p-datatable-bordered my-table">
+  <thead class="p-datatable-thead">
+    <tr>
+      <th style="text-align: left !important;">Gallery</th>
+      <th>Block</th>
+      <th>Level</th>
+      <th>Reserved</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody class="p-datatable-tbody">
+    @if(isloading)
+    {<tr>
+      <td colspan="5">Data is loading.Please wait...</td>
+    </tr>
+    }
+    @if(!isloading && galleryData.length==0)
+    {<tr>
+      <td colspan="5">No Reservation found.</td>
+    </tr>
+    }
+    <ng-container *ngFor="let gallery of galleryData">
+      <ng-container *ngIf="gallery.children && gallery.data">
+        <tr>
+          <td [attr.rowspan]="getGalleryRowSpan(gallery)" style="text-align: left !important;">
+            {{ gallery.data.galleryName }}
+          </td>
+          <td [attr.rowspan]="getBlockRowSpan(gallery.children[0])" *ngIf="gallery.children[0]?.data">
+            {{ gallery.children[0].data.blockName }}
+          </td>
+          <td>{{ gallery?.children?.[0]?.children?.[0]?.data?.levelName || '-' }}</td>
+
+          <td>{{ gallery?.children?.[0]?.children?.[0]?.data?.totalReserved || '-' }}</td>
+          <td class="flex justify-content-center gap-3">
+            @if(!isTicketOperator){
+            <button (click)="fetchSeatReservations(eventId, gallery?.children?.[0]?.children?.[0]?.data)"
+              class="p-button p-button-primary">Generate</button>
+            <button pButton type="button" class="p-button p-button-primary" label="Send & Track"
+              (click)="openTicketListDialog(gallery?.children?.[0]?.children?.[0]?.data)"></button>
+            }
+            <button pButton type="button" class="p-button p-button-primary" label="Bulk Export"
+              (click)="getSeatReservationsForMergeTicket(eventId, gallery?.children?.[0]?.children?.[0]?.data)"></button>
+          </td>
+        </tr>
+
+        <!-- Additional rows for blocks and levels -->
+        <ng-container *ngFor="let block of gallery.children; let i = index">
+          <ng-container *ngIf="block.children">
+            <ng-container *ngFor="let level of block.children; let j = index">
+              <tr *ngIf="i > 0 || j > 0">
+                <td *ngIf="j === 0" [attr.rowspan]="getBlockRowSpan(block)">
+                  {{ block.data.blockName }}
+                </td>
+                <td>{{ level.data.levelName || '-' }}</td>
+                <td>{{ level.data.totalReserved || '-' }}</td>
+                <td class="flex justify-content-center gap-3">
+                  @if(!isTicketOperator)
+                  {
+                  <button (click)="fetchSeatReservations(eventId, level.data)"
+                    class="p-button p-button-primary">Generate</button>
+                  <button pButton type="button" class="p-button p-button-primary" label="Send & Track"
+                    (click)="openTicketListDialog(level.data)"></button>
+                  }
+                  <button (click)="getSeatReservationsForMergeTicket(eventId, level.data)"
+                    class="p-button p-button-primary">Bulk Export</button>
+                </td>
+              </tr>
+            </ng-container>
+          </ng-container>
+        </ng-container>
+      </ng-container>
+    </ng-container>
+  </tbody>
+  <ng-template pTemplate="loadingbody">
+    <tr>
+      <td colspan="6">Loading gallery data. Please wait..</td>
+    </tr>
+  </ng-template>
+  <ng-template pTemplate="emptymessage">
+    <tr>
+      <td [attr.colspan]="6" class="text-center">
+        No records found
+      </td>
+    </tr>
+  </ng-template>
+</table>
+
+
+<p-dialog header="Ticket List" [modal]="true" [(visible)]="isTicketListVisible" [closable]="true"
+  (onHide)="resetSelectedTickets()" [contentStyleClass]="'overflow-visible'"
+  [breakpoints]="{ '1920px': '55%', '1024px': '70%', '768px': '90%' }" [position]="'top'">
+  <div class="flex justify-content-between mb-3">
+    <span class="p-text-secondary block mb-3">{{ galleryDescription }}</span>
+    <button pButton label="Refresh" style="padding: 6px; height: 40px;" icon="pi pi-sync" class="p-button-primary"
+      (click)="openTicketListDialog(this.storeData)" (keydown.enter)="openTicketListDialog(this.storeData)"></button>
+  </div>
+
+  <div class="flex w-full font-medium gap-3 mb-3">
+    <div>
+      <p>Requested: {{ ticketRequestedCount }}</p>
+    </div>
+    <div>
+      <p>Generated: {{ ticketGeneratedCount }}</p>
+    </div>
+  </div>
+
+  <div class="flex mb-3 w-full">
+    <div class="w-6">
+      <label for="selectedRef" class="font-semibold mb-2">Reservation :</label>
+      <p-dropdown appendTo="body" [style]="{ width: '98%' }" class="w-full" [options]="reservationDropdownList"
+        [(ngModel)]="selectedRef" optionLabel="label" optionValue="value"
+        (onChange)="filterTicketsByReserveId(selectedRef)" placeholder="Select reference" />
+    </div>
+
+    <div class="w-6">
+      <label for="selectedActions" class="font-semibold mb-2">Status :</label>
+      <p-multiSelect [styleClass]="'z-5 max-w-full'" [style]="{ width: '98%', overflow: 'hidden' }" class="w-full"
+        [options]="distinctActions" [(ngModel)]="selectedActions" [appendTo]="'body'" optionLabel="label"
+        optionValue="value" [showHeader]="false" (onPanelHide)="filterTicketsByAction(selectedActions)"
+        placeholder="Select status" />
+    </div>
+
+  </div>
+  <p-table [scrollable]="true" scrollHeight="250px" [value]="filteredTicketIdList" [paginator]="false" [rows]="10"
+    styleClass="p-datatable-gridlines" [rowsPerPageOptions]="[10,20,50,100]" [totalRecords]="10"
+    [showCurrentPageReport]="true" (onRowSelect)="onRowSelect($event)" (onRowUnselect)="onRowUnselect($event)"
+    [(selection)]="selectedTickets" (onHeaderCheckboxToggle)="onSelectAll($event)">
+    <ng-template pTemplate="header">
+      <tr>
+        <th scope="col"><p-tableHeaderCheckbox class="mr-2" />ALL</th>
+        <th scope="col">Ticket Number</th>
+        <th scope="col">Status</th>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-ticket>
+      <tr class="p-2">
+        <td class="flex align-items-start justify-content-between">
+          <p-tableCheckbox [value]="ticket" />
+        </td>
+        <td>{{ ticket.ticketNumber }}</td>
+        <td class="">{{toTitleCase(ticket.action)}}</td>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="emptymessage">
+      <tr>
+        <td [attr.colspan]="6" class="text-center">
+          No records found
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+  @if(selectedTicketNumbers.length > 0){
+  <div class="flex justify-content-end gap-2 align-items-center mt-3 sticky-bottom"
+    *ngIf="selectedTicketNumbers.length > 0">
+    <p>{{ selectedTicketNumbers.length }} selected</p>
+    <button pButton type="button" class="p-button-primary" [label]="isDownloadingInView? 'Downloading' : 'Download'"
+      (click)="downloadTickets(eventId, levelId, { galleryName: galleryDescription })"
+      [disabled]="isDownloadingInView"></button>
+    <div [pTooltip]="selectedTicketNumbers.length > 8 ? 'Please select up to 8 items only.': ''" tooltipPosition="left">
+      <button pButton type="button" class="p-button-primary" label="Send" (click)="openTicketSendView()"
+        [disabled]="selectedTicketNumbers.length > 8"></button>
+    </div>
+  </div>
+  }
+
+</p-dialog>
+
+<p-dialog header="Send Ticket" [modal]="true" [(visible)]="isTicketSendVisible" [closable]="false" [styleClass]="'w-3'">
+  <form [formGroup]="ticketSendForm">
+    <div class="mb-2 w-full">
+      <label for="ticketingCapacity" class="font-semibold w-3">Email address</label>
+      <input pInputText placeholder="Enter Email" aria-describedby="name-help" class="flex-auto w-full"
+        formControlName="recipient" />
+      <small class="p-error block"
+        *ngIf="ticketSendForm.get('recipient')?.invalid && ticketSendForm.get('recipient')?.touched">
+        <span *ngIf="ticketSendForm.get('recipient')?.errors?.['required']">Email is required.</span>
+        <span
+          *ngIf="!ticketSendForm.get('recipient')?.errors?.['required'] && ticketSendForm.get('recipient')?.errors?.['email']">Please
+          enter a valid email</span>
+      </small>
+    </div>
+    <div class="mb-2 w-full">
+      <label for="subject" class="font-semibold w-3">Subject:</label>
+      <input pInputText placeholder="Enter Subject" aria-describedby="subject-help" class="flex-auto w-full"
+        formControlName="subject" />
+      <small class="p-error block"
+        *ngIf="ticketSendForm.get('subject')?.invalid && ticketSendForm.get('subject')?.touched">
+        <span *ngIf="ticketSendForm.get('subject')?.errors?.['required']">Subject is required.</span>
+      </small>
+    </div>
+    <div class="mb-3 w-full">
+      <label for="body" class="font-semibold w-3">Body: </label>
+      <textarea pInputText placeholder="Write your mail here" class="flex-auto w-full" rows="5"
+        formControlName="body"></textarea>
+      <small class="p-error block" *ngIf="ticketSendForm.get('body')?.invalid && ticketSendForm.get('body')?.touched">
+        <span
+          *ngIf="ticketSendForm.get('body')?.errors?.['required'] || ticketSendForm.get('body')?.errors?.['whitespace']">Body
+          is required.</span>
+        <span *ngIf="ticketSendForm.get('body')?.errors?.['maxlength']">Body must not exceed 600 characters.</span>
+      </small>
+    </div>
+  </form>
+  <div class="flex justify-content-end gap-2">
+    <button pButton type="button" class="p-button-primary" label="Cancel"
+      (click)="isTicketSendVisible = false"></button>
+    <button pButton type="button" class="p-button-primary" label="Ok"
+      (click)="sendTicketEmailNotification(); isTicketSendVisible = false"></button>
+  </div>
+</p-dialog>
+
+<p-dialog header="Reservation List" [modal]="true" [(visible)]="isReservationListVisible" [closable]="true"
+  [breakpoints]="{'1920px': '85%' }" (onHide)="closeModal()">
+  <div class="mb-3">
+    <span>{{ storeData?.galleryName + '>' + storeData?.blockName + '>' + storeData?.levelName }}</span>
+  </div>
+
+  <p-table [scrollable]="true" scrollHeight="40vh" [value]="reservationList" [paginator]="false" [rows]="10"
+    [rowsPerPageOptions]="[10,20,50,100]" [totalRecords]="10" [showCurrentPageReport]="true">
+    <ng-template pTemplate="header">
+      <tr>
+        <th scope="col">Reference</th>
+        <th scope="col">Unique Id</th>
+        <th scope="col">Reservation Type</th>
+        <th scope="col">Ticket Type</th>
+        <th scope="col">Net Reserved Seats</th>
+        <th scope="col">Generated and Requested Tickets</th>
+        <th scope="col">Remaining Seats</th>
+        <th scope="col" style="width: 18%;">Seat to Generate Ticket</th>
+        <th scope="col">Ticket Preview</th>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-reserve let-rowIndex="rowIndex">
+      <tr class="p-2"
+        *ngIf="reserve.reservationCategory !== this.reservationType.ReservedOnly && reserve.netReserved > 0">
+        <td>{{ reserve.ref }}</td>
+        <td>{{ reserve.publicId }}</td>
+        <td>{{ getReservationCategoryLabel(reserve.reservationCategory) }}</td>
+        <td>{{reserve.type}}</td>
+        <!-- <td>{{ reserve.netReserved }}</td> -->
+        <td>
+          {{ reserve.netReserved }}
+          <!-- <div *ngIf="reserve.reservedSeats && reserve.reservedSeats.trim()">
+            <span class="text-xs text-gray-500">{{ reserve.reservedSeats.trim() }}</span>
+          </div> -->
+          <div *ngIf="reserve.actualReservedSeats && reserve.actualReservedSeats.length">
+            <span class="text-xs text-gray-500">{{ reserve.actualReservedSeats.join(', ') }}</span>
+          </div>
+        </td>
+        <!-- <td>{{ reserve.ticketGeneratedCount + reserve.ticketRequestedCount }}</td> -->
+        <td>
+          {{ reserve.ticketGeneratedCount + reserve.ticketRequestedCount }}<br>
+          <ng-container
+            *ngIf="(reserve.generatedSeats && reserve.generatedSeats.trim()) || (reserve.requestedSeats && reserve.requestedSeats.trim())">
+            <span class="text-xs text-gray-500">
+              <ng-container *ngIf="reserve.generatedSeats && reserve.generatedSeats.trim()">
+                Generated: {{ reserve.generatedSeats.trim() }}
+              </ng-container><br>
+              <ng-container *ngIf="reserve.requestedSeats && reserve.requestedSeats.trim()">
+                Requested: {{ reserve.requestedSeats.trim() }}
+              </ng-container>
+            </span>
+          </ng-container>
+        </td>
+        <td>{{ reserve.netReserved - (reserve.ticketGeneratedCount + reserve.ticketRequestedCount) }}
+          <div
+            *ngIf="getRemainingSeats(reserve).length && (reserve.netReserved - (reserve.ticketGeneratedCount + reserve.ticketRequestedCount)) > 0">
+            <span class="text-xs text-gray-500">
+              {{ getRemainingSeats(reserve).join(', ') }}
+            </span>
+          </div>
+        </td>
+        <td style="width: 18%;">
+          <div *ngIf="reserve.netReserved - reserve.ticketGeneratedCount + reserve.ticketRequestedCount > 0">
+            <ng-container *ngIf="reserve.hasSeats; else numberInput">
+              <textarea pInputText [(ngModel)]="enteredSeatsForGeneration[rowIndex]"
+                (ngModelChange)="onSeatsInputChange(rowIndex, reserve)" placeholder="Enter seat numbers, e.g. A1,B2,C3"
+                class="w-full text-xs" rows="2" style="resize: none; width: 90%;"></textarea>
+              <div *ngIf="validationErrors[rowIndex]" class="text-red-500">
+                {{ validationErrors[rowIndex] }}
+              </div>
+            </ng-container>
+            <ng-template #numberInput>
+              <p-inputNumber [(ngModel)]="ticketRequested[rowIndex]" mode="decimal" inputId="withoutgrouping"
+                placeholder="Enter number*" [useGrouping]="false" class="w-full" inputStyleClass="w-full" [min]="0" />
+              <div *ngIf="validationErrors[rowIndex]" class="text-red-500">
+                {{ validationErrors[rowIndex] }}
+              </div>
+            </ng-template>
+          </div>
+        </td>
+        <!-- <td>
+          <div>
+             <p appendTo="body"  [(ngModel)]="selectedTicketType[rowIndex]" (ngModelChange)="updateReserveType(rowIndex)" optionLabel="label" optionValue="value" >
+            <td>{{reserve.type}}</td>
+          </div>
+        </td> -->
+        <td>
+          <div>
+        <td>
+          <button pButton type="button" class="p-button-primary" label="Simulate"
+            (click)="TestTickets(reserve);"></button>
+        </td>
+        <td>
+          <button pButton type="button" class="p-button-primary" label="Download"
+            [disabled]="!reserve?.blankTicketPreviewUrl" (click)="DownloadBlankTicket(reserve);"></button>
+        </td>
+        </div>
+        </td>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="loadingbody">
+      <tr>
+        <td colspan="6">Loading data. Please wait..</td>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="emptymessage">
+      <tr>
+        <td [attr.colspan]="9" class="text-center">
+          No records found
+        </td>
+      </tr>
+    </ng-template>
+
+  </p-table>
+  <!-- <div *ngIf="filteredReserves.length === 0" class="p-3 text-center text-gray-500  rounded">
+    No records found
+  </div> -->
+  <div class="mt-3 flex justify-content-end" *ngIf="filteredReserves.length > 0">
+    <button pButton type="button" class="p-button-primary" label="Generate"
+      (click)="generateTickets(eventId, storeData.levelId);" [disabled]="hasValidationErrorsForGeneration"></button>
+  </div>
+</p-dialog>
+
+
+
+<p-dialog header="Reservation List" [modal]="true" [(visible)]="isMergeTicketDialogVisible" [closable]="true"
+  [breakpoints]="{'1920px': '70%' }">
+  <div *ngIf="progress < 100 && progress > 0">
+    <p class="text-green-500 font-bold mb-2">Remaining files to download: {{ numberOfFile }}</p>
+  </div>
+  <div *ngIf="progress < 100 && progress > 0">
+    <p class="text-green-500 font-bold mb-2 ">Downloading files... {{ progress }}% completed</p>
+  </div>
+  <div class="mb-3" *ngIf="!isTicketOperator && isMergeDisabled && filteredReserves.length > 0">
+    <span style="color: red;">
+      Merge will be available once all tickets are generated.
+    </span>
+  </div>
+  <div class="mb-3"
+    *ngIf="((isDownloadDisabled && !isMergeDisabled) || (isDownloadDisabled && isMergeDisabled)) && !isTicketOperator && filteredReserves.length > 0">
+    <span style="color: red;">
+      Merged Export will be available once all tickets are merged.
+    </span>
+  </div>
+  <div class="mb-3" *ngIf="(isZipDisabled && filteredReserves.length > 0)">
+    <span style="color: red;">
+      Zip will be available once all tickets are generated.
+    </span>
+  </div>
+  <div class="mb-3"
+    *ngIf="((isZipDownloadDisabled && !isZipDisabled) || (isZipDownloadDisabled && isZipDisabled) && filteredReserves.length > 0)">
+    <span style="color: red;">
+      Individual Export will be available once all tickets are zipped.
+    </span>
+  </div>
+  <div class="mb-3 flex justify-content-between align-items-center">
+    <span>{{ storeData?.galleryName + '>' + storeData?.blockName + '>' + storeData?.levelName }}</span>
+    <div class="flex gap-2">
+      <button pButton label="Back Page" style="padding: 6px; height: 40px;" class="p-button-primary"
+        (click)="downloadTicketBackPage()"></button>
+      <button pButton label="Refresh" style="padding: 6px; height: 40px;" icon="pi pi-sync" class="p-button-primary"
+        (click)="getSeatReservationsForMergeTicket(eventId, storeData)"
+        (keydown.enter)="openTicketListDialog(this.storeData)"></button>
+    </div>
+  </div>
+
+  <p-table [scrollable]="true" scrollHeight="400px" [value]="reservationList" [paginator]="false" [rows]="10"
+    [rowsPerPageOptions]="[10,20,50,100]" [totalRecords]="10" [showCurrentPageReport]="true">
+    <ng-template pTemplate="header">
+      <tr>
+        <th scope="col">Reference</th>
+        <th scope="col">Unique Id</th>
+        <th scope="col">Reservation Type</th>
+        <th scope="col">Ticket Type</th>
+        <th scope="col">Net Reserved Seats</th>
+        <th scope="col">Requested Tickets</th>
+        <th scope="col">Generated Tickets</th>
+        @if(!isTicketOperator){
+        <th scope="col">Merge Request</th>
+        <th scope="col">Download Request</th>
+        }
+        <th scope="col">Zip Request</th>
+        <th scope="col">Download Zip</th>
+        <!-- <th scope="col">Download Individual</th> -->
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-reserve let-rowIndex="rowIndex">
+      @if(reserve.reservationCategory !== this.reservationType.ReservedOnly && reserve.netReserved > 0)
+      {
+      <tr class="p-2">
+        <td>{{ reserve.ref }}</td>
+        <td>{{ reserve.publicId }}</td>
+        <td>{{getReservationCategoryLabel(reserve.reservationCategory)}}</td>
+        <td>{{reserve.type}}</td>
+        <td>{{ reserve.netReserved }}<br>
+          {{ reserve.actualReservedSeatsString }}
+        </td>
+        <td>{{ reserve.ticketRequestedCount }}</td>
+        <td>{{ reserve.ticketGeneratedCount }}<br>
+          {{reserve.generatedSeats}}
+        </td>
+        @if(!isTicketOperator){
+        <td>
+          <div [pTooltip]="
+              reserve.mergeStatus === 'Requested' ? 'Merge request is pending. Please wait...' :
+              reserve.mergeStatus === 'Merging' ? 'Ticket merging is currently in progress. Please wait...' :
+              reserve.mergeStatus === 'Failed' ? 'Merge failed. Click to retry.' :
+              reserve.mergeStatus === 'Merged' ? 'Tickets have been merged.' : ''" tooltipPosition="top">
+            <button pButton type="button" class="p-button-primary" [label]=" reserve.mergeStatus === 'Requested' ? 'Requested' :
+                reserve.mergeStatus === 'Merging' ? 'Merging' :
+                reserve.mergeStatus === 'Merged' ? 'Merged' :
+                reserve.mergeStatus === 'Failed' ? 'Retry' :
+                'Merge'"
+              [disabled]="reserve.netReserved != reserve.ticketGeneratedCount || reserve.mergeStatus == 'Merged' || reserve.mergeStatus == 'Requested' || reserve.mergeStatus === 'Merging'"
+              (click)="submitMergeRequest(reserve)"
+              style="height: 42px; min-width: 120px; padding: 0.5rem 1rem; box-sizing: border-box; line-height: 1;"></button>
+          </div>
+
+        </td>
+        <td>
+          <button pButton type="button" class="p-button-primary"
+            [label]="(activeMergedDownload?.id === reserve.publicId) ? 'Exporting...' : 'Merged Export'"
+            [disabled]="reserve.mergeStatus != 'Merged' || (activeMergedDownload?.id === reserve.publicId)"
+            (click)="downloadMergedTickets(reserve)"
+            style="height: 42px; min-width: 120px; padding: 0.5rem 1rem; box-sizing: border-box; line-height: 1;"></button>
+        </td>
+        }
+        <td>
+          <div [pTooltip]="
+                reserve.zipStatus === 'Requested' ? 'Zip request is pending. Please wait...' :
+                reserve.zipStatus === 'Zipping' ? 'Zipping is currently in progress. Please wait...' :
+                reserve.zipStatus === 'Failed' ? 'Zip failed. Click to retry.' :
+                reserve.zipStatus === 'Zipped' ? 'Tickets have been zipped.' : ''" tooltipPosition="top">
+            <button pButton type="button" class="p-button-primary" [label]="
+                  reserve.zipStatus === 'Requested' ? 'Requested' :
+                  reserve.zipStatus === 'Zipping' ? 'Zipping' :
+                  reserve.zipStatus === 'Zipped' ? 'Zipped' :
+                  reserve.zipStatus === 'Failed' ? 'Retry' : 'Zip'"
+              [disabled]="reserve.netReserved != reserve.ticketGeneratedCount || reserve.zipStatus === 'Zipping' || reserve.zipStatus === 'Requested' || reserve.zipStatus === 'Zipped'"
+              (click)="submitZipRequest(reserve)"
+              style="height: 42px; min-width: 120px; padding: 0.5rem 1rem; box-sizing: border-box; line-height: 1;">
+            </button>
+          </div>
+        </td>
+        <td>
+          <button pButton type="button" class="p-button-primary" [label]="
+              (activeZipDownload?.id === reserve.publicId) ? 'Exporting...' : 'Individual Export'"
+            [disabled]="reserve.zipStatus !== 'Zipped' || (activeZipDownload?.id === reserve.publicId)"
+            (click)="downloadZippedTickets(reserve)"
+            style="height: 42px; min-width: 120px; padding: 0.5rem 1rem; box-sizing: border-box; line-height: 1;">
+          </button>
+        </td>
+        <!-- <td>
+          <button pButton type="button" class="p-button-primary" [label]="isDownloadingIndividual? 'Downloading...' : 'Download Individual'" [disabled]="isDownloadingIndividual"
+            (click)="downloadIndividualTickets(reserve)"></button>
+        </td> -->
+      </tr>
+      }
+    </ng-template>
+    <ng-template pTemplate="loadingbody">
+      <tr>
+        <td colspan="6">Loading data. Please wait..</td>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="emptymessage">
+      <tr>
+        <td [attr.colspan]="11" class="text-center">
+          No records found
+        </td>
+      </tr>
+    </ng-template>
+
+  </p-table>
+  <!-- <div *ngIf="filteredReserves.length === 0" class="p-3 text-center text-gray-500  rounded">
+    No records found
+  </div> -->
+</p-dialog>
+<p-toast key="downloadProgress" position="top-right">
+  <ng-template let-message pTemplate="message">
+    <div class="custom-toast">
+      <i class="pi pi-spin pi-spinner text-2xl"></i>
+      <div class="custom-toast-content">
+        <strong class="text-lg mb-2">{{ message.summary }}</strong>
+        <p>{{ message.detail }}</p>
+      </div>
+    </div>
+  </ng-template>
+</p-toast>

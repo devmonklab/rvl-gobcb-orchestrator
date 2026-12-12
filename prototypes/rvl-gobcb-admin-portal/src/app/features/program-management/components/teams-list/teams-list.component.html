@@ -1,0 +1,90 @@
+
+<div class="card">
+  <section class="flex flex-row justify-content-between">
+    <div>
+      <h3 class="text-2xl">All Teams</h3>
+    </div>
+
+    <div class="flex flex-row justify-content-end gap-3">
+      <div class="flex flex-row justify-content-between h-3rem">
+
+      </div>
+      <div>
+        <button pButton pRipple class="p-button-primary h-3rem" [routerLink]="['/program-management/create', programId]">
+          <i class="pi pi-plus px-2"></i> Create Team
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <p-table
+    [value]="teamList"
+    [paginator]="true"
+    [rows]="10"
+    [rowsPerPageOptions]="[10, 20, 30, 50, 100]"
+    [showCurrentPageReport]="true"
+    currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
+  >
+    <ng-template pTemplate="header">
+      <tr >
+        <th scope="col">Logo</th>
+        <th scope="col">Team Name</th>
+        <th scope="col">Short Name</th>
+        <th scope="col">Status</th>
+        <th scope="col">Action</th>
+      </tr>
+    </ng-template>
+
+    <ng-template pTemplate="body" let-teamInfo>
+
+      <tr *ngIf="teamList.length > 0">
+        <td><p-image [src]="teamInfo.logo" [alt]="'team logo'" width="30" class="shadow-1" [preview]="true"/></td>
+        <td>{{ teamInfo.name }}</td>
+        <td>{{ teamInfo.shortName }}</td>
+        <td>
+          <p-inputSwitch 
+            [(ngModel)]="teamInfo.isActive" 
+            (onChange)="onTeamStatusToggle(teamInfo)"
+          ></p-inputSwitch>
+        </td>
+        <td class="flex">
+          <button
+              pButton
+              pRipple
+              type="button"
+              pTooltip="Details"
+              icon="pi pi-info-circle"
+              tooltipPosition="top"
+              class="p-button-rounded p-button-secondary p-button-text"
+              [routerLink]="['/program-management/edit', teamInfo.id]" [queryParams]="{ programIdForEdit: this.programId }"
+            ></button>
+          <span [pTooltip]="!this.isTeamEditable ? 'Program team cannot be deleted because one or more events are published or expired.' : 'Delete Team'">
+            <button
+            pButton
+            pRipple
+            type="button"
+            icon="pi pi-trash"
+            tooltipPosition="top"
+            class="p-button-rounded p-button-secondary p-button-text"
+            [style]="{ color: 'red' }"
+            (click)="deleteEvent(teamInfo.id)"
+            [disabled]="!this.isTeamEditable"
+          ></button>
+            </span>
+
+        </td>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="emptymessage" >
+      <tr>
+        <td [attr.colspan]="6" class="text-center">
+          No records found
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+
+</div>
+
+<p-overlayPanel #op [showCloseIcon]="false" [style]="{ width: '450px' }"> </p-overlayPanel>
+

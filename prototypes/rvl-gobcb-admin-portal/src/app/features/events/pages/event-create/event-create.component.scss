@@ -1,0 +1,51 @@
+.card {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.segment {
+  margin-bottom: 30px;
+}
+
+.segment-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+}
+
+.team-card {
+  padding: 10px;
+  background-color: #f0f0f0;
+  border: 1px solid #dcdcdc;
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.team-card h5 {
+  margin-bottom: 15px;
+}
+
+.team-logo {
+  border: 2px dashed #ccc;
+  padding: 15px;
+  border-radius: 8px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 200px;
+  width: 100%;
+  overflow: hidden;
+}
+
+.team-logo img {
+  max-height: 100%;
+  max-width: 100%;
+  object-fit: contain;
+}
+
+::ng-deep .p-calendar {
+  display: flex;
+}

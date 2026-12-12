@@ -1,0 +1,29 @@
+.p-table td {
+    position: relative;
+}
+
+.p-menu {
+    position: absolute;
+    right: 0;
+    top: 100%;
+    z-index: 9999;
+}
+
+.no-wrap {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+.gallery-tag-bg {
+  background-color: #919EAB29 !important;
+  color: #4b5563;
+  border: none !important;
+  font-size: 1rem;
+  font-weight: normal;
+}
+
+.gallery-row {
+  display: flex;
+  flex-wrap: nowrap;
+}

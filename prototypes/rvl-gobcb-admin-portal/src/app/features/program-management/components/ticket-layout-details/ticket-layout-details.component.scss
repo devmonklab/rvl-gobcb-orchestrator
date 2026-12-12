@@ -1,0 +1,32 @@
+.notched-label {
+  position: absolute;
+  top: -10px;
+  left: 16px;
+  background: #fff;
+  padding: 0 8px;
+  font-size: 0.85rem;
+  color: #838383;
+  font-weight: 400;
+  z-index: 2;
+}
+.relative {
+  position: relative;
+}
+.border.border-solid {
+  border-radius: 10px !important;
+  border-width: 1px !important;
+}
+// .card.col-12 .card.mt-4 {
+//       background-color: #fcfcfd;
+// }
+.border.border-solid.border-gray-300.rounded-lg {
+  width: 49%;
+  height: 760px;
+}
+.pi-trash.text-red-500 {
+  text-align: right;
+    width: 95%;
+}
+.pi-file-pdf {
+  padding-top: 200px;
+}

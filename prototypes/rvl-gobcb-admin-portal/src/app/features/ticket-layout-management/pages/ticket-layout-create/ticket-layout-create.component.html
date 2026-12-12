@@ -1,0 +1,80 @@
+<div class="flex justify-content-between align-items-center">
+    <div class="flex flex-column gap-2 py-2">
+        <div class="text-4xl text-black-alpha-90">Ticket Configuration</div>
+        <div class="flex flex-wrap justify-content-start">
+            <div class="mr-2">
+                Ticket Layout
+            </div>
+            <div class="mr-2">
+                <i class="pi pi-angle-right p-1"></i>
+            </div>
+            <div>
+                Ticket Configuration
+            </div>
+        </div>
+    </div>
+</div>
+<div class="card col-12">
+    <div>
+        <h5>Step 1 - Ticket Information</h5>
+        <div class="w-full">
+            <form [formGroup]="ticketForm">
+                <div class="flex flex-column gap-3">
+                    <div class="flex w-full gap-4">
+                        <div class="w-full">
+                            <label for="program" class="text-lg ml-1 mb-3">Select a Program</label>
+                            <p-dropdown id="program" formControlName="programId" [options]="programList"
+                                optionLabel="name" optionValue="id" [styleClass]="'min-w-full mt-2'"
+                                placeholder="Select a Program" (onChange)="onProgramChange()">
+                            </p-dropdown>
+                        </div>
+
+                        <div class="w-full">
+                            <div class="">
+                                <label class="text-lg ml-1 mb-3" for="layoutName">Enter Ticket Layout Name</label>
+                                <input pInputText type="text" id="layoutName" formControlName="layoutName"
+                                   placeholder="Enter Ticket Layout Name" class="w-full mt-2" />
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex w-full gap-4">
+                        <div class="w-full">
+                            <label for="venueId" class="text-lg ml-1 mb-3">Select a Venue</label>
+                            <p-dropdown id="venueId" formControlName="venueId" [options]="filteredVenues"
+                                optionLabel="name" optionValue="id" [styleClass]="'min-w-full mt-2'"
+                                [placeholder]="ticketForm.value.programId ? 'Select a Venue' : 'Please select a Program first'"
+                                (onChange)="onVenueChange()" [disabled]="!ticketForm.value.programId">
+                            </p-dropdown>
+                        </div>
+                        <div class="w-full">
+                            <label for="galleryId" class="text-lg ml-1 mb-3">Select a Gallery</label>
+                            <p-dropdown id="galleryId" formControlName="galleryId" [options]="filteredGalleries"
+                                optionLabel="name" optionValue="id" [styleClass]="'min-w-full mt-2'"
+                                [placeholder]="ticketForm.value.venueId ? 'Select a Gallery' : 'Please select a Venue first'"
+                                [disabled]="!ticketForm.value.venueId">
+                            </p-dropdown>
+                        </div>
+                    </div>
+                    <div class="flex w-full gap-4">
+                        <div class="w-full">
+                            <label for="ticketType" class="text-lg ml-1 mb-3">Select Ticket Type</label>
+                            <p-dropdown id="ticketType" formControlName="ticketType" [options]="ticketTypes"
+                                [styleClass]="'min-w-full mt-2'" placeholder="Select Ticket Type">
+                            </p-dropdown>
+                        </div>
+                        <div class="w-full">
+                            <div class="">
+                                <label class="text-lg ml-1 mb-3" for="defaultText">Enter Default Text</label>
+                                <input pInputText type="text" id="defaultText" formControlName="defaultText"
+                                   placeholder="Enter default text"  class="w-full mt-2" />
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex justify-content-end">
+                        <button pButton class="p-button-primary" [disabled]="!ticketForm.valid" (click)="submitForm()">Create</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

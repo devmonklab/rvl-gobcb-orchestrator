@@ -1,0 +1,13 @@
+    ::ng-deep .custom-multiselect .p-multiselect-token {
+    white-space: normal !important;
+    text-overflow: unset !important;
+    overflow: visible !important;
+    max-width: none !important;
+    display: inline-block !important;
+    }
+
+    ::ng-deep .custom-multiselect .p-multiselect-label {
+    flex-wrap: wrap !important;
+    align-items: flex-start !important;
+    }
+

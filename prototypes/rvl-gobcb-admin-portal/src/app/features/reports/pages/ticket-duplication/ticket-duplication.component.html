@@ -1,0 +1,144 @@
+<div class="text-4xl text-black-alpha-90 mb-4">Duplicate Entry Count Report</div>
+<div class="flex flex-wrap justify-content-between mb-3">
+    <div class="flex">
+        <div class="mr-1">
+            Reports
+        </div>
+        <div class="px-1">
+            <i class="pi pi-angle-right p-1"></i>
+        </div>
+        <div>
+            Duplicate Entry Count Report
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="flex flex-wrap justify-content-between pb-3 gap-3">
+        <div class="flex">
+            <h3 class="text-2xl">Duplicate Entry Report</h3>
+        </div>
+        <div class="flex gap-3">
+            <div class="p-inputgroup w-15rem">
+                <p-autoComplete [(ngModel)]="selectedEvent" [suggestions]="filteredEvents"
+                    (completeMethod)="filterEvents($event)" field="name" placeholder="Select Event*"
+                    [style]="{ width: '100%'}" [showEmptyMessage]="true">
+                    <ng-template let-event #item>
+                        <div>{{ event.name }}</div>
+                    </ng-template>
+                    <ng-template #header>
+                        <div class="font-medium px-3 py-2">Available Event</div>
+                    </ng-template>
+                    <ng-template let-event pTemplate="empty">
+                        <div class="pl-3">
+                            No results found
+                        </div>
+                    </ng-template>
+                </p-autoComplete>
+            </div>
+            <div class="w-10rem">
+                <button pButton type="button" label="Search" class="p-button-primary w-full"
+                    (click)="fetchDuplicateEntryList()"></button>
+            </div>
+            <div class="w-10rem">
+                <button pButton class="p-button-primary w-full" label="Export" [disabled]="!selectedEvent"
+                    (click)="exportReport()">
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="w-full">
+
+        <p-table [value]="duplicateEntries" styleClass="p-datatable-gridlines" *ngIf="isSearchInitiated">
+            <ng-template pTemplate="header">
+                <tr>
+                    <th scope="col">Gate Name</th>
+                    <th scope="col">Scanned Tickets Count</th>
+                    <th scope="col">Manual Entry Count</th>
+                    <th scope="col">Duplicate Ticket Count</th>
+                    <th scope="col">Action</th>
+                </tr>
+            </ng-template>
+
+            <ng-template pTemplate="body" let-i="rowIndex" let-data>
+                <tr>
+                    <td>{{ data.ticketCheckerGateName }}</td>
+                    <td>{{ data.scannedTickets }}</td>
+                    <td>{{ data.manualEntry }}</td>
+                    <td>{{ data.duplicateEntry }}</td>
+                    <td>
+                        <button pButton pRipple type="button" icon="pi pi-info-circle" pTooltip="Details"
+                            tooltipPosition="top" class="p-button-rounded p-button-secondary p-button-text"
+                            (click)="fetchDuplicateEntryDetails(data.gateId)"></button>
+                    </td>
+                </tr>
+            </ng-template>
+            <ng-template pTemplate="emptymessage">
+                <tr>
+                    <td [attr.colspan]="6" class="text-center">
+                        No records found
+                    </td>
+                </tr>
+            </ng-template>
+            <ng-template pTemplate="footer">
+                <tr *ngIf="duplicateEntries?.length > 0">
+                    <td class="font-bold">Total</td>
+                    <td>{{ totalScannedTickets }}</td>
+                    <td>{{ totalManualEntry }}</td>
+                    <td>{{ totalDuplicateEntry }}</td>
+                    <td>-</td>
+                </tr>
+            </ng-template>
+        </p-table>
+    </div>
+</div>
+<p-dialog header="Ticket Duplicate Entry Details" [modal]="true" [(visible)]="isDetailsDialogVisible" [closable]="true"
+    [styleClass]="'w-4'" [breakpoints]="{ '1880px': '55vw' }">
+    <div *ngIf="!duplicateEntryDetails">
+        <p class="text-center font-bold">No data found</p>
+    </div>
+
+    <p-table [value]="duplicateEntryDetails" styleClass="p-datatable-gridlines">
+        <ng-template pTemplate="header">
+            <tr>
+                <th scope="col">Ticket Number</th>
+                <th scope="col">Checker Name</th>
+                <th scope="col">Scanned Date-Time</th>
+                <th scope="col">Entry Count</th>
+            </tr>
+        </ng-template>
+
+        <ng-template pTemplate="body" let-i="rowIndex" let-data>
+            <tr>
+                <td>{{ data.ticketNumber }}</td>
+                <td>
+                    <div *ngFor="let x of data?.checkerName | splitByComma; trackBy: trackById; let i=index;">
+                        {{ x }}
+                    </div>
+                </td>
+                <td>
+                    <div *ngFor="let x of data?.entryTime | splitByComma; trackBy: trackById; let i=index;">
+                        {{x | date:'d MMM, y hh:mm a'}}
+                    </div>
+                </td>
+                <td>{{ data.entryCount }}</td>
+            </tr>
+        </ng-template>
+        <ng-template pTemplate="emptymessage">
+            <tr>
+                <td [attr.colspan]="6" class="text-center">
+                    No records found
+                </td>
+            </tr>
+        </ng-template>
+        <ng-template pTemplate="footer">
+            <tr *ngIf="duplicateEntryDetails?.length > 0">
+                <td class="font-bold">Total</td>
+                <td>-</td>
+                <td>-</td>
+                <td>{{ totalEntryCount }}</td>
+            </tr>
+        </ng-template>
+    </p-table>
+</p-dialog>

@@ -1,0 +1,93 @@
+<div class="flex justify-content-between align-items-center">
+  <div class="flex flex-column gap-2 py-2">
+    <div class="text-4xl text-black-alpha-90">Events</div>
+    <div class="flex flex-wrap justify-content-start">
+      <div class="mr-2" [routerLink]="'/events'">
+        Events
+      </div>
+      <div class="mr-2">
+        <i class="pi pi-angle-right p-1"></i>
+      </div>
+      <div>
+        List of event
+      </div>
+    </div>
+  </div>
+  <div>
+    <button pButton pRipple class="p-button-primary h-3rem" [routerLink]="['create']">
+      <i class="pi pi-plus px-2"></i> Create Event
+    </button>
+  </div>
+</div>
+<div class="card">
+  <section class="flex flex-row justify-content-between">
+    <div>
+      <h3 class="text-2xl">All Events</h3>
+    </div>
+    <div class="flex flex-row justify-content-end gap-3">
+      <div class="flex flex-row justify-content-between h-3rem">
+        <span class="p-input-icon-left">
+          <i class="pi pi-search"></i>
+          <input pInputText type="text" id="name" [(ngModel)]="queryModel.search" (input)="onSearch()"
+            placeholder="Search..." class="w-full" />
+        </span>
+      </div>
+
+    </div>
+  </section>
+
+  <p-table [value]="eventList" [lazy]="true" (onLazyLoad)="loadData($event)" [paginator]="true"
+    [rows]="queryModel.pageSize" [first]="first" [rowsPerPageOptions]="[10, 20, 30, 50, 100]" [totalRecords]="totalSize"
+    [showCurrentPageReport]="true" currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries">
+    <ng-template pTemplate="header">
+      <tr>
+        <th scope="col" pSortableColumn="eventName">Event Name <p-sortIcon field="eventName"></p-sortIcon></th>
+        <th scope="col">Venue</th>
+        <th scope="col" pSortableColumn="startDateTime">
+          Start Date<p-sortIcon field="startDateTime"></p-sortIcon>
+        </th>
+        <th scope="col" pSortableColumn="endDateTime">
+          End Date<p-sortIcon field="endDateTime"></p-sortIcon>
+        </th>
+        <th scope="col">Status</th>
+        <th scope="col">Published</th>
+        <th scope="col">Action</th>
+      </tr>
+    </ng-template>
+
+    <ng-template pTemplate="body" let-eventInfo>
+
+      <tr *ngIf="eventList.length > 0">
+        <td class="py-2">{{ eventInfo.name }}</td>
+        <td class="py-2">{{ eventInfo.venue.name }}</td>
+        <td class="py-2">{{ eventInfo.startDateTime | date:'d MMM, y hh:mm a' }}</td>
+        <td class="py-2">{{ eventInfo.endDateTime | date:'d MMM, y hh:mm a' }}</td>
+        <td class="py-2">
+          <p-inputSwitch [(ngModel)]="eventInfo.isActive" (onChange)="onToggleChange(eventInfo)"
+            [disabled]="!eventInfo.isPublished">
+          </p-inputSwitch>
+        </td>
+        <td class="py-2">
+          <p-tag [value]="eventInfo.isPublished ? 'Yes' : 'No'" [style]="eventInfo.isPublished
+                      ? { background: '#12B76A29', color: '#027A48', width: '60px' }
+                      : { background: '#FDA71229', color: '#C56A09', width: '60px' }"></p-tag>
+        </td>
+        <td class="py-2">
+          <i class="pi pi-info-circle mr-2 cursor-pointer" title="View Details" pTooltip="Details"
+            (click)="viewEventDetails(eventInfo.id)"></i>
+          <i class="pi pi-ellipsis-v cursor-pointer" title="View Options"
+            (click)="setCurrentEvent(eventInfo); menu.toggle($event); getMenuItems(eventInfo);"></i>
+        </td>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="emptymessage">
+      <tr>
+        <td [attr.colspan]="6" class="text-center">
+          No records found
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+</div>
+<p-menu #menu [model]="items" [popup]="true" (onShow)="true"></p-menu>
+<p-overlayPanel #op [showCloseIcon]="false" [style]="{ width: '450px' }"> </p-overlayPanel>

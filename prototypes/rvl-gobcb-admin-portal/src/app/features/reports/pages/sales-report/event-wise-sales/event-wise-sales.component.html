@@ -1,0 +1,124 @@
+<div class="text-4xl text-black-alpha-90 mb-4">Sales Report</div>
+<div class="flex flex-wrap justify-content-start gap-0">
+    <div class="mr-1">
+        Reports
+    </div>
+    <div class="px-1">
+        <i class="pi pi-angle-right p-1"></i>
+    </div>
+    <div>
+        Event Wise Sales Reports
+    </div>
+</div>
+<div class="card">
+    <section class="flex flex-row justify-content-between mb-2">
+        <div class="w-full md:w-auto">
+            <h3 class="text-2xl">Report List</h3>
+        </div>
+        <div class="flex justify-content-end gap-3">
+            <div class="p-inputgroup" style="height: 3rem; width: 100%;">
+                <p-autoComplete [(ngModel)]="selectedEvent" [suggestions]="filteredEvents" [showEmptyMessage]="true"
+                    (completeMethod)="filterEvents($event)" field="name" placeholder="Select event (optional)"
+                    [style]="{ width: '100%', height: '3rem', 'border-top-left-radius': '0', 'border-bottom-left-radius': '0' }">
+                    <ng-template let-event #item>
+                        <div>{{ event.name }}</div>
+                    </ng-template>
+                    <ng-template #header>
+                        <div class="font-medium px-3 py-2">Available Event</div>
+                    </ng-template>
+                    <ng-template let-event pTemplate="empty">
+                        <div class="pl-3">
+                          No results found
+                        </div>
+                    </ng-template>
+                </p-autoComplete>
+            </div>
+            <div class="flex gap-2">
+                <button pButton label="Search" class="p-button-primary" style="height: 3rem; width: 100%;"
+                    (click)="getEventWiseSalesReport()">
+                </button>
+                <button pButton class="p-button-primary" label="Export" [disabled]="!salesDetailsByEvent?.length"
+                    (click)="exportReport()" style="height: 3rem; width: 100%;">
+                </button>
+            </div>
+        </div>
+    </section>
+    <div class="w-12">
+        <p-table [value]="salesDetailsByEvent" styleClass="p-datatable-gridlines">
+            <ng-template pTemplate="header">
+                <tr *ngIf="salesDetailsByEvent?.length > 0">
+                    <th scope="col">Event Name</th>
+                    <th scope="col">Gallery</th>
+                    <th scope="col">Event Date</th>
+                    <th scope="col">Total Capacity</th>
+                    <th scope="col">Online Capacity</th>
+                    <th scope="col">Online Capacity (%)</th>
+                    <th scope="col">Online Sold</th>
+                    <th scope="col">Online Sold (%)</th>
+                    <th scope="col">Remaining Online Seats</th>
+                    <th scope="col">Total Reserved</th>
+                    <th scope="col">Reserved (%)</th>
+                    <th scope="col">FOC</th>
+                    <th scope="col">FOC (%)</th>
+                    <th scope="col">Partner Sale</th>
+                    <th scope="col">Partner Sale (%)</th>
+                    <th scope="col">Partner Sale Print</th>
+                    <th scope="col">Partner Sale Print (%) </th>
+                    <th scope="col">Partner Sale In Hand</th>
+                    <th scope="col">Partner Sale In Hand(%)</th>
+                </tr>
+            </ng-template>
+
+            <ng-template pTemplate="body" let-event>
+                <tr>
+                    <td class="no-wrap">{{ event.eventName }}</td>
+                    <td class="no-wrap">
+                        {{ event.gallery.split('|')[0].trim() }}<br>
+                        | {{ event.gallery.split('|').slice(1).join(' | ').trim() }}
+                    </td>                    
+                    <td class="no-wrap">{{ event.startDateTime | date:'d MMM, y hh:mm a' }}</td>                    
+                    <td class="text-center">{{ event.totalCapacity }}</td>
+                    <td class="text-center">{{ event.onlineCapacity }}</td>
+                    <td class="text-center">{{ event.onlineCapacityPercentage |number: '1.2-2'}}</td>
+                    <td class="text-center">{{ event.onlineSold }}</td>
+                    <td class="text-center">{{ event.onlineSoldPercentage |number: '1.2-2'}}</td>
+                    <td class="text-center">{{ event.remainingOnlineSeats }}</td>
+                    <td class="text-center">{{ event.totalReserved }}</td>
+                    <td class="text-center">{{ event.reservedPercentage |number: '1.2-2'}}</td>
+                    <td class="text-center">{{ event.foc }}</td>
+                    <td class="text-center">{{ event.focPercentage |number: '1.2-2'}}</td>
+                    <td class="text-center">{{ event.partnerSale }}</td>
+                    <td class="text-center">{{ event.partnerSalePercentage |number: '1.2-2'}}</td>
+                    <td class="text-center">{{ event.partnerSalePrint}}</td>
+                    <td class="text-center">{{ event.partnerSalePrintPercentage|number: '1.2-2'}}</td>
+                    <td class="text-center">{{ event.partnerSaleInHand }}</td>
+                    <td class="text-center">{{ event.partnerSaleInHandPercentage |number: '1.2-2'}}</td>
+                </tr>
+            </ng-template>
+            
+            <ng-template pTemplate="footer">
+                <tr *ngIf="salesDetailsByEvent?.length > 0">
+                  <td class="text-start font-bold">Total Summary</td>
+                  <td class="text-center font-bold">-</td>
+                  <td class="text-center font-bold">-</td>
+                  <td class="text-center font-bold">{{ totalSummary.totalCapacity }}</td>
+                  <td class="text-center font-bold">{{ totalSummary.onlineCapacity }}</td>
+                  <td class="text-center font-bold">-</td>
+                  <td class="text-center font-bold">{{ totalSummary.onlineSold }}</td>
+                  <td class="text-center font-bold">-</td>
+                  <td class="text-center font-bold">{{ totalSummary.remainingOnlineSeats }}</td>
+                  <td class="text-center font-bold">{{ totalSummary.totalReserved }}</td>
+                  <td class="text-center font-bold">-</td>
+                  <td class="text-center font-bold">{{ totalSummary.foc }}</td>
+                  <td class="text-center font-bold">-</td>
+                  <td class="text-center font-bold">{{ totalSummary.partnerSale }}</td>
+                  <td class="text-center font-bold">-</td>
+                  <td class="text-center font-bold">{{ totalSummary.partnerSalePrint }}</td>
+                  <td class="text-center font-bold">-</td>
+                  <td class="text-center font-bold">{{ totalSummary.partnerSaleInHand }}</td>
+                  <td class="text-center font-bold">-</td>
+                </tr>
+              </ng-template>              
+        </p-table>
+    </div>
+</div>

@@ -1,0 +1,189 @@
+// Chat Interface Styles
+.messages-container {
+  scroll-behavior: smooth;
+  
+  &::-webkit-scrollbar {
+    width: 6px;
+  }
+  
+  &::-webkit-scrollbar-track {
+    background: var(--surface-100);
+    border-radius: 3px;
+  }
+  
+  &::-webkit-scrollbar-thumb {
+    background: var(--surface-300);
+    border-radius: 3px;
+    
+    &:hover {
+      background: var(--surface-400);
+    }
+  }
+}
+
+.message-bubble {
+  max-width: 70%;
+  word-wrap: break-word;
+  position: relative;
+  
+  &.user-message {
+    background-color: var(--primary-100);
+    color: var(--primary-900);
+    border: 1px solid var(--primary-200);
+    
+    &::after {
+      content: '';
+      position: absolute;
+      right: -8px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 0;
+      height: 0;
+      border: 8px solid transparent;
+      border-left-color: var(--primary-100);
+    }
+  }
+  
+  &.admin-message {
+    background-color: var(--surface-100);
+    color: var(--text-color);
+    border: 1px solid var(--surface-300);
+    
+    &::after {
+      content: '';
+      position: absolute;
+      left: -8px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 0;
+      height: 0;
+      border: 8px solid transparent;
+      border-right-color: var(--surface-100);
+    }
+  }
+}
+
+.max-w-70 {
+  max-width: 70%;
+}
+
+.attachment-preview {
+  background-color: var(--surface-50);
+  border: 1px solid var(--surface-300);
+  transition: all 0.2s;
+  
+  &:hover {
+    background-color: var(--surface-100);
+    border-color: var(--primary-color);
+  }
+}
+
+.disabled {
+  pointer-events: none;
+  
+  .opacity-50 {
+    opacity: 0.5;
+  }
+}
+
+.animate-pulse {
+  animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
+// Responsive design
+@media (max-width: 768px) {
+  .messages-container {
+    max-height: 400px;
+  }
+  
+  .message-bubble {
+    max-width: 85%;
+  }
+  
+  .max-w-70 {
+    max-width: 85%;
+  }
+}
+
+// Legacy styles
+:host ::ng-deep .p-card {
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+}
+
+.badge {
+  padding: 0.3rem 0.6rem;
+  border-radius: 1rem;
+  font-size: 0.75rem;
+  color: white;
+}
+
+.bg-primary {
+  background-color: #007bff;
+}
+
+.bg-warning {
+  background-color: #ffc107;
+}
+
+.bg-success {
+  background-color: #28a745;
+}
+
+.admin-user-circle{
+    width: 3.5rem;
+    height: 3.5rem;
+    padding-right: 1rem;
+    padding-left: 0%;
+}
+
+.user-circle{
+    width: 3.5rem;
+    height: 3.5rem;
+    padding-left: 1rem;
+    padding-right: 0%;
+}
+
+// PrimeNG overrides
+:host ::ng-deep {
+  .p-inputtextarea {
+    border: none !important;
+    box-shadow: none !important;
+    
+    &:focus {
+      box-shadow: none !important;
+    }
+  }
+  
+  .p-avatar {
+    &.bg-primary {
+      background-color: var(--primary-color) !important;
+      color: white !important;
+    }
+    
+    &.bg-green-500 {
+      background-color: #22c55e !important;
+      color: white !important;
+    }
+  }
+  
+  .p-button {
+    &.p-button-text {
+      background: transparent !important;
+      border: none !important;
+    }
+  }
+  
+  .p-progressspinner-svg {
+    width: 30px;
+    height: 30px;
+  }
+}

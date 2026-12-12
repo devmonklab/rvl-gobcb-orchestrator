@@ -1,0 +1,100 @@
+<div class="mb-3">
+  <p-tabMenu [model]="navigationItems" [activeItem]="activeItem"></p-tabMenu>
+</div>
+
+<div class="grid">
+  <div class="col-12">
+    <div class="card">
+      <div class="flex justify-content-between align-items-center mb-4">
+        <h3>{{ isEditMode ? 'Edit Notice' : 'Create Notice' }}</h3>
+        <button pButton icon="pi pi-arrow-left" label="Back to List" class="p-button-outlined p-button-secondary"
+          (click)="onCancel()">
+        </button>
+      </div>
+
+      <form [formGroup]="noticeForm" (ngSubmit)="onSubmit()">
+        <div class="grid">
+          <div class="col-12 flex flex-column gap-4">
+            <div class="w-full p-0">
+              <label for="description" class="text-xl mb-2">Description</label>
+              <p-editor id="description" formControlName="description" [style]="{ height: '150px' }"
+                [styleClass]="'min-w-full'">
+                <ng-template pTemplate="header">
+                  <span class="ql-formats">
+                    <button type="button" class="ql-bold" aria-label="Bold"></button>
+                    <button type="button" class="ql-italic" aria-label="Italic"></button>
+                    <button type="button" class="ql-underline" aria-label="Underline"></button>
+                  </span>
+                </ng-template>
+              </p-editor>
+              <small class="p-error block"
+                *ngIf="noticeForm.get('description')?.invalid && noticeForm.get('description')?.touched">
+                <span
+                  *ngIf="noticeForm.get('description')?.errors?.['required'] || noticeForm.get('description')?.errors?.['whitespace']">Description
+                  is required.</span>
+                <span *ngIf="noticeForm.get('description')?.errors?.['maxlength']">Maximum 260 character limit
+                  exceeded.</span>
+              </small>
+            </div>
+
+            <div class="flex flex-column mb-3">
+              <label for="displayOrder" class="font-semibold mb-2">Display Order <span class="text-red-400">*</span></label>
+              <p-inputNumber id="displayOrder" formControlName="displayOrder" mode="decimal"
+                [styleClass]="'w-full'" [useGrouping]="false" placeholder="Enter display order greater than 0" />
+              <small class="p-error block"
+                *ngIf="noticeForm.get('displayOrder')?.invalid && (noticeForm.get('displayOrder')?.dirty || noticeForm.get('displayOrder')?.touched)">
+                <span *ngIf="noticeForm.get('displayOrder')?.errors?.['required']">Display order is required.</span>
+                <span *ngIf="noticeForm.get('displayOrder')?.errors?.['invalidDisplayOrder']">Display order should be greater than 0.</span>
+              </small>
+            </div>
+            
+            <div class="flex gap-4">
+              <div class="flex-1 w-full">
+                  <label for="startDateTime" class="block text-900 font-medium mb-2">
+                    Start Date & Time <span class="text-red-400">*</span>
+                  </label>
+                  <p-calendar id="startDateTime" formControlName="startDateTime" [showTime]="true"
+                    [minDate]="minStartDate" dateFormat="dd/mm/yy" placeholder="Select start date and time"
+                    [styleClass]="'min-w-full'" [class.p-invalid]="isFieldInvalid('startDateTime')">
+                  </p-calendar>
+                  <div *ngIf="isFieldInvalid('startDateTime')" class="p-error mt-1">
+                    <small>Start date and time is required.</small>
+                  </div>
+                </div>
+
+              <div class="flex-1 w-full">
+                  <label for="endDateTime" class="block text-900 font-medium mb-2">
+                    End Date & Time <span class="text-red-400">*</span>
+                  </label>
+                  <p-calendar id="endDateTime" formControlName="endDateTime" [showTime]="true" [minDate]="minEndDate"
+                    dateFormat="dd/mm/yy" placeholder="Select end date and time" [styleClass]="'min-w-full'"
+                    [class.p-invalid]="isFieldInvalid('endDateTime')">
+                  </p-calendar>
+                  <div *ngIf="isFieldInvalid('endDateTime')" class="p-error mt-1">
+                    <small>End date and time is required and must be later than the start date and time.</small>
+                  </div>
+                </div>
+            </div>
+
+            <div class="col-12">
+              <div class="field-checkbox">
+                <p-checkbox id="isPublished" formControlName="isPublished" [binary]="true">
+                </p-checkbox>
+                <label for="isPublished" class="ml-2">Published</label>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex justify-content-end gap-4 mt-4">
+            <button pButton type="button" label="Cancel" class="p-button-outlined p-button-secondary"
+              (click)="onCancel()" [disabled]="loading">
+            </button>
+            <button pButton type="submit" [label]="isEditMode ? 'Update Notice' : 'Create Notice'"
+              class="p-button-primary" [loading]="loading" [disabled]="!noticeForm.valid">
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

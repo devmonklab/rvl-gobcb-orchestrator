@@ -1,0 +1,19 @@
+td {
+    padding: 0.5rem 1rem;
+}
+
+::ng-deep .p-button.p-button-sm {
+    padding: 0.05rem 0.09375rem;
+}
+
+::ng-deep .p-tabview .p-tabview-panels {
+    padding: 0;
+}
+
+::ng-deep .p-treetable .p-treetable-tbody > tr > td {
+    padding: 1rem 0;
+}
+
+::ng-deep .p-treetable .p-treetable-thead > tr > th {
+    padding: 1rem 0rem;
+}

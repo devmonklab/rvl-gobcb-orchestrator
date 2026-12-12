@@ -1,0 +1,69 @@
+<div>
+  <section class="flex flex-row justify-content-between">
+    <div class="flex items-center gap-2">
+      <h3 class="text-2xl mb-0">Advertisement Banner</h3>
+      <div class="flex-shrink" style=" display: flex; align-items: center; justify-content: center;">
+        <i class="pi pi-info-circle text-black cursor-pointer" style="margin-top: -3px;" pTooltip="To upload a Advertisement Banner, add the banner image using the preview and clear options. 
+          The uploaded banner will be displayed in the Advertisement Banner Section on the user portal."
+          tooltipPosition="top" tooltipStyleClass="custom-tooltip"></i>
+      </div>
+    </div>
+    <div>
+      <button pButton pRipple class="h-3rem" [ngClass]="{'p-button-primary': advertisementBannerList?.length < 1,
+        'p-button-secondary': advertisementBannerList?.length >= 1}" (click)="onAddAdvertisementBannerClick()">
+        <i class="pi pi-plus px-2"></i> Add Advertisement Banner
+      </button>
+    </div>
+  </section>
+
+  <p-table #dt2 [value]="advertisementBannerList" [globalFilterFields]="['title']">
+    <ng-template pTemplate="header">
+      <tr>
+        <th scope="col">Image</th>
+        <th scope="col">Status</th>
+        <th scope="col">Published</th>
+        <th scope="col">Created/Modified by</th>
+        <th scope="col"></th>
+      </tr>
+    </ng-template>
+
+    <ng-template pTemplate="body" let-pageInfo>
+
+      <tr *ngIf="advertisementBannerList?.length > 0">
+
+        <td><p-image [src]="pageInfo.imageUrl" [alt]="'landing'" width="80" class="shadow-4" [preview]="true" /></td>
+        <td>
+          <div style="display: flex; justify-content: flex-start; align-items: center;">
+            <p-inputSwitch [(ngModel)]="pageInfo.isPublished" (onChange)="onStatusChange(pageInfo)">
+            </p-inputSwitch>
+          </div>
+        </td>
+        <td>
+          <p-tag [value]="pageInfo.isPublished ? 'Yes' : 'No'" [style]="pageInfo.isPublished
+                        ? { background: '#12B76A29', color: '#027A48', width: '60px' }
+                        : { background: '#FDA71229', color: '#C56A09', width: '60px' }"></p-tag>
+        </td>
+        <td>
+          <div class="flex flex-column">
+            <span>{{ pageInfo.createdBy }}</span>
+            <span class="text-xs text-gray-500">{{ pageInfo.createdAt | date: 'd MMM, y h:mma' }}</span>
+          </div>
+        </td>
+        <td>
+          <i class="pi pi-ellipsis-v cursor-pointer ml-3" title="View Options"
+            (click)="setCurrentAdvertisementBanner(pageInfo.id); menu.toggle($event); getMenuItems(pageInfo);"></i>
+        </td>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="emptymessage">
+      <tr>
+        <td [attr.colspan]="6" class="text-center">
+          No records found
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+  <p-menu #menu [model]="items" [popup]="true" (onShow)="true"></p-menu>
+</div>
+
+<p-overlayPanel #op [showCloseIcon]="false" [style]="{ width: '450px' }"> </p-overlayPanel>

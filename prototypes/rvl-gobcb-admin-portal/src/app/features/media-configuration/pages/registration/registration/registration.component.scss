@@ -1,0 +1,103 @@
+.always-shadow {
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2); 
+}
+ /* Ensuring that switches are centered */
+  :host ::ng-deep .p-inputswitch {
+    display: flex;
+    justify-content: center;
+    margin: 0 auto;
+  }
+
+  :host ::ng-deep .p-inputswitch-slider {
+    background-color: #e0e0e0 !important; 
+  }
+
+  :host ::ng-deep .p-inputswitch-checked .p-inputswitch-slider {
+    background-color: #015B96 !important;
+  }
+
+  :host ::ng-deep .p-inputswitch-slider:before {
+    background-color: #ffffff !important;
+  }
+
+  ::ng-deep .bg-green .p-button {
+    border-radius: 100px !important;
+    background: #EAECF0 !important;
+    color: #637381 !important;
+    border: none !important;
+    box-shadow: none !important;
+    transition: background 0.2s;
+}
+::ng-deep .bg-green .p-button.p-highlight {
+    background: #00A464 !important;
+    color: #fff !important;
+    border-radius: 100px !important;
+}
+
+::ng-deep .bg-red .p-button {
+    border-radius: 100px !important;
+    background: #EAECF0 !important;
+    color: #637381 !important;
+    border: none !important;
+    box-shadow: none !important;
+    transition: background 0.2s;
+}
+
+::ng-deep .bg-red .p-button.p-highlight {
+    background: #ef4444 !important;
+    color: #fff !important;
+    border-radius: 100px !important;
+}
+::ng-deep .bg-green .p-button,
+::ng-deep .bg-red .p-button {
+    height: 38px !important;
+    min-width: 120px !important;
+    font-size: 1rem !important;
+    padding: 0 1.25rem !important;
+}
+.banner-button {
+  width: 136px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  padding: 4px 10px;
+  border: 1px solid #919EAB52;
+  border-radius: 8px;
+  background: transparent;
+  opacity: 1;
+  font-size: 12px; 
+  font-weight: 400;
+  color: inherit;
+  outline: none;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  margin-top: 4px;
+}
+
+.banner-button:hover {
+  background-color: rgba(145, 158, 171, 0.08);
+}
+
+.banner-button:focus {
+  outline: 2px solid rgba(145, 158, 171, 0.2);
+  outline-offset: 1px;
+}
+
+.banner-button.active-state {
+  color: #015B96;
+  border-color: #015B96;
+}
+
+.button-icon {
+  font-size: 14px; 
+  flex-shrink: 0;
+}
+
+.button-text {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex: 1;
+}

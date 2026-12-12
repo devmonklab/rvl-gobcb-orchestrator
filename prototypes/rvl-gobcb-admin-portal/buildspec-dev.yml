@@ -1,0 +1,49 @@
+version: 0.2
+
+env:
+  parameter-store:
+    S3_BUCKET: /rvl/dev/admin/s3
+    CLOUDFRONT_ID: /rvl/dev/admin/cloudfront_distribution_id
+    ENV: /rvl/dev/admin-portal/environment.prod.ts
+  variables:
+    AWS_ACCOUNT_ID: $AWS_ACCOUNT_ID
+    AWS_REGION: $AWS_REGION
+
+phases:
+  install:
+    runtime-versions:
+      nodejs: 22
+    commands:
+      - echo "Installing dependencies..."
+      - npm install --legacy-peer-deps
+      - npm install -g @angular/cli
+
+  pre_build:
+    on-failure: ABORT
+    commands:
+      - echo "Cleaning npm cache and dependencies..."
+      - rm -rf node_modules package-lock.json
+      - npm cache clean --force
+      - npm install --legacy-peer-deps
+      - echo "$ENV" > environment.prod.ts
+      - mv environment.prod.ts src/environments/
+      - ls src/environments/
+      - cat src/environments/environment.prod.ts
+  build:
+    on-failure: ABORT
+    commands:
+      - echo "Building application..."
+      - ng build --configuration=production
+
+  post_build:
+    on-failure: ABORT
+    commands:
+      - echo "Syncing files to S3..."
+      - ls -lah
+      - aws s3 sync ./dist/browser/ s3://$S3_BUCKET --delete
+      - echo "Invalidating CloudFront cache..."
+      - invalidation_id=$(aws cloudfront create-invalidation --distribution-id $CLOUDFRONT_ID --paths "/*" --query 'Invalidation.Id' --output text)
+      - aws cloudfront wait invalidation-completed --distribution-id $CLOUDFRONT_ID --id $invalidation_id 
+
+artifacts:
+  files: '**/*'

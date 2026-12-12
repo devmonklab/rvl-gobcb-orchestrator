@@ -1,0 +1,100 @@
+<div class="flex justify-content-between align-items-center">
+  <div class="flex flex-column gap-2 py-2">
+    <div class="text-4xl text-black-alpha-90">Add Program</div>
+    <div class="flex flex-wrap justify-content-start">
+      <div class="cursor-pointer mr-2" [routerLink]="'/program-management'"> Program Management </div>
+      <div class="mr-2">
+        <i class="pi pi-angle-right p-1"></i>
+      </div>
+      <div class="text-gray-400"> Create Program </div>
+    </div>
+  </div>
+</div>
+<div class="card">
+  <div class="col-12">
+    <form [formGroup]="programForm" (ngSubmit)="submit()">
+      <div class="flex align-items-start justify-content-end flex-wrap mb-3">
+        <div class="col-12">
+          <div class="flex flex-column mb-3">
+            <label class="font-semibold mb-2">Program Name<span class="text-red-400"> *</span></label>
+            <input pInputText placeholder="Program Name" class="flex-auto" formControlName="name" />
+            <small class="p-error block" *ngIf="programForm.get('name')?.invalid && programForm.get('name')?.dirty">
+              <span
+                *ngIf="programForm.get('name')?.errors?.required || programForm.get('name')?.errors?.whitespace">Name is
+                required.</span>
+              <span *ngIf="programForm.get('name')?.errors?.maxlength">Name must not exceed 200 characters.</span>
+            </small>
+          </div>
+          <div class="flex flex-column mb-3">
+            <label class="font-semibold mb-2">Short Name<span class="text-red-400"> *</span></label>
+            <input pInputText placeholder="Short Name" class="flex-auto" formControlName="shortName" />
+            <small class="p-error block"
+              *ngIf="programForm.get('shortName')?.invalid && programForm.get('shortName')?.dirty">
+              <span
+                *ngIf="programForm.get('shortName')?.errors?.required || programForm.get('shortName')?.errors?.whitespace">Short
+                Name is required.</span>
+            </small>
+          </div>
+          <div class="flex w-full mb-3 gap-4">
+            <div class="flex flex-column w-6 pr-2">
+              <label class="font-semibold mb-2">Program Start Date<span class="text-red-400"> *</span></label>
+              <p-calendar formControlName="startDateTime" [iconDisplay]="'input'" [showIcon]="true" [showTime]="true" [minDate]="minDate"
+                hourFormat="12" placeholder="Select Program Start Date" [styleClass]="'min-w-full'" [showSeconds]="false"></p-calendar>
+              <small class="p-error block"
+                *ngIf="programForm.get('startDateTime')?.invalid && programForm.get('startDateTime')?.dirty">
+                Program Start Date is required.
+              </small>
+            </div>
+            <div class="flex flex-column w-6 pl-2">
+              <label class="font-semibold mb-2">Program End Date<span class="text-red-400"> *</span></label>
+              <p-calendar formControlName="endDateTime" [iconDisplay]="'input'" [showIcon]="true" [showTime]="true" [minDate]="programForm.get('startDateTime')?.value"
+                hourFormat="12" placeholder="Select Program End Date" [styleClass]="'min-w-full'" [showSeconds]="false"></p-calendar>
+              <small class="p-error block"
+                *ngIf="programForm.get('endDateTime')?.invalid && programForm.get('endDateTime')?.dirty">
+                Program End Date is required.
+              </small> 
+              <small class="p-error block"
+                    *ngIf="programForm.errors?.endBeforeStart && programForm.get('endDateTime')?.dirty">
+                End date cannot be earlier than start date.
+              </small>
+            </div>
+          </div>
+        </div>
+        <div class="col-12 logo mb-2">
+          <h6>Logo<span class="text-red-400"> *</span></h6>
+          <div class="col-12">
+            <app-image-upload [height]="150" [width]="150" [size]="2" [showRemove]="programId <= 0"
+              (fileSelected)="onLogoSelected($event)" [browseText]="'Select program logo.'" [eventImage]="programImage"
+              [selectedImage]="programDetails?.logo ?? ''"></app-image-upload>
+          </div>
+        </div>
+        <div class="col-12">
+          <div class="flex flex-column mb-3">
+            <label class="font-semibold mb-2">Venue Assign<span class="text-red-400"> *</span></label>
+            <p-multiSelect
+              [options]="venueList"
+              optionLabel="name"
+              optionValue="id"
+              display="chip"
+              (onChange)="onVenueSelectionChange($event.value)"
+              [filter]="true"
+              [showToggleAll]="false"
+              [selectedItemsLabel]="'{0} venues selected'"
+              placeholder="Select Venues"
+              [maxSelectedLabels]="10"
+              [styleClass]="'min-w-full mt-2 custom-multiselect'">
+              <ng-template pTemplate="item" let-venue>
+                {{ formatVenueDisplayName(venue) }}
+              </ng-template>
+            </p-multiSelect>
+          </div>
+
+        </div>
+        <div>
+          <button pButton type="submit" [label]="programId == 0 ? 'Save as draft' : 'Update'" class="p-button-primary"
+            [disabled]="programForm.invalid || isSaveDisabled"></button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
