@@ -3,6 +3,7 @@ import { QueryModel } from '../../../../shared/models/query.model';
 import { AbstractControl, FormBuilder, FormControl, FormGroup, ValidationErrors, Validators } from '@angular/forms';
 import { ConfirmationService, MessageService } from 'primeng/api';
 import { ProgramsService } from '../../services/programs.service';
+import { ProgramService } from '../../../../core/services/program.service';
 
 @Component({
   selector: 'app-program',
@@ -35,7 +36,8 @@ export class ProgramComponent implements OnInit{
     private readonly fb: FormBuilder,
     private readonly confirmationService: ConfirmationService,
     private readonly messageService: MessageService,
-    private readonly programsService: ProgramsService
+    private readonly programsService: ProgramsService,
+    private readonly programService: ProgramService
 
   ) {
     this.programForm = this.fb.group({
@@ -117,6 +119,7 @@ export class ProgramComponent implements OnInit{
               detail: 'Program deleted successfully.',
             });
             this.loadPrograms();
+            this.programService.notifyProgramsUpdated();
           },
           error: (err) => {
             this.messageService.add({
@@ -195,6 +198,7 @@ export class ProgramComponent implements OnInit{
             });
             this.clearForm();
             this.loadPrograms();
+            this.programService.notifyProgramsUpdated();
             this.programVisibleForm = false; 
           },
           error: () => {
@@ -215,6 +219,7 @@ export class ProgramComponent implements OnInit{
             });
             this.clearForm();
             this.loadPrograms();
+            this.programService.notifyProgramsUpdated();
             this.programVisibleForm = false;
           },
           error: () => {

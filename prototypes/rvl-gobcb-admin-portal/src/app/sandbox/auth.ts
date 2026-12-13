@@ -35,6 +35,8 @@ const accounts: DemoAccount[] = [
 
 export const DEMO_ACCOUNTS: ReadonlyArray<Readonly<DemoAccount>> = accounts;
 
+const DEFAULT_PROGRAM_IDS = accounts.map(a => [...a.programIds]);
+
 /** Accepts the 10-digit local number or the full +880 form. */
 export function normalizePhone(value: string): string {
   const digits = String(value ?? '').replace(/\D/g, '');
@@ -113,7 +115,16 @@ export const setPasswordByUserId = (userId: string, newPassword: string): void =
   account.password = newPassword;
 };
 
-/** Restore the default passwords (called by db.reset()). */
+/** Assigns a new program to its creator; an empty list (Super Admin) already covers it. */
+export function assignProgram(phone: string, programId: number): void {
+  const account = findAccount(phone);
+  if (account?.programIds.length) account.programIds.push(programId);
+}
+
+/** Restore the default passwords and program assignments (called by db.reset()). */
 export function resetDemoPasswords(): void {
-  for (const account of accounts) account.password = DEMO_PASSWORD;
+  accounts.forEach((account, i) => {
+    account.password = DEMO_PASSWORD;
+    account.programIds = [...DEFAULT_PROGRAM_IDS[i]];
+  });
 }

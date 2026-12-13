@@ -5,6 +5,7 @@
 // The controller allows all five portal roles at class level (the top bar loads the
 // program list right after login for every role), so every route is ROLES.ALL.
 
+import { assignProgram } from '../auth';
 import { db, logActivity, Row } from '../db';
 import { badRequest, Ctx, fileDataUrl, notFound, route, ROLES } from '../router';
 import { toNum, toStr } from '../rules/convert';
@@ -54,6 +55,7 @@ async function createProgram(ctx: Ctx) {
     createdAt: now,
     updatedAt: now,
   });
+  if (ctx.account) assignProgram(ctx.account.phone, program.id);
   // CreateAsync seeds default settings and an empty ticket-attributes row.
   T('programSettings').insert({
     programId: program.id,

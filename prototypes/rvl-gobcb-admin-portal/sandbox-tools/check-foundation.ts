@@ -1,6 +1,7 @@
 // GOBCB sandbox — self-check for the foundation: venues, venue layout and programs.
 // SANDBOX-ONLY tool. Run with: node sandbox-tools/selfcheck.mjs foundation
 
+import { assignProgram, findAccount } from '../src/app/sandbox/auth';
 import { api, boot, counts, ok, reset, routes, summary } from './harness';
 
 export default async function (): Promise<void> {
@@ -53,6 +54,14 @@ export default async function (): Promise<void> {
   ok('program list has venues and settings attached', programs.status === 200 && programs.data.length === 3 && programs.data.every((p: any) => p.programVenues.length >= 2 && p.programSettings.length === 1), programs.data.map((p: any) => p.name));
   ok('venues of a program are plain venue rows', (await api('GET', '/admin/api/v1/venues/1')).data.every((v: any) => typeof v.name === 'string' && Array.isArray(v.venueGalleries)));
   ok('unknown endpoint fails closed with 501', (await api('GET', '/admin/api/v1/nothing/here')).status === 501);
+
+  const manager = findAccount('+8801700000002')!;
+  assignProgram(manager.phone, 99);
+  ok('a new program is assigned to its scoped creator', manager.programIds.includes(99), manager.programIds);
+  assignProgram('+8801700000001', 99);
+  ok('super admin stays unscoped', findAccount('+8801700000001')!.programIds.length === 0);
+  reset();
+  ok('reset restores program assignments', manager.programIds.join() === '1,2,3', manager.programIds);
 
   console.log('\n  tables:', JSON.stringify(counts()));
   console.log('  routes:', routes().length);
