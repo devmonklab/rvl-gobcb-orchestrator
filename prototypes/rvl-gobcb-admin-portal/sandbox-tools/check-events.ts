@@ -202,7 +202,8 @@ export default async function (): Promise<void> {
     && Number(grandLowerNode.totalCapacity) === 1800 && Number(grandLowerNode.defaultSeats) === 1800
     && typeof grandLowerNode.availableOnlineCapacity === 'number' && typeof grandLowerNode.availableCapacity === 'number', grandLowerNode);
   ok('seeded reservations show as remaining reserved seats', Number(grandLowerNode.remainingReservedSeat) === 15, grandLowerNode.remainingReservedSeat);
-  ok('available-for-reserve pool excludes reserved and released seats', String(grandLowerNode.availableForReserveSeats).includes('A16') === false && String(grandLowerNode.availableForReserveSeats).includes('B1'), grandLowerNode.availableForReserveSeats);
+  const pool = String(grandLowerNode.availableForReserveSeats).split(',');
+  ok('available-for-reserve pool excludes held seats and includes released ones', !pool.includes('A1') && pool.includes('A16') && pool.includes('B1'), grandLowerNode.availableForReserveSeats);
 
   const priceChange = await api('PUT', `/admin/api/v1/eventsVenueDetails/1/${grandLower}/2750`);
   ok('level price update returns true and lifts minimumPrice', priceChange.status === 200 && priceChange.data === true && eventRow(1).minimumPrice === 300, [priceChange.status, eventRow(1).minimumPrice]);
@@ -236,9 +237,9 @@ export default async function (): Promise<void> {
   ok('allocate on an inactive level rejected', inactive.status === 400 && msg(inactive.data) === 'gallery_or_block_or_level_inactive', inactive.data);
   inactiveLevel.isLevelActive = true;
 
-  const seatAllocate = await api('POST', '/booking/api/v1/event-capacity-adjustment', { eventId: 1, galleryId: 2, blockId: 2, levelId: grandLower, ticketingCapacity: 2, seats: 'A21,A22', hasSeats: true, action: 'Allocate', programId: 1 });
-  ok('seat-based allocation stores the seat list', seatAllocate.status === 200 && seatAllocate.data.seats === 'A21,A22', seatAllocate.data);
-  const seatDuplicate = await api('POST', '/booking/api/v1/event-capacity-adjustment', { eventId: 1, galleryId: 2, blockId: 2, levelId: grandLower, ticketingCapacity: 1, seats: 'A21', hasSeats: true, action: 'Allocate', programId: 1 });
+  const seatAllocate = await api('POST', '/booking/api/v1/event-capacity-adjustment', { eventId: 1, galleryId: 2, blockId: 2, levelId: grandLower, ticketingCapacity: 2, seats: 'Z21,Z22', hasSeats: true, action: 'Allocate', programId: 1 });
+  ok('seat-based allocation stores the seat list', seatAllocate.status === 200 && seatAllocate.data.seats === 'Z21,Z22', seatAllocate.data);
+  const seatDuplicate = await api('POST', '/booking/api/v1/event-capacity-adjustment', { eventId: 1, galleryId: 2, blockId: 2, levelId: grandLower, ticketingCapacity: 1, seats: 'Z21', hasSeats: true, action: 'Allocate', programId: 1 });
   ok('allocating an already allocated seat rejected', seatDuplicate.status === 400 && /already exist/.test(msg(seatDuplicate.data)), seatDuplicate.data);
 
   // ---- reserve / release (booking service) ---------------------------------------

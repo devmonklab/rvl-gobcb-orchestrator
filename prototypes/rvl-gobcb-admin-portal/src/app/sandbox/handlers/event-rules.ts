@@ -119,10 +119,6 @@ export function buildEventTree(event: Row, isForTicket = false): Row[] {
   const adjustments = rowsForEvent('eventCapacityAdjustments', event);
   const reservations = rowsForEvent('seatReservations', event).map(r => ({ ...r, availableSeats: reservationAvailableSeats(r) }));
   const tickets = T('tickets').where(t => String(t.eventId) === String(event.eventId));
-  const reservedSeats = union(reservations.filter(r => r.action === 'Reserved').flatMap(r => seatsOf(r.seats)));
-  const releasedToOnline = union(reservations.filter(r => r.action === 'Released' && r.releaseCategory === 'ToOnline').flatMap(r => seatsOf(r.seats)));
-  const pendingSeats = union(tickets.filter(t => t.status === 'Requested').map(t => t.seatNo));
-  const purchasedSeats = union(tickets.filter(t => t.status === 'Generated').map(t => t.seatNo));
 
   const levelData = (detail: Row): Row => {
     const allocatedRows = adjustments.filter(a => a.action === 'Allocate' && a.levelId === detail.blockLevelId);
@@ -130,14 +126,25 @@ export function buildEventTree(event: Row, isForTicket = false): Row[] {
     const allocated = allocatedRows.reduce((sum, a) => sum + Number(a.ticketingCapacity ?? 0), 0);
     const deallocated = deallocatedRows.reduce((sum, a) => sum + Number(a.ticketingCapacity ?? 0), 0);
     const reservedRows = reservations.filter(r => r.action === 'Reserved' && r.blockLevelId === detail.blockLevelId);
-    const reservedOnly = reservedRows.filter(r => r.reservationCategory === 'ReservedOnly').reduce((sum, r) => sum + Number(r.numberOfSeats ?? 0), 0);
-    const reserved = reservedRows.reduce((sum, r) => sum + Number(r.numberOfSeats ?? 0), 0);
+    // Rows moved to another reservation type carry a reservationId; their seats are already in the parent's total.
+    const originals = reservedRows.filter(r => !r.reservationId);
+    const reservedOnly = originals.filter(r => r.reservationCategory === 'ReservedOnly').reduce((sum, r) => sum + Number(r.numberOfSeats ?? 0), 0);
+    const reserved = originals.reduce((sum, r) => sum + Number(r.numberOfSeats ?? 0), 0);
     const released = reservations.filter(r => r.action === 'Released' && r.blockLevelId === detail.blockLevelId).reduce((sum, r) => sum + Number(r.numberOfSeats ?? 0), 0);
     const allocatedSeats = union(allocatedRows.flatMap(a => subtract(seatsOf(a.seats), deallocatedRows.filter(d => d.caId === a.id).flatMap(d => seatsOf(d.seats)))));
     const totalCapacity = seatCount(detail) + allocated - deallocated;
     const totalReserved = reserved - reservedOnly - released;
     const ownReserved = union(reservedRows.flatMap(r => r.availableSeats));
-    const availableForReserve = union(subtract(union(seatsOf(detail.seats).concat(allocatedSeats)), [...reservedSeats, ...pendingSeats, ...purchasedSeats]));
+    // Complimentary/partner tickets are already counted as reserved, so only sold ones count here.
+    const sold = tickets.filter(t => Number(t.levelId) === Number(detail.blockLevelId) && !t.reservationId);
+    const pending = sold.filter(t => t.status === 'Requested');
+    const purchased = sold.filter(t => t.status === 'Generated');
+    const pendingSeats = union(pending.map(t => t.seatNo).filter(Boolean));
+    const purchasedSeats = union(purchased.map(t => t.seatNo).filter(Boolean));
+    const releasedToOnline = reservations
+      .filter(r => r.action === 'Released' && r.releaseCategory === 'ToOnline' && r.blockLevelId === detail.blockLevelId)
+      .flatMap(r => seatsOf(r.seats));
+    const availableForReserve = union(subtract(union(seatsOf(detail.seats).concat(allocatedSeats)), [...ownReserved, ...pendingSeats, ...purchasedSeats]));
     return {
       galleryId: detail.venueGalleryId,
       blockId: detail.galleryBlockId,
@@ -160,15 +167,15 @@ export function buildEventTree(event: Row, isForTicket = false): Row[] {
       totalCapacity,
       totalAllocated: allocated - deallocated,
       totalReserved,
-      totalPending: pendingSeats.length,
-      totalPurchased: purchasedSeats.length,
+      totalPending: pending.length,
+      totalPurchased: purchased.length,
       pendingSeats: pendingSeats.join(','),
       purchasedSeats: purchasedSeats.join(','),
       availableOnlineCapacity: totalCapacity - totalReserved,
-      availableCapacity: totalCapacity - totalReserved - pendingSeats.length - purchasedSeats.length,
+      availableCapacity: totalCapacity - totalReserved - pending.length - purchased.length,
       availableForReserveSeats: availableForReserve.join(','),
       remainingReservedSeat: reservedRows.reduce((sum, r) => sum + Number(r.remainingReservedSeat ?? 0), 0),
-      releasedSeats: releasedToOnline.join(','),
+      releasedSeats: union(releasedToOnline).filter(seat => !ownReserved.includes(seat)).join(','),
     };
   };
 
@@ -201,14 +208,15 @@ export function buildEventTree(event: Row, isForTicket = false): Row[] {
       blockNodes.set(blockKey, block);
       gallery.children.push(block);
     }
-    block.children.push({ data: levelData(detail), children: [] });
+    // Leaves have no `children` at all: the template shows level actions on `!rowNode.node.children`.
+    block.children.push({ data: levelData(detail) });
     block.data.defaultSeats += seatCount(detail);
     gallery.data.defaultSeats += seatCount(detail);
   }
 
   /** Roll the level figures up to their block and gallery rows (leaves already carry them). */
   const rollUp = (node: Row): void => {
-    if (!node.children.length) return;
+    if (!node.children) return;
     for (const child of node.children) rollUp(child);
     const levels: Row[] = node.children.map((c: Row) => c.data);
     const sum = (field: string): number => levels.reduce((total: number, level: Row) => total + Number(level[field] ?? 0), 0);
@@ -227,12 +235,12 @@ export function buildEventTree(event: Row, isForTicket = false): Row[] {
       totalAllocated,
       totalReserved,
       totalCapacity,
-      totalPending: pendingSeats.length,
-      totalPurchased: purchasedSeats.length,
+      totalPending: sum('totalPending'),
+      totalPurchased: sum('totalPurchased'),
       pendingSeats: pendingSeats.join(','),
       purchasedSeats: purchasedSeats.join(','),
       availableOnlineCapacity: totalCapacity - totalReserved,
-      availableCapacity: totalCapacity - totalReserved - pendingSeats.length - purchasedSeats.length,
+      availableCapacity: totalCapacity - totalReserved - sum('totalPending') - sum('totalPurchased'),
     });
   };
 
@@ -255,11 +263,11 @@ function removeNodesWithZeroValue(nodes: Row[]): void {
   }
 }
 
-/** Reserved seats still held, i.e. the reservation's seats minus what was released from it. */
+/** Reserved seats still held: the reservation's seats minus what was released or moved out of it. */
 export function reservationAvailableSeats(reservation: Row): string[] {
   if (reservation.action !== 'Reserved') return seatsOf(reservation.seats);
   const released = T('seatReservations')
-    .where(r => r.action === 'Released' && Number(r.reservationId) === Number(reservation.id))
+    .where(r => Number(r.reservationId) === Number(reservation.id))
     .flatMap(r => seatsOf(r.seats));
   return subtract(seatsOf(reservation.seats), released);
 }

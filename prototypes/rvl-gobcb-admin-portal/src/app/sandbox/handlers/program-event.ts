@@ -718,6 +718,7 @@ function updateEventLevelPrice(ctx: Ctx): boolean {
   const detail = eventVenueDetailRows(event).find(d => d.blockLevelId === ctx.p('levelId'));
   if (!detail) throw notFound('Level');
   detail.pricePerSeat = ctx.p('price');
+  T('eventVenueDetails').update(detail.id, { pricePerSeat: detail.pricePerSeat });
   refreshMinimumPrice(event);
   logEvent({ serviceName: 'EventsVenueDetails', entityName: 'EventVenueDetails', action: 'Price updated', entityId: detail.id, programId: event.programId, details: `${detail.galleryName} > ${detail.blockName} > ${detail.levelName}: ${detail.pricePerSeat}` }, event);
   return true;
@@ -1237,16 +1238,11 @@ function capacityAdjustmentView(row: Row): Row {
   const deallocated = T('eventCapacityAdjustments').where(a => a.action === 'Deallocate' && Number(a.caId) === Number(row.id));
   const reservedSeats = new Set(
     T('seatReservations')
-      .where(r => r.action === 'Reserved')
+      .where(r => r.action === 'Reserved' && r.blockLevelId === row.levelId && Number(r.eventNumericId) === Number(row.eventNumericId))
       .flatMap(r => reservationAvailableSeats(r)),
   );
-  const releasedToOnline = new Set(
-    T('seatReservations')
-      .where(r => r.action === 'Released' && r.releaseCategory === 'ToOnline')
-      .flatMap(r => seatsList(r.seats)),
-  );
   const allocated = seatsList(row.seats).filter(seat => !deallocated.some(d => seatsList(d.seats).includes(seat)));
-  const stillFree = allocated.filter(seat => !reservedSeats.has(seat) || releasedToOnline.has(seat));
+  const stillFree = allocated.filter(seat => !reservedSeats.has(seat));
   return { ...row, availableSeats: seatsToString([...new Set(stillFree)]) };
 }
 
@@ -1283,26 +1279,24 @@ function createCapacityAdjustment(ctx: Ctx): Row {
     throw badRequest('gallery_or_block_or_level_inactive');
   }
   const seats = seatsToString(body.seats);
+  const levelData = buildEventTree(event)
+    .flatMap((gallery: Row) => gallery.children.flatMap((block: Row) => block.children))
+    .find((node: Row) => Number(node.data.levelId) === levelId)!.data;
   if (action === 'Deallocate') {
     const source = toNum(body.caId) ? T('eventCapacityAdjustments').get(toNum(body.caId)) : undefined;
     if (!source || source.action !== 'Allocate') throw badRequest('Capacity Adjustment is Required to deallocate.');
     const deallocated = T('eventCapacityAdjustments').where(a => a.action === 'Deallocate' && Number(a.caId) === Number(source.id));
     const remaining = toNum(source.ticketingCapacity) - deallocated.reduce((sum, a) => sum + toNum(a.ticketingCapacity), 0);
     if (capacity > remaining) throw badRequest('cannot_deallocate_more_than_allocate');
+    if (capacity > levelData.availableCapacity) throw badRequest('no_seats_available');
     if (seats) {
       const available = seatsList(capacityAdjustmentView(source).availableSeats);
       const unknown = seatsList(seats).filter(seat => !available.includes(seat));
       if (unknown.length) throw badRequest(`Seats not allocated or already released: ${unknown.join(', ')}`);
     }
   } else if (seats) {
-    const levelSeats = seatsList(level.seats);
-    const unknown = seatsList(seats).filter(seat => levelSeats.length && !levelSeats.includes(seat));
-    if (unknown.length) throw badRequest(`Cannot allocate these seats because they already exist in the system: ${unknown.join(', ')}`);
-    const existing = new Set(
-      rowsForEvent('eventCapacityAdjustments', event)
-        .filter(a => a.action === 'Allocate')
-        .flatMap(a => seatsList(a.seats)),
-    );
+    // Allocation adds new seat numbers, so the level must not already have them.
+    const existing = new Set([...seatsList(levelData.seats), ...seatsList(levelData.allocatedSeats)]);
     const already = seatsList(seats).filter(seat => existing.has(seat));
     if (already.length) throw badRequest(`Cannot allocate these seats because they already exist in the system: ${already.join(', ')}`);
   }
@@ -1348,7 +1342,8 @@ function createSeatReservation(ctx: Ctx): Row {
   const numberOfSeats = toNum(body.numberOfSeats);
   const action = toStr(body.action) === 'Released' ? 'Released' : 'Reserved';
 
-  if (action === 'Reserved') {
+  // "Reserved" with a reservationId is the Release dialog moving seats to another reservation type.
+  if (action === 'Reserved' && !toNum(body.reservationId)) {
     const levelNode = buildEventTree(event)
       .flatMap((gallery: Row) => gallery.children.flatMap((block: Row) => block.children))
       .find((node: Row) => Number(node.data.levelId) === Number(level.blockLevelId));
@@ -1392,7 +1387,9 @@ function createSeatReservation(ctx: Ctx): Row {
   const remaining = toNum(parent.remainingReservedSeat);
   if (numberOfSeats > remaining) throw badRequest('cannot_released_more_than_reserved');
   const releaseCategory = toStr(body.ReleaseCategory) || null;
-  const releaseSeats = seats || seatsToString(reservationAvailableSeats(parent).slice(0, numberOfSeats));
+  const held = reservationAvailableSeats(parent);
+  if (seatsList(seats).some(seat => !held.includes(seat))) throw badRequest('cannot_released_more_than_reserved');
+  const releaseSeats = seats || seatsToString(held.slice(0, numberOfSeats));
   const row = T('seatReservations').insert({
     publicId: newGuid(),
     eventId: event.eventId,
@@ -1405,13 +1402,13 @@ function createSeatReservation(ctx: Ctx): Row {
     reservationCategory: releaseCategory === 'ToOnline' ? null : toStr(body.reservationCategory) || null,
     releaseCategory,
     numberOfSeats: seats ? seatsList(seats).length : numberOfSeats,
-    remainingReservedSeat: 0,
-    action: releaseCategory === 'ToOnline' ? 'Released' : 'Released',
+    remainingReservedSeat: action === 'Reserved' ? (seats ? seatsList(seats).length : numberOfSeats) : 0,
+    action,
     hasSeats: toBool(body.hasSeats),
     seats: releaseSeats || null,
     availableSeats: seatsList(releaseSeats),
     reservationId: parent.id,
-    reservationNumber: parent.reservationNumber,
+    reservationNumber: action === 'Reserved' ? nextNumber('seatReservations', 'RES') : parent.reservationNumber,
     createdAt: nowIso(),
     createdBy: undefined,
   });
