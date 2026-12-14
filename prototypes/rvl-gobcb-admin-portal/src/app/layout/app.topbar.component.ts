@@ -1,4 +1,5 @@
-import { Component, ElementRef, ViewChild, HostListener, OnInit } from '@angular/core';
+import { Component, ElementRef, ViewChild, HostListener, OnInit, DestroyRef, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ConfirmationService, MenuItem, MessageService } from 'primeng/api';
 import { LayoutService } from './service/app.layout.service';
 import { CognitoService } from '../core/services/cognito.service';
@@ -15,6 +16,7 @@ import { resetSandbox } from '../sandbox/bootstrap';
   styleUrl: './app.topbar.component.scss',
 })
 export class AppTopBarComponent implements OnInit {
+  private readonly destroyRef = inject(DestroyRef);
   items!: MenuItem[];
   userName: string = '';
   toggleProfileClassState = true;
@@ -68,10 +70,10 @@ export class AppTopBarComponent implements OnInit {
     ];
   }
   ngOnInit(): void {
-    this.programService.programId$.subscribe(id => {
+    this.programService.programId$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(id => {
       this.selectedProgramId = id;
     });
-    this.programService.programsUpdated$.subscribe(() => {
+    this.programService.programsUpdated$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
       this.getPrograms();
     });
     this.getPrograms();

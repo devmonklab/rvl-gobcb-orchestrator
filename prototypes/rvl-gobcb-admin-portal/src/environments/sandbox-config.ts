@@ -9,5 +9,5 @@ export const sandboxConfig = {
   services: { admin: '', booking: '', ticketing: '', userissue: '', userissuehub: '/sandbox-hub' },
   aws: { region: 'local', userPoolId: 'local', userPoolWebClientId: 'local' },
   serverless: { baseUrl: '/sandbox-auth', authorization: 'sandbox' },
-  cloudFront: { cloudFrontUrl: '/sandbox-files', mainDomain: 'localhost' }
+  cloudFront: { cloudFrontUrl: '/sandbox-files', mainDomain: globalThis.location?.hostname ?? 'localhost' }
 };

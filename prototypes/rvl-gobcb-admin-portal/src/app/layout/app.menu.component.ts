@@ -1,4 +1,5 @@
-import { OnInit } from '@angular/core';
+import { OnInit, DestroyRef, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Component } from '@angular/core';
 import { LayoutService } from './service/app.layout.service';
 import { CognitoService } from '../core/services/cognito.service';
@@ -10,6 +11,7 @@ import { ProgramService } from '../core/services/program.service';
   templateUrl: './app.menu.component.html',
 })
 export class AppMenuComponent implements OnInit {
+  private readonly destroyRef = inject(DestroyRef);
   model: any[] = [];
   selectedProgramId: number = 0;
   showLimitedMenu: boolean = true;
@@ -23,7 +25,7 @@ export class AppMenuComponent implements OnInit {
   ) {}
 
   ngOnInit() {
-    this.programService.programId$.subscribe(id => {
+    this.programService.programId$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(id => {
       this.selectedProgramId = id;
       this.showLimitedMenu = this.selectedProgramId === 0;
       this.buildMenu();

@@ -1,4 +1,5 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, DestroyRef, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ReconciliationService } from '../../services/reconciliation.service';
 import { MessageService } from 'primeng/api';
 import { ProgramService } from '../../../../core/services/program.service';
@@ -10,6 +11,7 @@ import { ProgramService } from '../../../../core/services/program.service';
   styleUrl: './reconciliation.component.scss'
 })
 export class ReconciliationComponent implements OnInit {
+  private readonly destroyRef = inject(DestroyRef);
   totalSize: number = 0;
   dialogVisible: boolean = false;
   reconciliationDetails: any = null;
@@ -29,7 +31,7 @@ export class ReconciliationComponent implements OnInit {
   ) { }
 
   ngOnInit() {
-    this.programService.programId$.subscribe(id => {
+    this.programService.programId$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(id => {
       this.selectedProgramId = id;
     });
   }

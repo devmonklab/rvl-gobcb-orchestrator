@@ -1,4 +1,5 @@
-import { ChangeDetectorRef, Component, Input } from '@angular/core';
+import { ChangeDetectorRef, Component, Input, DestroyRef, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { MessageService, TreeNode } from 'primeng/api';
 import { EventService } from '../../services/event.service';
@@ -13,6 +14,7 @@ import { ProgramService } from '../../../../core/services/program.service';
   styleUrl: './gallery-update.component.scss'
 })
 export class GalleryUpdateComponent {
+  private readonly destroyRef = inject(DestroyRef);
   @Input() eventId: number = 0;
   files!: TreeNode[];
   selectedProgramId: number = 0;
@@ -110,7 +112,7 @@ export class GalleryUpdateComponent {
   }
 
   ngOnInit() {
-    this.programService.programId$.subscribe((id: number) => {
+    this.programService.programId$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((id: number) => {
       this.selectedProgramId = id;
     });
     this.deAllocateForm = new FormGroup({

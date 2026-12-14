@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { Component, DestroyRef, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ConfirmationService, MessageService } from 'primeng/api';
 import { ReportService } from '../../services/report.service';
 import { throttleTime } from 'rxjs';
@@ -15,6 +16,7 @@ import { PaymentDiscrepancyData } from '../../models/payment-discrepancy.model';
   styleUrl: './billing-discrepancy.component.scss'
 })
 export class BillingDiscrepancyComponent {
+  private readonly destroyRef = inject(DestroyRef);
   totalOverBilling: number = 0;
   totalUnderBilling: number = 0;
   totalNumberOfSeats: number = 0;
@@ -41,7 +43,7 @@ export class BillingDiscrepancyComponent {
   ) { }
 
   ngOnInit() {
-    this.programService.programId$.subscribe(id=>{
+    this.programService.programId$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(id=>{
       this.selectedProgramId = id;
     })
   }

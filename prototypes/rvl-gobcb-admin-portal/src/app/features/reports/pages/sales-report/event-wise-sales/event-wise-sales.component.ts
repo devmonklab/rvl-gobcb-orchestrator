@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { Component, DestroyRef, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { BookingOrdersService } from '../../../services/booking-orders.service';
 import { ConfirmationService, MessageService } from 'primeng/api';
 import { ReportService } from '../../../services/report.service';
@@ -13,6 +14,7 @@ import { ProgramService } from '../../../../../core/services/program.service';
   styleUrl: './event-wise-sales.component.scss'
 })
 export class EventWiseSalesComponent {
+  private readonly destroyRef = inject(DestroyRef);
   selectedEvent: any = '';
   filteredEvents: any[] = [];
   salesDetailsByEvent: any;
@@ -28,7 +30,7 @@ export class EventWiseSalesComponent {
   ) { }
 
   ngOnInit() {
-    this.programService.programId$.subscribe((id: number) => {
+    this.programService.programId$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((id: number) => {
       this.selectedProgramId = id;
     });
   }

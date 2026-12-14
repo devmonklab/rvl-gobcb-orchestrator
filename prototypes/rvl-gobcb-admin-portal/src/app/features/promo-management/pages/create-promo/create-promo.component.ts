@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { Component, DestroyRef, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AbstractControl, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ConfirmationService, MessageService } from 'primeng/api';
 import { PromoManagementService } from '../../services/promo-management.service';
@@ -12,6 +13,7 @@ import { ProgramService } from '../../../../core/services/program.service';
   styleUrl: './create-promo.component.scss'
 })
 export class CreatePromoComponent {
+  private readonly destroyRef = inject(DestroyRef);
   promoForm: FormGroup;
   showEventSelection: boolean = false;
   confirmationVisible: boolean = false;
@@ -179,7 +181,7 @@ export class CreatePromoComponent {
   }
 
   ngOnInit() {
-    this.programService.programId$.subscribe(id=>{
+    this.programService.programId$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(id=>{
       this.selectedProgramId = id;
       this.fetchEventsForProgram(id);
     })

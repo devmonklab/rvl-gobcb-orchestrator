@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { Component, DestroyRef, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ConfirmationService, LazyLoadMeta, MessageService, MenuItem } from 'primeng/api';
 import { CommonService } from '../../../../shared/services/common.service';
 import { QueryModel } from '../../../../shared/models/query.model';
@@ -14,6 +15,7 @@ import { ProgramService } from '../../../../core/services/program.service';
   styleUrl: './event-list.component.scss',
 })
 export class EventListComponent {
+  private readonly destroyRef = inject(DestroyRef);
   totalSize: number = 0;
   queryModel: QueryModel = new QueryModel(0, 10);
   eventList: any;
@@ -42,7 +44,7 @@ export class EventListComponent {
   ) { }
 
   ngOnInit() {
-    this.programService.programId$.subscribe(programId => {
+    this.programService.programId$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(programId => {
       this.currentProgramId = programId;
       this.eventFetch();
     });

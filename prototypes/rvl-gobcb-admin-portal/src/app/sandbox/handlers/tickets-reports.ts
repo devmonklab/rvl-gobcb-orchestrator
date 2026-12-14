@@ -78,7 +78,8 @@ export function reservationSummary(r: Row): Row {
     id: r.id,
     publicId: r.publicId,
     ref: r.ref,
-    eventId: r.eventId,
+    // numeric, because the reservation dialogs post it back as ?eventId=
+    eventId: Number(eventByGuid(r.eventId)?.id ?? 0),
     galleryId: r.galleryId ?? 0,
     blockId: r.blockId ?? 0,
     levelId: r.blockLevelId ?? r.levelId ?? 0,
@@ -882,6 +883,22 @@ async function downloadMerged(ctx: Ctx): Promise<Blob> {
   if (!tickets.length) throw badRequest('No generated tickets to merge for this reservation.');
   const merged = await ticketPdfFor(tickets[0], tickets[0].ticketNumber);
   return zipOf([[`${reservation.ref}_Merged_PDF_0.pdf`, merged]]);
+}
+
+/** Stand-in for the CloudFront files the export buttons link to (`/sandbox-files/...`). */
+export async function sandboxFile(path: string): Promise<Blob> {
+  const [folder, name] = path.split('/').slice(-2).map(decodeURIComponent);
+  const pdfBlob = (bytes: Uint8Array) => new Blob([bytes], { type: 'application/pdf' });
+  if (name.includes('_Merged_PDF_') || name.includes('_Individual_Zipped_')) {
+    // folder is the reservation's publicId
+    const tickets = T('tickets').where(t => t.reservationId === folder && t.status === 'Generated');
+    if (name.endsWith('.pdf')) return pdfBlob(await ticketPdfFor(tickets[0], tickets[0]?.ticketNumber ?? name));
+    const entries: [string, Uint8Array][] = [];
+    for (const t of tickets) entries.push([`${t.ticketNumber}-${t.ticketType}.pdf`, await ticketPdfFor(t, t.ticketNumber)]);
+    return zipOf(entries);
+  }
+  const value = name.slice(0, name.lastIndexOf('-'));
+  return pdfBlob(await ticketPdfFor(T('tickets').first(t => t.ticketNumber === value), value));
 }
 
 /** TicketManager.GenerateSignedTokenAsync — the CloudFront signed-token stand-in. */

@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { Component, DestroyRef, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AbstractControl, FormBuilder, FormGroup, ValidationErrors, Validators } from '@angular/forms';
 import { Table } from 'primeng/table';
 import { IssueService } from '../../services/issue.service';
@@ -15,6 +16,7 @@ import { ProgramService } from '../../../../core/services/program.service';
   styleUrl: './issue-list.component.scss'
 })
 export class IssueListComponent {
+  private readonly destroyRef = inject(DestroyRef);
   issueList: any = [];
   dialogVisible: boolean = false;
   issueDetails: any;
@@ -54,7 +56,7 @@ export class IssueListComponent {
   }
 
   ngOnInit() {
-    this.programService.programId$.subscribe(programId => {
+    this.programService.programId$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(programId => {
       this.currentProgramId = programId;
       this.getIssueList();
     });

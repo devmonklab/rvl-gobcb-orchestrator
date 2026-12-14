@@ -1,4 +1,5 @@
-import { ChangeDetectorRef, Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { ChangeDetectorRef, Component, EventEmitter, Input, OnInit, Output, DestroyRef, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AbstractControl, FormArray, FormBuilder, FormGroup, ValidationErrors, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { ConfirmationService, MessageService } from 'primeng/api';
@@ -22,6 +23,7 @@ enum SegmentType {
   styleUrls: ['./event-create.component.scss'],
 })
 export class EventCreateComponent implements OnInit {
+  private readonly destroyRef = inject(DestroyRef);
   @Input() eventId: any = 0;
   @Output() eventData = new EventEmitter<any | null>();
 
@@ -76,7 +78,7 @@ export class EventCreateComponent implements OnInit {
     } else {
       this.addSegment();
     }
-    this.programService.programId$.subscribe(id => {
+    this.programService.programId$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(id => {
       this.selectedProgramId = id;
       this.loadVenues(id);
       this.getTeamsByProgram(id);

@@ -1,4 +1,5 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, DestroyRef, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MenuItem } from 'primeng/api';
 import { Subscription, debounceTime, of } from 'rxjs';
 import { LayoutService } from '../../layout/service/app.layout.service';
@@ -13,6 +14,7 @@ Chart.register(ChartDataLabels);
   templateUrl: './dashboard.component.html',
 })
 export class DashboardComponent implements OnInit, OnDestroy {
+  private readonly destroyRef = inject(DestroyRef);
   documentStyle = getComputedStyle(document.documentElement);
   totalEvents: number = 0;
   unResolveIssue: number = 0;
@@ -49,7 +51,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
-    this.subscription.add(this.programService.programId$.subscribe(id => {
+    this.subscription.add(this.programService.programId$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(id => {
       this.selectedProgramId = id;
       if (id > 0) {
         this.loadTileData();

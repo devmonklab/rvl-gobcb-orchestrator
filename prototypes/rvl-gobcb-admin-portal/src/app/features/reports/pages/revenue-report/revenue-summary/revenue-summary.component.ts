@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { Component, DestroyRef, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { BookingOrdersService } from '../../../services/booking-orders.service';
 import { ConfirmationService, MessageService } from 'primeng/api';
 import { ReportService } from '../../../services/report.service';
@@ -13,6 +14,7 @@ import { ProgramService } from '../../../../../core/services/program.service';
   styleUrl: './revenue-summary.component.scss'
 })
 export class RevenueSummaryComponent {
+  private readonly destroyRef = inject(DestroyRef);
   revenueSummaryDetails: any;
   totalCapacity: number = 0;
   totalOnlineCapacity: number = 0;
@@ -33,7 +35,7 @@ export class RevenueSummaryComponent {
   ) { }
 
   ngOnInit() {
-     this.programService.programId$.subscribe(id => {
+     this.programService.programId$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(id => {
       this.selectedProgramId = id;
       this.getRevenueSummaryDetails(this.selectedProgramId);
     });

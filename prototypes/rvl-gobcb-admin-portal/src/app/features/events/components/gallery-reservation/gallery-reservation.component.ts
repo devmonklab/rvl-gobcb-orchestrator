@@ -1,4 +1,5 @@
-import { ChangeDetectorRef, Component, input, Input } from '@angular/core';
+import { ChangeDetectorRef, Component, input, Input, DestroyRef, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MessageService, TreeNode } from 'primeng/api';
 import { EventService } from '../../services/event.service';
 import { saveAs } from 'file-saver';
@@ -20,6 +21,7 @@ import { TicketLayoutService } from '../../../ticket-layout-management/services/
   styleUrl: './gallery-reservation.component.scss',
 })
 export class GalleryReservationComponent {
+  private readonly destroyRef = inject(DestroyRef);
   @Input() eventId: number = 0;
   @Input() eventName: any = null;
   @Input() eventStringId: string = '';
@@ -97,7 +99,7 @@ export class GalleryReservationComponent {
   }
 
   ngOnInit() {
-    this.programService.programId$.subscribe((id: number) => {
+    this.programService.programId$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((id: number) => {
       this.selectedProgramId = id;
     });
     this.cognitoService.getCurrentUserRoles().then((roles: string) => {

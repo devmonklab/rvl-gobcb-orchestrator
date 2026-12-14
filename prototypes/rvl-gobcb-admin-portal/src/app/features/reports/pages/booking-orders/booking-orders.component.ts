@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { Component, DestroyRef, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { EventService } from '../../../events/services/event.service';
 import { BookingOrdersService } from '../../services/booking-orders.service';
 import { ConfirmationService, LazyLoadMeta, MessageService } from 'primeng/api';
@@ -14,6 +15,7 @@ import { ProgramService } from '../../../../core/services/program.service';
   styleUrl: './booking-orders.component.scss'
 })
 export class BookingOrdersComponent {
+  private readonly destroyRef = inject(DestroyRef);
   totalSize: number = 0;
     queryModel: QueryModel = new QueryModel(0, 10);
     events: any[] = [];
@@ -54,7 +56,7 @@ export class BookingOrdersComponent {
     ) { }
 
     ngOnInit() {
-      this.programService.programId$.subscribe(id => {
+      this.programService.programId$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(id => {
         this.selectedProgramId = id;
       });
     }
