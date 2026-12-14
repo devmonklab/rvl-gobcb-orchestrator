@@ -1,0 +1,133 @@
+
+
+<div class="py-6">
+  <div class="mx-auto grid grid-cols-1 md:grid-cols-3 gap-4">
+    <!-- Graffiti Image Slider -->
+    <div class="rounded-3xl overflow-hidden md:col-span-2 bg-gray-50">
+      <!-- Graffiti Image Slider with swipe functionality -->
+      @defer {
+      <div
+        class="relative rounded-2xl h-[23rem] w-full px-8 overflow-hidden grid"
+        (swipeleft)="next()"
+        (swiperight)="prev()"
+      >
+        <!-- Create two img elements for cross-fading -->
+        <img
+          *ngFor="let image of graffitiImages$ | async; let i = index"
+          [src]="image"
+          [alt]="'Slide ' + i"
+          class="absolute inset-0 h-full w-full object-cover transition-transform duration-500"
+          [class.translate-x-full]="i !== currentIndex"
+          [class.translate-x-0]="i === currentIndex"
+          loading="lazy"
+        />
+
+        <div class="inset-0 flex items-center justify-center z-10"></div>
+
+        <!-- Navigation Buttons -->
+        <div
+          class="absolute bottom-4 right-4 sm:right-12 z-20 grid grid-flow-col gap-4"
+        >
+          <button
+            *ngFor="let image of graffitiImages$ | async; let i = index"
+            (click)="goToImage(i)"
+            class="w-3 h-3 rounded-full bg-gray-400 transition-transform duration-200 ease-in-out transform hover:scale-125"
+            [class.bg-white]="i === currentIndex"
+            [class.bg-gray-400]="i !== currentIndex"
+            [attr.aria-label]="'Slide ' + (i + 1)"
+          ></button>
+        </div>
+      </div>
+    }
+
+    @placeholder(minimum 1s)
+{
+  <!-- Slideshow Placeholder -->
+  <div class="relative rounded-2xl h-[23rem] w-full px-8 overflow-hidden grid animate-pulse">
+    <div class="absolute inset-0 h-full w-full bg-gray-300"></div>
+    <div class="inset-0 flex items-center justify-center z-10"></div>
+    <!-- Navigation Buttons Placeholder -->
+    <div class="absolute bottom-4 right-4 sm:right-12 z-20 grid grid-flow-col gap-4">
+      <div class="w-3 h-3 rounded-full bg-gray-500"></div>
+      <div class="w-3 h-3 rounded-full bg-gray-500"></div>
+      <div class="w-3 h-3 rounded-full bg-gray-500"></div>
+    </div>
+  </div>
+}
+    </div>
+
+
+
+    @defer {
+    <div class="grid place-items-center bg-[#00A46414] rounded-3xl text-center">
+
+      <div class="p-4 rounded-full" style="justify-items: inherit; align-items: center;">
+        @if (!isIOSDevice) {
+          <a href="https://play.google.com/store/apps/details?id=com.ticketbangla.gobcbticket" class="inline-block">
+            <img
+            src="assets/icons/homepage/upload.png"
+            alt="Download Icon"
+            class="lg:w-28 md:w-20 sm:w-16 object-fill mb-10 hover:cursor-pointer "
+          />
+          </a>
+        }
+        @if (isIOSDevice) {
+          <a href="https://apps.apple.com/app/gobcbticket/id6739165089" class="inline-block">
+            <img
+            src="assets/icons/homepage/upload.png"
+            alt="Download Icon"
+            class="lg:w-28 md:w-20 sm:w-16 object-fill mb-10 hover:cursor-pointer "
+          />
+          </a>
+        }
+
+
+        <h1
+          class="lg:text-5xl md:text-2xl sm:text-2xl font-semibold text-[#005F3A] mb-2 break-words"
+        >
+          Book tickets on the Go
+        </h1>
+        <p
+          class="text-lg p-2 md:text-md sm:text-md font-semibold text-[#005F3A] mb-6 leading-relaxed break-words"
+        >
+          Get the mobile app for quick and easy ticket booking, anytime,
+          anywhere.
+        </p>
+        <!-- App Store and Google Play Buttons -->
+        <div class="grid grid-cols-1 gap-2 px-4 justify-items-center md:flex md:justify-center md:gap-4 lg:gap-6">
+          <a href="https://apps.apple.com/app/gobcbticket/id6739165089" class="inline-block">
+            <img
+              src="assets/icons/app-store-logo.svg"
+              alt="App Store"
+              class="h-14 lg:h-12 md:h-10 sm:h-8"
+            />
+          </a>
+          <a href="https://play.google.com/store/apps/details?id=com.ticketbangla.gobcbticket" class="inline-block">
+            <img
+              src="assets/icons/google-play-logo.svg"
+              alt="Google Play"
+              class="h-14 lg:h-12 md:h-10 sm:h-8 hover:cursor-pointer "
+            />
+          </a>
+        </div>
+      </div>
+    </div>
+    }
+    @placeholder(minimum 0.6s)
+  {
+    <!-- App Download Section Placeholder -->
+
+      <div class="p-4 justify-items-center rounded-2xl bg-gray-300 animate-pulse">
+
+        <!-- App Store and Google Play Buttons Placeholder -->
+        <div class="grid grid-cols-2 gap-2 px-4">
+
+        </div>
+      </div>
+
+  }
+    </div>
+
+  </div>
+
+

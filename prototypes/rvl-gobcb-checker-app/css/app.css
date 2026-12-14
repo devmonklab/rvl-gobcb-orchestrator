@@ -1,0 +1,212 @@
+/* The app itself. Colours and text sizes come from lib/presentation/theme (LightAppColors, AppTextTheme),
+   the rest is Material 3 as Flutter draws it with that theme.
+   The Flutter app passes the light theme as its dark theme too, so there is no dark variant. */
+#app {
+  --primary: #04589b; --on-primary: #fff; --secondary: #0062a1; --secondary-container: #f9f9f9; --error: #ba1a1a;
+  --surface: #fff; --on-surface: #00201f; --on-surface-variant: #414941; --outline-variant: #c1c9be;
+  --environment: #4caf50; --grey: #757575; --card-tint: #f5fafc; --scrim: #000;
+  background: var(--surface); color: var(--on-surface); font: 400 14px/20px Inter, system-ui, "Segoe UI", Arial, sans-serif; -webkit-font-smoothing: antialiased;
+}
+#app button, #app input { font: inherit; color: inherit; }
+#app button { cursor: pointer; border: 0; background: none; padding: 0; -webkit-tap-highlight-color: transparent; }
+#app button:disabled { cursor: default; }
+#app [data-act] { cursor: pointer; }
+#app button:focus-visible, #app [data-act]:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+#app input:focus-visible { outline: none; }
+#app img { display: block; max-width: 100%; }
+#app h1, #app h2, #app h3, #app p { margin: 0; }
+#app svg.icon { fill: currentColor; }
+
+/* navigation stack */
+#screens { flex: 1; position: relative; min-height: 0; }
+.screen { position: absolute; inset: 0; display: flex; flex-direction: column; background: var(--surface); overflow: hidden; isolation: isolate; /* its app bar must not show through the screen above it */ }
+.screen.enter { animation: enter .28s cubic-bezier(.2, 0, 0, 1); }
+.screen.leave { animation: leave .24s cubic-bezier(.3, 0, 1, 1) forwards; pointer-events: none; }
+@keyframes enter { from { transform: translateX(100%); } }
+@keyframes leave { to { transform: translateX(100%); } }
+.body { flex: 1; overflow-y: auto; overflow-x: hidden; min-height: 0; scrollbar-width: none; position: relative; }
+.body::-webkit-scrollbar { display: none; }
+.body.fit { display: flex; flex-direction: column; overflow: hidden; }
+.ripple { position: absolute; border-radius: 50%; background: currentColor; opacity: .18; transform: scale(0); animation: ripple .45s ease-out forwards; pointer-events: none; }
+@keyframes ripple { to { transform: scale(1); opacity: 0; } }
+
+/* AppTextTheme */
+.t-headm { font-size: 28px; line-height: 36px; }
+.t-titlel { font-size: 22px; line-height: 28px; font-weight: 600; }
+.t-titlem { font-size: 16px; line-height: 24px; font-weight: 600; }
+.t-label { font-size: 16px; line-height: 24px; font-weight: 700; }
+.t-labelm { font-size: 12px; line-height: 16px; font-weight: 700; }
+.t-body { font-size: 14px; line-height: 20px; }
+.t-bodys { font-size: 12px; line-height: 16px; }
+.b { font-weight: 700; }
+.center { display: flex; align-items: center; justify-content: center; text-align: center; }
+.g10 { height: 10px; } .g12 { height: 12px; } .g15 { height: 15px; } .g16 { height: 16px; } .g24 { height: 24px; } .g25 { height: 25px; } .g40 { height: 40px; } .g100 { height: 100px; }
+
+/* app bar: title 72px from the left edge under a leading icon, 16px without one */
+.appbar { flex: none; height: 56px; display: flex; align-items: center; background: var(--surface); position: relative; z-index: 2; }
+.appbar .title { flex: 1; font: 600 22px/28px Inter, system-ui, sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-left: 16px; }
+.appbar .icon-btn:first-child + .title { padding-left: 0; }
+.icon-btn { width: 48px; height: 48px; flex: none; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; position: relative; overflow: hidden; color: var(--on-surface); margin-right: 4px; }
+.appbar .icon-btn:first-child { margin: 0 0 0 4px; }
+.appbar .icon-btn:last-child { margin: 0 4px 0 0; }
+.icon-btn.done { color: var(--environment); }
+.icon { width: 24px; height: 24px; flex: none; }
+.icon.xl { width: 60px; height: 60px; }
+
+/* PrimaryButton (MaterialButton) and TextButton */
+#app .pbtn, #app .tbtn { position: relative; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; border-radius: 10px; font: 700 16px/20px Inter, system-ui, sans-serif; padding: 16px 48px; text-align: center; }
+#app .pbtn { background: var(--primary); color: var(--on-primary); box-shadow: 0 1px 3px #0003, 0 1px 1px #00000024; }
+#app .pbtn:disabled { background: #00201f61; color: #9e9e9e99; box-shadow: none; }
+#app .pbtn.compact { padding: 0 20px; min-height: 36px; }
+#app .pbtn.slim { padding: 6px 10px; } /* the result dialog's "Scan Again": vertical 6, horizontal 10 */
+#app .pbtn.h20 { padding-left: 20px; padding-right: 20px; } /* the logout dialog's "Logout": horizontal 20 */
+#app .tbtn { border-radius: 20px; padding: 10px 12px; min-width: 64px; color: var(--primary); }
+#app .tbtn.outline { border: 1px solid var(--primary); border-radius: 8px; padding: 12px 24px; }
+#app .tbtn.solid { background: var(--primary); color: #fff; border-radius: 8px; }
+#app .block { display: flex; width: 100%; }
+.acts { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+
+/* Material outlined text field */
+.field { position: relative; width: 100%; }
+.field .box { display: flex; align-items: center; min-height: 56px; border: 1px solid var(--on-surface-variant); border-radius: 4px; background: var(--surface); }
+.field .box:focus-within { border-color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary); }
+.field.bad .box { border-color: var(--error); }
+.field.bad .box:focus-within { box-shadow: inset 0 0 0 1px var(--error); }
+#app .field input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; padding: 16px; font-size: 16px; line-height: 24px; color: #000; }
+#app .field.compact input { padding: 12px; }
+#app .field input::placeholder { color: transparent; }
+#app .field input:focus::placeholder, #app .field.float input::placeholder { color: var(--on-surface-variant); }
+#app input::-ms-reveal { display: none; } /* the app draws its own eye button */
+.field label { position: absolute; left: 16px; top: 16px; padding: 0 4px; margin-left: -4px; font-size: 16px; line-height: 24px; color: var(--on-surface-variant); pointer-events: none; transition: .15s; white-space: nowrap; max-width: calc(100% - 24px); overflow: hidden; text-overflow: ellipsis; }
+.field.float label, .field:focus-within label, .field.has-value label { top: -8px; font-size: 12px; line-height: 16px; background: var(--surface); }
+.field:focus-within label { color: var(--primary); }
+.field .pre { padding-left: 16px; font: 600 16px/24px Inter, system-ui, sans-serif; white-space: pre; }
+#app .field .icon-btn { margin: 0 4px 0 0; color: var(--on-surface-variant); }
+.field .help { padding: 4px 16px 0; font-size: 12px; line-height: 16px; color: var(--error); }
+
+/* splash */
+.splash { flex: 1; display: flex; flex-direction: column; align-items: center; }
+.splash .mid { margin: auto 0; padding-top: 24px; display: flex; flex-direction: column; align-items: center; gap: 16px; }
+.splash .mid img { width: 150px; height: 150px; object-fit: contain; }
+.splash .version { padding: 16px; }
+
+/* sign in */
+.signin { display: flex; flex-direction: column; align-items: stretch; padding: 32px 20px 0; }
+.mt24 { margin-top: 24px; }
+.mt40 { margin-top: 40px; }
+.powered { margin-top: 40px; display: flex; align-items: center; justify-content: center; gap: 4px; font-size: 14px; }
+.powered img { width: 86px; height: 32px; }
+
+/* event list */
+.elist { padding: 20px 20px 28px; }
+.event-card { display: flex; align-items: center; gap: 16px; background: var(--secondary-container); border-radius: 10px; box-shadow: 0 1px 2px #0000004d, 0 1px 3px 1px #00000026; padding: 5px 10px; margin-bottom: 15px; position: relative; overflow: hidden; }
+.event-card .thumb { width: 48px; height: 48px; flex: none; background: #04589b1a; }
+.event-card .thumb img { width: 48px; height: 48px; object-fit: fill; }
+.event-card .etext { flex: 1; min-width: 0; }
+.event-card .etitle { display: block; font: 600 16px/24px Inter, system-ui, sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.event-card .esub { display: block; padding-top: 8px; font-size: 12px; line-height: 16px; color: var(--grey); }
+.event-card .icon-btn { margin: 0 -10px 0 0; }
+.refresh-hint { position: absolute; top: 56px; left: 0; right: 0; height: 56px; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 12px; pointer-events: none; z-index: 1; }
+.menu { position: absolute; background: #fff; border-radius: 10px; box-shadow: 0 1px 3px #0000004d, 0 4px 8px 3px #00000026; min-width: 200px; padding: 8px 0; }
+#app .mi { height: 40px; display: flex; align-items: center; gap: 16px; padding: 0 16px; width: 100%; font: 400 14px/20px Inter, system-ui, sans-serif; text-align: left; position: relative; overflow: hidden; }
+#app .mi.head { padding: 0 12px; font: 700 16px/24px Inter, system-ui, sans-serif; }
+#app .mi.green { color: var(--environment); } #app .mi.red { color: var(--error); }
+
+/* qr scanner */
+.qrpage { margin: 0 15px; display: flex; flex-direction: column; flex: 1; min-height: 0; }
+/* two boxes, each as wide as the screen half less 30px, with the card's 4px margin */
+.counts { display: flex; gap: 16px; }
+.count { flex: none; width: calc(50% - 15px); padding: 4px; }
+.cbox { position: relative; overflow: hidden; border-radius: 12px; background: var(--card-tint); box-shadow: 0 1px 2px #0000004d, 0 1px 3px 1px #00000026; padding: 20px 12px; text-align: center; color: var(--count); }
+.cbox .bubble { position: absolute; right: -20px; top: -20px; width: 100px; height: 100px; border-radius: 50%; background: currentColor; opacity: .1; pointer-events: none; }
+.cbox .ctitle { position: relative; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 14px; line-height: 24px; font-weight: 700; letter-spacing: .5px; color: var(--on-surface); }
+.cbox .ctitle .icon { width: 20px; height: 20px; color: var(--count); opacity: .7; }
+.cbox .cnum { position: relative; margin-top: 10px; height: 50px; display: flex; align-items: center; justify-content: center; font: 700 35px/36px Inter, system-ui, sans-serif; }
+/* the app gives these rows the screen's width, so they reach past the 15px margin */
+.syncmeta, .scanbar { margin: 0 -15px; display: flex; align-items: center; justify-content: flex-end; }
+.syncmeta { padding-right: 18px; }
+.cmini { display: inline-block; min-width: 10px; height: 20px; font: 700 16px/24px Inter, system-ui, sans-serif; vertical-align: middle; }
+.scanbar { justify-content: flex-start; }
+.scanbar h2 { padding-left: 10px; flex: 1; }
+.scanbar .icon-btn { margin: 0; }
+.scan-list { flex: 1; overflow-y: auto; min-height: 0; padding: 0 10px 0 0; scrollbar-width: thin; scrollbar-color: #9e9e9e99 transparent; }
+.scan-list::-webkit-scrollbar { width: 6px; } .scan-list::-webkit-scrollbar-thumb { background: #9e9e9e99; border-radius: 3px; }
+.scan-card { display: flex; align-items: center; gap: 16px; background: var(--secondary-container); border-radius: 16px; box-shadow: 0 1px 2px #0000004d, 0 1px 3px 1px #00000026; padding: 5px 16px; margin-bottom: 8px; }
+.scan-card .lead { width: 48px; height: 48px; flex: none; border-radius: 12px; background: #04589b1a; display: flex; align-items: center; justify-content: center; color: var(--secondary); }
+.scan-card .tid { flex: 1; min-width: 0; font: 600 16px/24px Inter, system-ui, sans-serif; word-break: break-all; }
+.scan-card .ok { color: #66bb6a; } .scan-card .pending { color: #bdbdbd; }
+#app .fab { position: absolute; width: 56px; height: 56px; border-radius: 16px; display: flex; align-items: center; justify-content: center; background: var(--primary); color: #fff; box-shadow: 0 3px 5px -1px #0003, 0 6px 10px #00000024, 0 1px 18px #0000001f; overflow: hidden; z-index: 3; }
+#app .fab.green { background: var(--environment); }
+.fab.bottom { right: 16px; bottom: 16px; }
+.fab.keyboard { right: 87px; bottom: 16px; }
+
+/* manual entry */
+.mentry { padding: 16px; }
+
+/* settings */
+.settings { padding: 0 4px; }
+.xcard { background: #fff; border-radius: 12px; margin: 4px 0; box-shadow: 0 1px 2px #0000004d, 0 1px 3px 1px #00000026; overflow: hidden; }
+.xtile { border-top: 1px solid var(--outline-variant); border-bottom: 1px solid var(--outline-variant); margin: 0 1px; }
+#app .xhead { width: 100%; min-height: 56px; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; text-align: left; position: relative; overflow: hidden; color: var(--primary); }
+.xhead .icon { color: var(--on-surface-variant); transition: transform .2s; }
+.xhead .icon.flip { transform: rotate(180deg); }
+#app .opt { width: 100%; min-height: 56px; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; text-align: left; color: var(--primary); position: relative; overflow: hidden; }
+.radio { width: 20px; height: 20px; flex: none; border: 2px solid var(--on-surface-variant); border-radius: 50%; position: relative; }
+.opt.on .radio { border-color: var(--primary); }
+.opt.on .radio::after { content: ''; position: absolute; inset: 3px; border-radius: 50%; background: var(--primary); }
+
+/* overlays */
+.scrim { position: absolute; inset: 0 0 30px; /* stop above the gesture bar */ background: #0000008a; z-index: 10; display: flex; flex-direction: column; justify-content: flex-end; animation: fade .2s; }
+@keyframes fade { from { opacity: 0; } }
+.scrim.center-box { justify-content: center; align-items: center; padding: 24px 40px; }
+.scrim.center-box.edge { padding: 0; } /* AlertDialog(insetPadding: zero) */
+.scrim.center-box.wide { padding: 24px 20px; } /* Dialog(insetPadding: horizontal 20) */
+.scrim.center-box.loading { padding: 0; }
+.ring { width: 36px; height: 36px; border-radius: 50%; border: 4px solid #04589b33; border-top-color: var(--primary); animation: spin .9s linear infinite; }
+.ring.lg { width: 28px; height: 28px; border-width: 3px; margin-bottom: 16px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.dialog { width: 100%; max-height: 92%; overflow-y: auto; background: #fff; border-radius: 28px; padding: 24px; box-shadow: 0 3px 5px -1px #0003, 0 6px 10px #00000024, 0 1px 18px #0000001f; }
+.dialog.result { width: calc(85% + 24px); padding: 0; }
+.dialog.result .acts { padding: 0 24px 24px 0; }
+.dialog.confirm { width: 100%; border-radius: 16px; padding: 20px; text-align: center; box-shadow: 0 4px 10px #0000001a; }
+.result-body { padding: 16px 20px; text-align: center; }
+.result-text { margin-top: 12px; }
+.result-details { margin: 16px 0; text-align: left; }
+.result-details h2 { text-align: center; margin-bottom: 16px; }
+.result-row { display: grid; grid-template-columns: minmax(0, 2fr) auto minmax(0, 3fr); padding: 4px 8px; align-items: center; }
+.result-row .val { padding-left: 16px; font: 700 16px/24px Inter, system-ui, sans-serif; word-break: break-word; }
+.confirm h2 { color: var(--primary); }
+.confirm .ttype { font-size: 18px; margin-top: 20px; }
+.confirm .sub { margin-top: 20px; }
+.confirm .acts { margin-top: 30px; }
+.sheet { background: #fff; border-radius: 28px 28px 0 0; padding: 24px; text-align: center; animation: up .25s cubic-bezier(.2, 0, 0, 1); }
+@keyframes up { from { transform: translateY(100%); } }
+.circle { width: 112px; height: 112px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto; background: #eb5f5f80; color: #eb5f5f; }
+.circle .icon { width: 32px; height: 32px; }
+.sheet h2 { margin-top: 8px; color: var(--error); }
+.sheet p { margin-top: 16px; color: var(--error); }
+.sheet .pbtn { margin-top: 24px; }
+.scrim.menu-scrim { background: transparent; }
+#snackbar { position: absolute; left: 50%; bottom: 64px; z-index: 30; max-width: calc(100% - 48px); padding: 10px 16px; border-radius: 6px; background: #0000008a; color: #fff; font-size: 16px; line-height: 22px; opacity: 0; transform: translate(-50%, 8px); transition: .2s; pointer-events: none; overflow-wrap: anywhere; }
+#snackbar.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* the native scanner screen (flutter_barcode_scanner), not part of the Flutter UI */
+#camera { position: absolute; inset: 36px 0 30px; /* under the status bar, above the gesture bar */ z-index: 60; display: flex; flex-direction: column; background: radial-gradient(120% 90% at 50% 0%, #26332b, #0b100d 70%); color: #fff; animation: fade .15s; }
+#camera[hidden] { display: none; }
+.cam-top { padding: 14px 20px 10px; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: #ffffff99; text-align: center; }
+.viewfinder { position: relative; width: 210px; height: 210px; flex: none; margin: 6px auto 0; border-radius: 12px; background: #ffffff1f; border: 1px solid #ffffff73; overflow: hidden; }
+.viewfinder i { position: absolute; left: 0; right: 0; top: 0; height: 2px; background: #ff0000; animation: scan 2.2s ease-in-out infinite alternate; }
+@keyframes scan { to { transform: translateY(208px); } }
+.cam-tickets { flex: 1; overflow-y: auto; padding: 22px 20px 96px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-content: start; }
+.cam-group { grid-column: 1 / -1; font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: #ffffffb3; }
+.cam-card { background: #fff; color: #00201f; border-radius: 10px; padding: 10px; text-align: left; cursor: pointer; }
+.cam-card canvas { width: 100%; height: auto; image-rendering: pixelated; display: block; }
+.cam-card b { display: block; margin-top: 8px; font-size: 13px; line-height: 18px; }
+.cam-card span { font-size: 11px; line-height: 15px; color: #757575; overflow-wrap: anywhere; }
+#app .cam-torch { position: absolute; right: 12px; top: 4px; width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; color: #fff; border-radius: 50%; }
+#camera.torch { background: radial-gradient(120% 90% at 50% 0%, #6b7d6f, #232b26 70%); }
+.cam-hint { padding: 14px 20px 0; text-align: center; font-size: 12px; color: #ffffffb3; }
+#app .cam-cancel { position: absolute; left: 0; right: 0; bottom: 16px; padding: 14px 12px; color: #fff; font: 400 18px/24px Inter, system-ui, sans-serif; text-align: center; background: linear-gradient(transparent, #0b100dd9 45%); }
+
+@media (max-width: 760px) { #camera { top: 0; } }
+@media (prefers-reduced-motion: reduce) { #app *, #app *::before { animation: none !important; transition: none !important; } }

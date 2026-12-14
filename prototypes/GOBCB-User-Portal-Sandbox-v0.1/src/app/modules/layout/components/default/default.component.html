@@ -1,0 +1,57 @@
+<div id="container-1" class="w-full">
+  <!-- TOOLBAR: Below static -->
+  <ng-container *ngTemplateOutlet="toolbar"></ng-container>
+  <!-- / TOOLBAR: Below static -->
+
+  <!-- CONTENT -->
+  <app-content class="main-content mt-18 bg-[#F4F6F8]"></app-content>
+  <!-- / CONTENT -->
+
+  <!-- FOOTER: Below static -->
+  <ng-container class="main-footer" *ngTemplateOutlet="footer"></ng-container>
+  <!-- / FOOTER: Below static -->
+</div>
+
+<!-- TOOLBAR -->
+<ng-template #toolbar>
+
+  @defer {
+    <app-toolbar
+    [userProfile]="userProfile"
+    [isAuthenticated]="isAuthenticated"
+    [isMobile]="(handheldDeviceBreakpointState$ | async)?.matches"
+    [scrolled]="scrolled$ | async"
+    [currentUrl]="currentUrl$ | async"
+    (preventScrolling)="toggleScroll($event)"
+    (signOut)="signOutUser()"
+  >
+  </app-toolbar>
+  } @loading (minimum 0.6s)  {
+    <header class="fixed top-0 w-full bg-white">
+      <div class="container mx-auto flex items-center justify-between py-4 gap-6 animate-pulse">
+        <a class="flex items-center space-x-4">
+          <div class="bg-gray-300 rounded-full w-8 h-8"></div>
+          <div class="bg-gray-300 w-20 h-7"></div>
+          <div class="bg-gray-300 w-14 h-7"></div>
+        </a>
+        <div class="hidden md:flex md:justify-end gap-6 items-center w-full">
+          <div class="bg-gray-300 rounded w-15 h-5"></div>
+          <div class="bg-gray-300 rounded w-15 h-5"></div>
+          <div class="bg-gray-300 rounded w-15 h-5"></div>
+          <div class="bg-gray-300 rounded w-20 h-5"></div>
+          <div class="bg-gray-300 rounded w-20 h-5"></div>
+        </div>
+        <div class="bg-gray-300 rounded w-20 h-5"></div>
+      </div>
+    </header>
+  }
+
+</ng-template>
+<!-- / TOOLBAR -->
+
+<!-- FOOTER -->
+<ng-template #footer>
+  <!-- <app-footer [isMobile]="(handheldDeviceBreakpointState$ | async)?.matches"></app-footer> -->
+  <app-footer></app-footer>
+</ng-template>
+<!-- / FOOTER -->

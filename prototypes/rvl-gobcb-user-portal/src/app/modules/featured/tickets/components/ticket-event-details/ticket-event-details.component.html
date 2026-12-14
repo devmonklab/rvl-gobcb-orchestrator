@@ -1,0 +1,134 @@
+<div
+  *ngIf="bookedTickets?.eventDetails"
+  class="bg-white rounded-lg max-w-screen-md mx-auto"
+>
+  <!-- Header -->
+  <h2 class="pt-4 pl-6 text-xl font-inter font-bold text-gray-800">
+    {{ 'EVENT_DETAILS_PAGE.TITLE' | translate }}
+  </h2>
+
+  <!-- Event Banner -->
+  <div class="w-full overflow-hidden">
+    <img
+      [src]="bookedTickets?.eventDetails?.bannerImage"
+      alt="Event Banner"
+      class="w-full object-cover"
+    />
+  </div>
+
+  <!-- Event Info -->
+  <div class="space-y-3 p-6">
+    <!-- Event Title -->
+    <h2 class="text-2xl font-inter font-bold text-gray-800">
+      {{ bookedTickets?.eventDetails?.eventName }}
+    </h2>
+    <!-- Event Date and Time -->
+    <div class="text-sm text-gray-600 flex items-center space-x-2 font-inter">
+      <img
+        src="assets/icons/TicketDetails/calendar-2.png"
+        alt="Date Icon"
+        class="h-4 w-4"
+      />
+      <span>{{
+        bookedTickets?.eventDetails?.eventStartDateTime
+          | date : "EEE d MMM, y hh:mm a"
+      }}</span>
+    </div>
+    <!-- Event Venue -->
+    <div class="text-sm text-gray-600 flex items-center space-x-2 font-inter">
+      <img src="assets/icons/TicketDetails/map-marker.png" alt="Location Icon" class="h-4 w-4" />
+      <span>
+        {{ bookedTickets?.eventDetails?.venue.name }},
+        {{ bookedTickets?.eventDetails?.venue.location }}
+      </span>
+    </div>
+    <!-- Duration -->
+    <div class="text-sm text-gray-600 flex items-center space-x-2 font-inter">
+      <img src="assets/icons/TicketDetails/clock.png" alt="Clock Icon" class="h-4 w-4" />
+      <span>
+        {{ 'EVENT_DETAILS_PAGE.DURATION' | translate }}:
+        {{ bookedTickets?.eventDetails?.eventStartDateTime | eventDurationPipe : bookedTickets?.eventDetails?.eventEndDateTime }}
+      </span>
+    </div>
+    <!-- Tickets -->
+    <div class="text-sm text-gray-600 flex items-center space-x-2 font-inter">
+      <img src="assets/icons/TicketDetails/ticket-2.png" alt="Tickets Icon" class="h-4 w-4" />
+      <span>
+        {{ 'EVENT_DETAILS_PAGE.TICKETS' | translate }}:
+        {{ bookedTickets.numberOfSeats }}
+        {{ bookedTickets.numberOfSeats > 1 ? ('EVENT_DETAILS_PAGE.TICKETS_PLURAL' | translate) : ('EVENT_DETAILS_PAGE.TICKET' | translate) }}
+      </span>
+    </div>
+    <!-- Status -->
+    <div class="text-sm text-gray-600 flex items-center space-x-2 font-inter">
+      <img src="assets/icons/TicketDetails/timer.png" alt="Tickets Icon" class="h-4 w-4" />
+      <span class="bg-green-100 text-green-600 px-3 py-1 text-sm font-medium rounded-lg">
+        {{ bookedTickets?.status }}
+      </span>
+    </div>
+    <!-- Purchase Date -->
+    <div class="text-sm text-gray-600 flex items-center space-x-2 font-inter">
+      <img src="assets/icons/TicketDetails/timer-pause.png" alt="Tickets Icon" class="h-4 w-4" />
+      <span>
+        {{ 'EVENT_DETAILS_PAGE.PURCHASE_DATE' | translate }}:
+        {{ bookedTickets.createdAt | date : "d MMM, yyyy" }}
+      </span>
+    </div>
+  </div>
+
+  <!-- Event Segments -->
+  <h2 class="max-w-screen-md text-xl font-bold text-gray-800 mt-8 mb-4 font-inter px-6">
+    {{ 'EVENT_DETAILS_PAGE.EVENT_SEGMENTS' | translate }}
+    ({{ bookedTickets?.eventDetails?.segments.length }})
+  </h2>
+
+  <div *ngIf="bookedTickets?.eventDetails?.segments.length > 0" class="space-y-4 px-6 pb-6">
+    <!-- Single Event Segment -->
+    <div *ngFor="let segment of bookedTickets?.eventDetails?.segments" class="bg-gray-50 rounded-lg">
+      <img [src]="segment.bannerImage" alt="Event Segment" class="w-full rounded-t-3xl object-cover" />
+      <div class="p-4">
+        <div *ngIf="segment.segmentType === 'Sport'; else otherTemplate" class="flex items-center justify-center space-x-6 py-4 font-inter">
+          <!-- Team 1 -->
+          <div class="flex items-center">
+            <img [src]="segment.team1Logo" alt="{{ segment.team1 }} Logo" class="w-12 pr-3" />
+            <p class="text-md font-bold text-[#212B36]">{{ segment.team1 }}</p>
+          </div>
+
+          <!-- VS Text -->
+          <p class="text-md font-medium text-gray-500">{{ 'EVENT_DETAILS_PAGE.VS' | translate }}</p>
+
+          <!-- Team 2 -->
+          <div class="flex items-center space-x-2">
+            <p class="text-md font-bold text-[#212B36]">{{ segment.team2 }}</p>
+            <img [src]="segment.team2Logo" alt="{{ segment.team2 }} Logo" class="w-12 pl-3" />
+          </div>
+        </div>
+
+        <ng-template #otherTemplate>
+          <div class="text-lg font-semibold font-inter mb-2 text-left pb-2">
+            {{ segment.name }}
+          </div>
+        </ng-template>
+
+        <div class="grid grid-cols-2 text-sm text-gray-600 gap-y-2 mt-2 font-inter">
+          <div>
+            <span class="block font-medium text-gray-800">{{ 'EVENT_DETAILS_PAGE.EVENT_TYPE' | translate }}</span>
+            <span>{{ segment.segmentType }}</span>
+          </div>
+          <div>
+            <span class="block font-medium text-gray-800">{{ 'EVENT_DETAILS_PAGE.START_TIME' | translate }}</span>
+            <span>{{ segment.startDateTime | date : "hh:mm a" }}</span>
+          </div>
+          <div>
+            <span class="block font-medium text-gray-800">{{ 'EVENT_DETAILS_PAGE.END_TIME' | translate }}</span>
+            <span>{{ segment.endDateTime | date : "hh:mm a" }}</span>
+          </div>
+          <div>
+            <span class="block font-medium text-gray-800">{{ 'EVENT_DETAILS_PAGE.DURATION' | translate }}</span>
+            <span>{{ segment.startDateTime | eventDurationPipe : segment.endDateTime }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

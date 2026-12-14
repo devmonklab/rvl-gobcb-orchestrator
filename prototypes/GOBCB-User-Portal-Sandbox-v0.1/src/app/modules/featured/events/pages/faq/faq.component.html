@@ -1,0 +1,47 @@
+<!-- ... existing code ... -->
+<div
+  class="xl:bg-cover md:bg-contain bg-left-bottom bg-no-repeat md:min-h-192 py-16 pt-6 md:mt-10"
+>
+  <section class="container mx-auto">
+    <h1 class="my-4 mb-[3.5rem] text-4xl font-[500] font-inter">{{ 'FOOTER.FREQUENTLY_ASKED_QUESTIONS' | translate }}</h1>
+    @defer (on timer(600ms)) {
+      @if (faqList.length > 0) {
+      <mat-accordion class="font-inter">
+        <div class="shadow-xl shadow-slate-300 rounded-[15px] p-2 bg-white">
+          <div class="flex justify-center">
+            <!-- <hr class="w-[95%] border-gray-200" /> -->
+          </div>
+          @for (faq of faqList; track faq; let i = $index) {
+            @if (i > 0) {
+          <div class="flex justify-center">
+            <hr class="w-[95%] border-t border-gray-200">
+          </div>
+        }
+          <mat-expansion-panel
+            class="px-2 border-none shadow-none"
+          >
+
+            <mat-expansion-panel-header class="py-10 sm:py-8 font-inter">
+              <mat-panel-title class="text-lg font-inter">
+                {{ faq.question }}
+              </mat-panel-title>
+            </mat-expansion-panel-header>
+            <p class="text-md font-inter">
+              {{ faq.answer }}
+            </p>
+          </mat-expansion-panel>
+        }
+        </div>
+      </mat-accordion>
+      } @else {
+      <div class="flex justify-center items-center py-16">
+        <p class="text-lg font-inter text-gray-600">No FAQ available</p>
+      </div>
+      }
+    } @loading (minimum 600ms) {
+      <div class="flex justify-center items-center py-16">
+        <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
+      </div>
+    }
+  </section>
+</div>

@@ -1,0 +1,42 @@
+@defer {
+<div class="bg-[#015B96] bg-opacity-5 p-4 sm:p-6 rounded-3xl">
+  <div class="mx-auto grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
+    <!-- Left Section -->
+    <div
+      class="bg-white rounded-lg flex flex-col justify-center items-center h-40 sm:h-48 lg:h-64 relative overflow-hidden"
+    >
+      <!-- Sponsor Image with Smooth Transition -->
+      <img
+        [src]="hoveredImage || defaultImage"
+        alt="Main Sponsor"
+        class="lg:h-40 md:h-40 sm:h-36 h-32 object-contain cursor-pointer transition-transform duration-500 ease-in-out transform scale-95 opacity-0"
+        [class.opacity-100]="hoveredImage"
+        [class.scale-100]="hoveredImage"
+        [class.opacity-50]="!hoveredImage"
+        [class.scale-95]="!hoveredImage"
+      />
+    </div>
+
+    <!-- Right Section -->
+    <div class="rounded-lg grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
+      <!-- Each Logo Item -->
+      <div
+        *ngFor="let banner of sponsors$ | async; let i = index"
+        class="flex justify-center items-center border rounded-xl bg-white p-3 sm:p-4 cursor-pointer"
+        (mouseover)="onHover(banner)"
+        (mouseleave)="onHoverLeave()"
+        (touchstart)="onHover(banner)"
+        (touchend)="onHoverLeave()"
+      >
+        <img
+          [src]="banner.thumbnailUrl || 'assets/icons/logo.svg'"
+          alt="Sponsor Logo"
+          class="h-18 w-auto transition-transform duration-300 hover:scale-110"
+        />
+      </div>
+    </div>
+  </div>
+</div>
+
+}
+@loading(minimum 0.6s) {}

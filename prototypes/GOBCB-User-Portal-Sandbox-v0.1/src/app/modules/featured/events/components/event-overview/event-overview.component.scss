@@ -1,0 +1,128 @@
+::ng-deep .pricing-modal-dialog {
+  .mat-mdc-dialog-container {
+    padding: 0;
+    overflow: hidden;
+  }
+}
+
+.pricing-modal {
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  max-height: 85vh;
+
+  .pricing-modal-header {
+    flex-shrink: 0;
+  }
+
+  .pricing-modal-body {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    min-height: 200px;
+    max-height: calc(85vh - 180px);
+
+    .pricing-loading-container,
+    .pricing-table-container {
+      overflow-x: auto;
+
+      table {
+        border-collapse: separate;
+        border-spacing: 0;
+        border: 1px solid #e5e7eb;
+        border-radius: 0.5rem;
+
+        thead {
+          th {
+            background-color: #f9fafb;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            border-bottom: 2px solid #e5e7eb;
+          }
+        }
+
+        tbody {
+          tr {
+            border-bottom: 1px solid #e5e7eb;
+
+            &:last-child {
+              border-bottom: none;
+            }
+
+            &:hover {
+              background-color: #f9fafb;
+            }
+          }
+        }
+      }
+    }
+
+    .pricing-loading-container {
+      .pricing-table-skeleton {
+        table tbody tr:hover {
+          background-color: transparent;
+        }
+      }
+    }
+
+    &::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    &::-webkit-scrollbar-track {
+      background: #f1f1f1;
+      border-radius: 4px;
+    }
+
+    &::-webkit-scrollbar-thumb {
+      background: #888;
+      border-radius: 4px;
+    }
+
+    &::-webkit-scrollbar-thumb:hover {
+      background: #555;
+    }
+  }
+
+  .pricing-modal-footer {
+    flex-shrink: 0;
+    background-color: white;
+  }
+
+  @media (max-width: 768px) {
+    max-height: 90vh;
+
+    .pricing-modal-header {
+      padding: 1rem !important;
+    }
+
+    .pricing-modal-body {
+      max-height: calc(90vh - 160px);
+
+      .pricing-table-container {
+        table {
+          th, td {
+            padding: 0.5rem !important;
+            font-size: 0.875rem;
+          }
+        }
+      }
+    }
+
+    .pricing-modal-footer {
+      padding: 1rem !important;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .pricing-modal-header {
+      h2 {
+        font-size: 1.25rem;
+      }
+      h3 {
+        font-size: 1rem;
+      }
+    }
+  }
+}

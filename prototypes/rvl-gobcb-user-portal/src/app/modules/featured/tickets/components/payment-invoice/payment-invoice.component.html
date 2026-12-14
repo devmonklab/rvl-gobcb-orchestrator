@@ -1,0 +1,138 @@
+<div class="bg-white p-6 rounded-2xl">
+    <div class="flex justify-between items-center mb-4">
+        <h2 class="text-2xl font-medium">{{ 'INVOICE.TITLE' | translate }}</h2>
+        <div class="flex space-x-3">
+            <button
+            class="px-4 py-2 text-[#015B96] text-inter border-1 border-[#015B96] hover:bg-[#015B9614] rounded-lg focus:outline-none"
+          (click)="onBackClick()">
+            {{ 'INVOICE.GO_BACK' | translate }}
+          </button>
+            <button mat-flat-button color="primary" class="rounded-lg bg-[#015B96] border-1 border-[#015B96] hover:bg-[#014A7A]"
+            style="display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 4px;"
+            (click)="downloadInvoice()">
+                <img src="assets/icons/tickets/ic_download.svg" alt="Download" class="w-4 h-4 mr-2"  style="display: inline-block;" />
+                <span class="text-white">{{ 'INVOICE.DOWNLOAD' | translate }}</span>
+            </button>                  
+        </div>
+    </div>
+    <div *ngIf="errorMessage" class="w-40vh h-auto flex items-center bg-red-100 text-red-700 p-2 rounded-lg mb-4 font-inter">
+        <img src="assets/icons/auth/error-icon-round.svg" alt="error" class="w-4 h-auto mr-2" />
+          <span [innerHTML]="formattedErrorMessage"></span>
+    </div>
+    <mat-card class="p-4">
+        <div class="overflow-x-auto">
+            <table class="w-full border-collapse min-w-[500px]" style="height: 500px;">
+                <tbody>
+                    <tr class="border-b">
+                        <td class="py-3 text-xl" style="width: 35%;">{{ 'INVOICE.ORDER_ID' | translate }}</td>
+                        <td class="py-3 text-lg" style="width: 65%;">
+                            <div class="flex items-center flex-wrap">
+                                <span class="mr-3">:</span>
+                                <span class="break-all">{{ ticketDetails?.orderNumber }}</span>
+                                <button
+                                    type="button"
+                                    class="ml-1 hover:bg-gray-100 flex items-center justify-center flex-shrink-0"
+                                    (click)="copyOrderId(ticketDetails?.orderNumber)"
+                                    title="Copy Order ID"
+                                    style="width: 28px; height: 28px;"
+                                >
+                                    <img src="assets/icons/tickets/copy.svg" alt="Copy Icon" class="w-4 h-4" />
+                                </button>
+                                <span *ngIf="copyMessage" class="ml-2 text-green-600 text-sm font-medium">{{ 'INVOICE.COPIED' |translate }}</span>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr class="border-b">
+                        <td class="py-3 text-xl" style="width: 35%;">{{ 'INVOICE.PURCHASE_DATE' | translate }}</td>
+                        <td class="py-3 ml-2 text-lg break-words" style="width: 65%;"><span class="mr-2">:</span> {{ ticketDetails?.createdAt | date:'d MMM, y,  hh:mm a' }}</td>
+                    </tr>
+                    <tr class="border-b">
+                        <td class="py-3 text-xl" style="width: 35%;">{{ 'INVOICE.USER_NAME' | translate }}</td>
+                        <td class="py-3 ml-2 text-lg break-words" style="width: 65%;"><span class="mr-2">:</span>  {{ userProfile?.user_data?.name || 'N/A' }}</td>
+                    </tr>
+                    <tr class="border-b">
+                        <td class="py-3 text-xl" style="width: 35%;">{{ 'INVOICE.CONTACT' | translate }}</td>
+                        <td class="py-3 ml-2 text-lg break-all" style="width: 65%;"><span class="mr-2">:</span>  {{ userProfile?.user_data?.phone || 'N/A' }}</td>
+                    </tr>
+                    <tr class="border-b">
+                        <td class="py-3 text-xl" style="width: 35%;">{{ 'INVOICE.EVENT_NAME' | translate }}</td>
+                        <td class="py-3 ml-2 text-lg break-words" style="width: 65%;"><span class="mr-2">:</span> {{ ticketDetails?.eventDetails?.eventName || 'N/A' }}</td>
+                    </tr>
+                <tr class="border-b">
+                    <td class="py-3 text-xl" style="width: 35%;">{{ 'INVOICE.TICKETS_PURCHASED' | translate }}</td>
+                    <td class="py-3 ml-2 text-lg" style="width: 65%;"><span class="mr-2">:</span> {{ ticketDetails?.numberOfSeats }}</td>
+                </tr>
+                <tr class="border-b">
+                    <td class="py-3 text-xl" style="width: 35%;">{{ 'INVOICE.PRICE_PER_TICKET' | translate }}</td>
+                    <td class="py-3 ml-2 text-lg" style="width: 65%;"><span class="mr-2">:</span> BDT {{ pricePerTicket().toFixed(2) }}</td>
+                </tr>
+
+                <tr class="border-b">
+                    <td class="py-3 text-xl" style="width: 35%;">{{ 'INVOICE.SUBTOTAL' | translate }}</td>
+                    <td class="py-3 ml-2 text-lg" style="width: 65%;"><span class="mr-2">:</span> BDT {{  subTotal().toFixed(2) }}</td>
+                </tr>
+
+               <!--this will be shown conditionally based on the existance of Discount-->
+               @if(ticketDetails?.discount && ticketDetails.discount > 0){
+                 <tr class="border-b">
+                    <td class="py-3 text-xl" style="width: 35%;">{{ 'INVOICE.SYSTEM_DISCOUNT' | translate }}</td>
+                    <td class="py-3 ml-2 text-lg text-red-500" style="width: 65%;"><span class="mr-2">:</span> - BDT {{ ticketDetails?.discount?.toFixed(2) }}</td>
+                </tr>
+               }           
+
+                <tr class="border-b">
+                    <td class="py-3 text-xl" style="width: 35%;">
+                        {{ 'INVOICE.PROMO_DISCOUNT' | translate }}
+                        <span *ngIf="ticketDetails?.promoCode">({{ ticketDetails.promoCode }})</span>
+                    </td>
+                    <td class="py-3 ml-2 text-lg" style="width: 65%;">
+                        <span class="mr-2">:</span>
+                        <ng-container *ngIf="ticketDetails?.promoDiscount && ticketDetails.promoDiscount !== 0">
+                            <span class="text-lg text-red-500">
+                             - BDT {{ ticketDetails.promoDiscount.toFixed(2) }}
+                            </span>
+                        </ng-container>
+                        <ng-container *ngIf="!ticketDetails?.promoDiscount || ticketDetails.promoDiscount === 0">
+                        N/A
+                        </ng-container>
+                    </td>
+                </tr>
+
+                <tr class="border-b">
+                    <td class="py-3 text-xl" style="width: 35%;">{{ 'INVOICE.SERVICE_CHARGE' | translate }}</td>
+                    <td class="py-3 ml-2 text-lg" style="width: 65%;"> 
+                        <span class="mr-2">:</span>
+                        <span *ngIf="ticketDetails?.platformCharge > 0">
+                            BDT {{ ticketDetails?.platformCharge?.toFixed(2) }}
+                        </span>
+                        <span *ngIf="ticketDetails?.platformCharge <= 0">
+                            N/A
+                        </span>
+                    </td>
+                </tr>
+
+                <tr class="border-b">
+                    <td class="py-3 text-xl" style="width: 35%;">{{ 'INVOICE.VAT' | translate }}</td>
+                    <td class="py-3 ml-2 text-lg" style="width: 65%;"><span class="mr-2">:</span> BDT {{ ticketDetails?.vat?.toFixed(2) || '0.00'}}
+                    </td>
+                </tr>
+
+                <tr class="border-b">
+                    <td class="py-3 text-xl" style="width: 35%;">{{ 'INVOICE.PAYMENT_METHOD' | translate }}</td>
+                    <td class="py-3 ml-2 text-lg" style="width: 65%;"><span class="mr-3">:</span>{{ticketDetails?.paymentMethod}}</td>
+                </tr>
+
+                    <tr class="border-b">
+                        <td class="py-3 text-xl" style="width: 35%;">{{ 'INVOICE.TXN_ID' | translate }}</td>
+                        <td class="py-3 ml-2 text-lg break-all" style="width: 65%;"><span class="mr-3">:</span>{{ticketDetails?.transactionId}} </td>
+                    </tr>
+                
+                    <tr class="font-medium text-xl bg-[#F2F7F4]">
+                        <td class="py-4" style="width: 35%;">{{ 'INVOICE.TOTAL' | translate }}</td>
+                        <td class="py-4 ml-2" style="width: 65%;"><span class="mr-2">:</span> BDT {{ ticketDetails?.totalCharge?.toFixed(2) }}</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </mat-card>
+</div>

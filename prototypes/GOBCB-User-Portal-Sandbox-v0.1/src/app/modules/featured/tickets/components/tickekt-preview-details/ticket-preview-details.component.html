@@ -1,0 +1,251 @@
+<div class="w-full flex flex-col gap-4">
+  <div
+    class="w-full md:max-w-full mx-auto mb-1 border border-[#B6D6F6] rounded-2xl shadow-[0_2px_8px_0_rgba(0,123,150,0.08)] p-5 cursor-pointer hover:shadow-[0_6px_24px_rgba(1,91,150,0.12)] transition-shadow duration-200"
+    style="background: linear-gradient(135deg, #F6FBFF 0%, #E6F0FF 100%);" role="button" tabindex="0">
+    <div class="flex flex-col md:flex-row gap-6">
+      <div class="flex-1 min-w-0">
+        <div class="flex items-center justify-between mb-3 border-b-2 border-dotted border-gray-300 pb-1">
+          <div class="grid grid-cols-[110px_1fr] gap-y-1 gap-x-4 text-sm font-inter mb-1">
+            <div class="text-md text-gray-900">{{"TICKET_GENERIC.NAME" | translate}}</div>
+            <div class="flex">
+              <span class="mr-2">:</span>
+              <div class="font-semibold text-md text-gray-800">{{ ticektUserForm.value.name}}</div>
+            </div>
+
+            <div class="text-md text-gray-900">{{"TICKET_GENERIC.PHONE" | translate}}</div>
+            <div class="flex">
+              <span class="mr-2">:</span>
+              <div class="font-semibold text-md text-gray-800">{{ ticektUserForm.value.phone}}</div>
+            </div>
+          </div>
+          <div class="flex gap-2">
+           <ng-container
+              *ngIf="ticket.status === ticketStatus.Generated && bookedTickets.status === bookingStatus.Generated; else notGenerated">
+              <div class="flex gap-2">
+                <span role="button" tabindex="0" title="Share Ticket" aria-label="Share Ticket"
+                  (click)="shareTicket(ticket)" (keydown.enter)="shareTicket(ticket)"
+                  (keydown.space)="shareTicket(ticket); $event.preventDefault()"
+                  class="hover:bg-[#015B9614] rounded-full p-2 inline-flex items-center justify-center overflow-hidden cursor-pointer"
+                  matRipple
+                  [matRippleColor]="'rgba(1,91,150,0.12)'">
+                  <img src="assets/icons/tickets/share-icon.svg" alt="" class="w-5 h-5 select-none" draggable="false" />
+                </span>
+                <span role="button" tabindex="0" title="Download Ticket" aria-label="Download Ticket"
+                  (click)="downloadTicket(ticket)" (keydown.enter)="downloadTicket(ticket)"
+                  (keydown.space)="downloadTicket(ticket); $event.preventDefault()"
+                  class="hover:bg-[#015B9614] rounded-md p-2 inline-flex items-center justify-center overflow-hidden cursor-pointer"
+                  style="border: 1px solid #015B967A;"
+                  matRipple
+                  [matRippleColor]="'rgba(1,91,150,0.12)'">
+                  <img src="assets/icons/tickets/download_button.svg" alt="" class="w-5 h-5" />
+                </span>
+              </div>
+            </ng-container>
+
+            <ng-template #notGenerated>
+              <div
+                class="bg-red-50 border border-red-200 rounded-lg p-4 text-center flex flex-col justify-center items-center w-12 h-12">
+                <img src="assets/icons/tickets/scan-barcode.png" alt="Pending Ticket" />
+                <!-- <p class="text-sm text-red-600">Tickets will be available soon. Stay tuned!</p> -->
+              </div>
+            </ng-template>
+
+            <!-- <span role="button" tabindex="0" title="Share Ticket" aria-label="Share Ticket"
+              (click)="shareTicket(ticket)" (keydown.enter)="shareTicket(ticket)"
+              (keydown.space)="shareTicket(ticket); $event.preventDefault()"
+              class="hover:bg-[#017B9614] rounded-full p-2 inline-flex items-center justify-center">
+              <img src="assets/icons/tickets/share-icon.svg" alt="" class="w-5 h-5 select-none" draggable="false" />
+            </span>
+            <span role="button" tabindex="0" title="Download Ticket" aria-label="Download Ticket"
+              (click)="downloadTicket(ticket)" (keydown.enter)="downloadTicket(ticket)"
+              (keydown.space)="downloadTicket(ticket); $event.preventDefault()"
+              class="hover:bg-[#017B9614] rounded-md p-2 inline-flex items-center justify-center"
+              style="border: 1px solid #015B967A;">
+              <img src="assets/icons/tickets/download_button.svg" alt="" class="w-5 h-5" />
+            </span> -->
+          </div>
+        </div>
+
+        <div class="grid grid-cols-[95px_1fr] gap-y-1 gap-x-8 text-sm font-inter mb-4">
+          <div class="text-md text-gray-900">{{"TICKET_GENERIC.TICKET_ID" | translate}}</div>
+          <div class="flex">
+            <span class="mr-2">:</span>
+            <div class="font-semibold text-md text-gray-800">{{ ticket?.ticketNumber }}</div>
+          </div>
+
+          <div class="text-md text-gray-900">{{"TICKET_GENERIC.PRICE" | translate}}</div>
+          <div class="flex">
+            <span class="mr-2">:</span>
+            <div class="font-semibold text-md text-gray-800">
+              {{ bookedTickets?.vatIncludedBasePricePerSeat.toFixed(2) }} (Incl. VAT)
+            </div>
+          </div>
+
+          <!-- Show Dynamic Ticket Attributes for non-Exhibition Hall venues -->
+          <ng-container *ngIf="bookedTickets?.ticketAttributes?.dynamicAttributes?.length > 0">
+            @for(attr of bookedTickets?.ticketAttributes?.dynamicAttributes; track attr.name) {
+              <div class="text-md text-gray-900">{{ getAttributeTranslationKey(attr.name) | translate }}</div>
+              <div class="flex">
+                <span class="mr-2">:</span>
+                <div class="font-semibold text-md text-gray-800">
+                  {{ attr.value }}
+                  <ng-container *ngIf="attr.name === 'Level' && bookedTickets?.hasSeats">
+                    ({{ ticket?.seat }})
+                  </ng-container>
+                </div>
+              </div>
+            }
+          </ng-container>
+
+          <!-- Show Ticket Category for Exhibition Hall -->
+          <!-- <ng-container *ngIf="bookedTickets?.eventDetails?.venue?.type !== 'Stadium' && ticket?.categoryName">
+            <div class="text-md text-gray-900">{{"TICKET_GENERIC.CATEGORY" | translate}}</div>
+            <div class="flex">
+              <span class="mr-2">:</span>
+              <div class="font-semibold text-md text-gray-800">
+                {{ ticket.categoryName }}
+              </div>
+            </div>
+          </ng-container> -->
+
+          <!-- Show Venue Type for Exhibition Hall -->
+          <!-- <ng-container *ngIf="bookedTickets?.eventDetails?.venue?.type !== 'Stadium'">
+            <div class="text-md text-gray-900">{{"TICKET_GENERIC.VENUE_TYPE" | translate}}</div>
+            <div class="flex">
+              <span class="mr-2">:</span>
+              <div class="font-semibold text-md text-gray-800">
+                {{ formatVenueType(bookedTickets?.eventDetails?.venue?.type) }}
+              </div>
+            </div>
+          </ng-container> -->
+
+          
+
+          <!-- <ng-container *ngIf="bookedTickets?.eventDetails?.venue?.type !== 'ExhibitionHall'">
+            <div class="text-md text-gray-900">{{"TICKET_GENERIC.GALLERY" | translate}}</div>
+            <div class="flex">
+              <span class="mr-2">:</span>
+              <div class="font-semibold text-md text-gray-800">
+                {{ bookedTickets?.venueDetails?.gallery }}
+              </div>
+            </div>
+
+            <div class="text-md text-gray-900">{{"TICKET_GENERIC.BLOCK" | translate}}</div>
+            <div class="flex">
+              <span class="mr-2">:</span>
+              <div class="font-semibold text-md text-gray-800">
+                {{ bookedTickets?.venueDetails?.block }}
+              </div>
+            </div>
+
+            <div class="text-md text-gray-900">
+              {{ (bookedTickets?.hasSeats ? 'TICKET_GENERIC.ROW' : 'TICKET_GENERIC.LEVEL') | translate }}
+            </div>
+            <div class="flex">
+              <span class="mr-2">:</span>
+              <div class="font-semibold text-md text-gray-800">
+                {{ bookedTickets?.venueDetails?.level }}
+                <ng-container *ngIf="bookedTickets?.hasSeats">
+                  ({{ ticket?.seat }})
+                </ng-container>
+              </div>
+            </div>
+
+          <div class="text-md text-gray-900">{{"TICKET_GENERIC.ENTRY_GATE" | translate}}</div>
+          <div class="flex">
+            <span class="mr-2">:</span>
+            <div class="font-semibold text-md text-gray-800">
+              {{ bookedTickets?.venueDetails?.entryGate }}
+            </div>
+          </div>
+
+          <div class="text-md text-gray-900">{{"TICKET_GENERIC.MINI_GATE" | translate}}</div>
+          <div class="flex">
+            <span class="mr-2">:</span>
+            <div class="font-semibold text-md text-gray-800">
+              {{ bookedTickets?.venueDetails?.miniGate }}
+            </div>
+
+          </div>
+
+          <div class="text-md text-gray-900">{{"TICKET_GENERIC.BLOCK" | translate}}</div>
+          <div class="flex">
+            <span class="mr-2">:</span>
+            <div class="font-semibold text-md text-gray-800">
+              {{ bookedTickets?.venueDetails?.block }}
+            </div>
+
+          </div>
+
+
+          <div class="text-md text-gray-900">
+            {{ bookedTickets?.hasSeats ? 'Row' : 'Level' }}
+            {{ (bookedTickets?.hasSeats ? 'TICKET_GENERIC.ROW' : 'TICKET_GENERIC.LEVEL') | translate }}
+          </div> -->
+          <!-- <div class="flex">
+            <span class="mr-2">:</span>
+            <div class="font-semibold text-md text-gray-800">
+              {{ bookedTickets?.venueDetails?.level }}
+              <ng-container *ngIf="bookedTickets?.hasSeats">
+                ({{ ticket?.seat }})
+              </ng-container>
+            </div>
+          </div> -->
+        </div>
+
+      </div>
+
+
+      <div class="flex-1 min-w-0 flex flex-col items-start">
+        <div class="w-full bg-[#015B961F] rounded-xl p-4 flex flex-col gap-2 h-full">
+          <div class="font-inter font-bold text-[#015B96] text-base mb-1 text-center">
+            {{ bookedTickets?.eventDetails?.eventName }}
+          </div>
+          <div class="text-center text-gray-700 text-sm mb-2">
+            {{"TICKET_GENERIC.EVENT_DATE" | translate}}: {{
+            bookedTickets?.eventDetails?.eventStartDateTime
+            | date : "dd MMM, yyyy"
+            }}
+          </div>
+          <div class="space-y-2">
+            <ng-container *ngFor="let segment of bookedTickets?.eventDetails?.segments; let i = index">
+              <ng-container *ngIf="i < 2">
+                <div class="flex justify-between items-center bg-white rounded-md px-3 py-2 shadow-sm">
+                  <div class="font-inter text-gray-800 text-md">
+                    <ng-container *ngIf="segment.segmentType === 'Concert'">
+                      {{ segment.name }}
+                    </ng-container>
+                    <ng-container *ngIf="segment.segmentType === 'Sport'">
+                      {{ segment.team1 }} vs {{ segment.team2 }}
+                    </ng-container>
+                  </div>
+                  <div
+                    class="text-right pl-3 ml-3 border-l border-dashed border-gray-300 self-stretch flex flex-col justify-center">
+                    <div class="text-md text-[#637381] font-inter whitespace-nowrap">
+                      {{"TICKET_GENERIC.SEGMENT_STARTS_FROM" | translate}}</div>
+                    <div class="font-inter whitespace-nowrap">
+                      {{ segment.startDateTime | date : "hh:mm a" }}
+                    </div>
+                  </div>
+                </div>
+              </ng-container>
+            </ng-container>
+            <ng-container *ngIf="bookedTickets?.eventDetails?.segments?.length > 2">
+              <div class="text-center text-xs text-gray-600 pt-2">
+                {{ 'TICKET_GENERIC.MORE_SEGMENTS' | translate:{ count: bookedTickets?.eventDetails?.segments.length - 2
+                } }}
+              </div>
+            </ng-container>
+          </div>
+
+        </div>
+        <div class="flex items-center justify-center mt-4 w-full ">
+          <img src="assets/icons/tickets/map-marker.png" alt="Location Icon" class="inline h-5 mr-2" />
+          <span class="font-inter text-gray-700 text-base">
+            {{ bookedTickets?.eventDetails?.venue?.name }}, {{ bookedTickets?.eventDetails?.venue?.location }}
+          </span>
+        </div>
+
+      </div>
+    </div>
+  </div>

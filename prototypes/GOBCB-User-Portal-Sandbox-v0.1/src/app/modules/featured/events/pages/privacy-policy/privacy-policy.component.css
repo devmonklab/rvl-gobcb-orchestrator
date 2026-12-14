@@ -1,0 +1,552 @@
+.content-display,
+.content-display * {
+  font-family: 'Inter', sans-serif !important;
+}
+
+.content-display {
+  font-size: 14px !important;
+  line-height: 1.6 !important;
+  color: #1a1a1a !important;
+}
+
+.content-display h1,
+.content-display h2,
+.content-display h3,
+.content-display h4,
+.content-display h5,
+.content-display h6 {
+  color: #1a1a1a !important;
+  font-family: 'Inter', sans-serif !important;
+}
+
+.content-display h1 {
+  font-size: 2.5rem !important;
+  font-weight: 700 !important;
+  margin: 1.5rem 0 1rem 0 !important;
+  line-height: 1.3 !important;
+}
+
+.content-display h1 strong,
+.content-display h1 b {
+  font-weight: 700 !important;
+}
+
+.content-display h2 {
+  font-size: 2rem !important;
+  font-weight: 700 !important;
+  margin: 1.25rem 0 0.875rem 0 !important;
+  line-height: 1.35 !important;
+}
+
+.content-display h3 {
+  font-size: 1.75rem !important;
+  font-weight: 700 !important;
+  margin: 1rem 0 0.75rem 0 !important;
+  line-height: 1.4 !important;
+}
+
+.content-display h4 {
+  font-size: 1.5rem !important;
+  font-weight: 600 !important;
+  margin: 0.875rem 0 0.625rem 0 !important;
+  line-height: 1.45 !important;
+}
+
+.content-display h5 {
+  font-size: 1.25rem !important;
+  font-weight: 600 !important;
+  margin: 0.75rem 0 0.5rem 0 !important;
+  line-height: 1.5 !important;
+}
+
+.content-display h6 {
+  font-size: 1.125rem !important;
+  font-weight: 600 !important;
+  margin: 0.625rem 0 0.5rem 0 !important;
+  line-height: 1.5 !important;
+}
+
+.content-display p {
+  margin: 0 0 1rem 0 !important;
+  line-height: 1.6 !important;
+  font-size: 14px !important;
+  color: #1a1a1a !important;
+}
+
+.content-display strong,
+.content-display b,
+.prose strong,
+.prose b,
+.ql-editor strong,
+.ql-editor b {
+  font-weight: 700 !important;
+  color: #1a1a1a !important;
+  font-size: inherit !important;
+}
+
+/* Nuclear option with ::ng-deep */
+::ng-deep .content-display strong,
+::ng-deep .content-display b,
+::ng-deep .prose strong,
+::ng-deep .prose b,
+::ng-deep .ql-editor strong,
+::ng-deep .ql-editor b {
+  font-weight: 700 !important;
+  color: #1a1a1a !important;
+}
+
+/* Style paragraph strong tags to look like headings */
+.content-display p > strong,
+.content-display p > b,
+.content-display p > h3,
+.content-display p h3,
+.prose p > strong,
+.prose p > b,
+.ql-editor p > strong,
+.ql-editor p > b,
+p > strong,
+p > b {
+  font-size: 1.25rem !important;
+  font-weight: 700 !important;
+  display: block !important;
+  margin-top: 1.25rem !important;
+  margin-bottom: 0.75rem !important;
+  color: #1a1a1a !important;
+  line-height: 1.4 !important;
+  font-family: 'Inter', sans-serif !important;
+}
+
+/* Nuclear option - use ::ng-deep to pierce through encapsulation */
+::ng-deep .content-display p > strong,
+::ng-deep .content-display p > b,
+::ng-deep .prose p > strong,
+::ng-deep .prose p > b,
+::ng-deep .ql-editor p > strong,
+::ng-deep .ql-editor p > b {
+  font-size: 1.25rem !important;
+  font-weight: 700 !important;
+  display: block !important;
+  margin-top: 1.25rem !important;
+  margin-bottom: 0.75rem !important;
+  color: #1a1a1a !important;
+  line-height: 1.4 !important;
+  font-family: 'Inter', sans-serif !important;
+}
+
+.content-display em,
+.content-display i {
+  font-style: italic !important;
+}
+
+.content-display u {
+  text-decoration: underline !important;
+}
+
+.content-display ul {
+  padding-left: 2rem !important;
+  margin: 1.25em 0 !important;
+  padding-inline-start: 1.625em !important;
+  list-style-type: disc !important;
+}
+
+.content-display ol {
+  padding-left: 2rem !important;
+  margin: 1rem 0 !important;
+  list-style-type: decimal !important;
+}
+
+.content-display li {
+  margin: 0.5rem 0 !important;
+  line-height: 1.8 !important;
+  padding-left: 0.5rem !important;
+}
+
+.content-display ul li::marker {
+  font-weight: 900 !important;
+  color: #000000 !important;
+  font-size: 1.8em !important;
+  opacity: 1 !important;
+}
+
+.content-display ol li::marker {
+  font-weight: 900 !important;
+  color: #000000 !important;
+  font-size: 1.2em !important;
+}
+
+.content-display ul ul,
+.content-display ol ol,
+.content-display ul ol,
+.content-display ol ul {
+  margin: 0.25rem 0 !important;
+}
+
+.content-display a[href],
+.content-display a[href][style],
+.content-display a[href][style*="color"] {
+  color: #015B96 !important;
+  text-decoration: underline !important;
+  font-weight: 500 !important;
+  transition: all 0.2s ease !important;
+}
+
+.content-display a[href]:hover,
+.content-display a[href][style]:hover,
+.content-display a[href][style*="color"]:hover {
+  color: #014578 !important;
+  text-decoration: underline !important;
+  font-weight: 600 !important;
+}
+
+/* Override inline styles on link text */
+.content-display a[href] span,
+.content-display a[href] *,
+.content-display a[href] span[style],
+.content-display a[href] *[style] {
+  color: inherit !important;
+}
+
+/* Deep override for dynamically inserted content */
+::ng-deep .content-display a[href],
+::ng-deep .content-display a[href][style],
+::ng-deep .content-display a[href][style*="color"] {
+  color: #015B96 !important;
+}
+
+::ng-deep .content-display a[href]:hover,
+::ng-deep .content-display a[href][style]:hover {
+  color: #014578 !important;
+}
+
+::ng-deep .content-display a[href] span,
+::ng-deep .content-display a[href] *,
+::ng-deep .content-display a[href] span[style],
+::ng-deep .content-display a[href] *[style] {
+  color: inherit !important;
+}
+
+.content-display .ql-align-left {
+  text-align: left !important;
+}
+
+.content-display .ql-align-center {
+  text-align: center !important;
+}
+
+.content-display .ql-align-right {
+  text-align: right !important;
+}
+
+.content-display .ql-align-justify {
+  text-align: justify !important;
+}
+
+.content-display .ql-indent-1 {
+  padding-left: 3rem !important;
+}
+
+.content-display .ql-indent-2 {
+  padding-left: 6rem !important;
+}
+
+.content-display .ql-indent-3 {
+  padding-left: 9rem !important;
+}
+
+.content-display .ql-indent-4 {
+  padding-left: 12rem !important;
+}
+
+.content-display .ql-indent-5 {
+  padding-left: 15rem !important;
+}
+
+.content-display .ql-indent-6 {
+  padding-left: 18rem !important;
+}
+
+.content-display .ql-indent-7 {
+  padding-left: 21rem !important;
+}
+
+.content-display .ql-indent-8 {
+  padding-left: 24rem !important;
+}
+
+.content-display iframe,
+.content-display video {
+  max-width: 100% !important;
+  height: auto !important;
+  margin: 1rem 0 !important;
+  display: block !important;
+}
+
+.content-display .ql-video {
+  width: 100% !important;
+  height: 400px !important;
+}
+
+.content-display img {
+  max-width: 100% !important;
+  height: auto !important;
+  margin: 1rem 0 !important;
+  display: block !important;
+}
+
+.content-display blockquote {
+  border-left: 4px solid #015B96 !important;
+  padding-left: 1rem !important;
+  margin: 1rem 0 !important;
+  font-style: italic !important;
+  color: #555 !important;
+}
+
+.content-display pre {
+  background-color: #f5f5f5 !important;
+  padding: 1rem !important;
+  border-radius: 4px !important;
+  overflow-x: auto !important;
+  margin: 1rem 0 !important;
+  font-family: 'Courier New', Courier, monospace !important;
+  font-size: 0.9rem !important;
+  color: #1a1a1a !important;
+}
+
+.content-display code {
+  background-color: #f5f5f5 !important;
+  padding: 0.2rem 0.4rem !important;
+  border-radius: 3px !important;
+  font-family: 'Courier New', Courier, monospace !important;
+  font-size: 0.9em !important;
+  color: #1a1a1a !important;
+}
+
+.content-display .ql-font-inter,
+.content-display .ql-font-inter * {
+  font-family: 'Inter', sans-serif !important;
+}
+
+.content-display .ql-font-serif,
+.content-display .ql-font-serif * {
+  font-family: Georgia, Times, serif !important;
+}
+
+.content-display .ql-font-monospace,
+.content-display .ql-font-monospace * {
+  font-family: 'Courier New', Courier, monospace !important;
+}
+
+.content-display .ql-size-small {
+  font-size: 0.75em !important;
+}
+
+.content-display .ql-size-large {
+  font-size: 1.5em !important;
+}
+
+.content-display .ql-size-huge {
+  font-size: 2.5em !important;
+}
+
+/* Custom pixel-based font sizes - Match admin editor */
+.content-display .ql-size-10px {
+  font-size: 10px !important;
+}
+
+.content-display .ql-size-12px {
+  font-size: 12px !important;
+}
+
+.content-display .ql-size-14px {
+  font-size: 14px !important;
+}
+
+.content-display .ql-size-16px {
+  font-size: 16px !important;
+}
+
+.content-display .ql-size-18px {
+  font-size: 18px !important;
+}
+
+.content-display .ql-size-20px {
+  font-size: 20px !important;
+}
+
+.content-display .ql-size-24px {
+  font-size: 24px !important;
+}
+
+.content-display .ql-size-32px {
+  font-size: 32px !important;
+}
+
+.content-display .ql-size-42px {
+  font-size: 42px !important;
+}
+
+.content-display .ql-size-54px {
+  font-size: 54px !important;
+}
+
+.prose.content-display {
+  max-width: none !important;
+}
+
+.prose.content-display h1,
+.prose.content-display h2,
+.prose.content-display h3,
+.prose.content-display h4,
+.prose.content-display h5,
+.prose.content-display h6 {
+  font-family: 'Inter', sans-serif !important;
+  color: #212B36;
+}
+
+.prose.content-display a[href] {
+  color: #015B96 !important;
+  text-decoration: underline !important;
+  font-weight: 500 !important;
+}
+
+.prose.content-display a[href]:hover {
+  color: #014578 !important;
+  font-weight: 600 !important;
+}
+
+.prose.content-display ul li::marker,
+.prose.content-display ol li::marker,
+.prose.content-display ul > li::marker,
+.prose.content-display ol > li::marker {
+  font-weight: 900 !important;
+  color: #000000 !important;
+  opacity: 1 !important;
+}
+
+/* Override Tailwind prose bullet color variable */
+.prose.content-display,
+.prose.content-display *,
+.prose,
+.prose * {
+  font-family: 'Inter', sans-serif !important;
+}
+
+.prose.content-display,
+.prose {
+  --tw-prose-bullets: #000000 !important;
+  --tw-prose-headings: #1a1a1a !important;
+  --tw-prose-bold: #1a1a1a !important;
+}
+
+/* Ensure headings are properly sized - override Tailwind prose */
+.prose.content-display h1,
+.ql-editor.content-display h1,
+.ql-editor.prose h1 {
+  font-size: 2rem !important;
+  font-weight: 700 !important;
+  margin: 1.5rem 0 1rem 0 !important;
+  line-height: 1.3 !important;
+  color: #1a1a1a !important;
+}
+
+/* Nuclear option for h1 */
+::ng-deep .content-display h1,
+::ng-deep .prose h1,
+::ng-deep .ql-editor h1 {
+  font-size: 2rem !important;
+  font-weight: 700 !important;
+}
+
+.prose.content-display h1 strong,
+.prose.content-display h1 b,
+.ql-editor.content-display h1 strong,
+.ql-editor.prose h1 strong {
+  font-weight: 700 !important;
+}
+
+.prose.content-display h2 {
+  font-size: 2rem !important;
+  font-weight: 700 !important;
+  margin: 1.25rem 0 0.875rem 0 !important;
+  line-height: 1.35 !important;
+  color: #1a1a1a !important;
+}
+
+.prose.content-display h3 {
+  font-size: 1.75rem !important;
+  font-weight: 700 !important;
+  margin: 1rem 0 0.75rem 0 !important;
+  line-height: 1.4 !important;
+  color: #1a1a1a !important;
+}
+
+.prose.content-display h4 {
+  font-size: 1.5rem !important;
+  font-weight: 600 !important;
+  margin: 0.875rem 0 0.625rem 0 !important;
+  line-height: 1.45 !important;
+  color: #1a1a1a !important;
+}
+
+.prose.content-display h5 {
+  font-size: 1.25rem !important;
+  font-weight: 600 !important;
+  margin: 0.75rem 0 0.5rem 0 !important;
+  line-height: 1.5 !important;
+  color: #1a1a1a !important;
+}
+
+.prose.content-display h6 {
+  font-size: 1.125rem !important;
+  font-weight: 600 !important;
+  margin: 0.625rem 0 0.5rem 0 !important;
+  line-height: 1.5 !important;
+  color: #1a1a1a !important;
+}
+
+.prose.content-display p {
+  margin-bottom: 1rem !important;
+  line-height: 1.8 !important;
+  color: #0a0a0a;
+}
+
+.prose.content-display ul,
+.prose.content-display ol {
+  padding-left: 2rem !important;
+  margin: 1rem 0 !important;
+}
+
+.prose.content-display li {
+  margin: 0.5rem 0 !important;
+  line-height: 1.8 !important;
+  padding-left: 0.5rem !important;
+  color: #1a1a1a;
+}
+
+/* Override Tailwind prose strong styling - make paragraph strong tags look like headings */
+.prose.content-display strong,
+.prose.content-display b,
+.prose strong,
+.prose b {
+  font-weight: 700 !important;
+  color: #1a1a1a !important;
+  font-size: inherit !important;
+}
+
+.prose.content-display p > strong,
+.prose.content-display p > b,
+.prose.content-display p > h3,
+.prose.content-display p h3,
+.ql-editor.content-display p > strong,
+.ql-editor.content-display p > b,
+.ql-editor.prose p > strong,
+.ql-editor.prose p > b {
+  font-size: 2rem !important;
+  font-weight: 700 !important;
+  display: block !important;
+  margin-top: 1.25rem !important;
+  margin-bottom: 0.75rem !important;
+  color: #1a1a1a !important;
+  line-height: 1.4 !important;
+  font-family: 'Inter', sans-serif !important;
+}

@@ -1,0 +1,22 @@
+<div class="grid grid-cols-6 gap-2 px-4">
+  <mat-form-field
+    *ngFor="let control of controls; let i = index"
+    class="w-full"
+    appearance="outline"
+  >
+    <input
+      matInput
+      type="text"
+      pattern="[0-9]*"
+      placeholder="-"
+      maxlength="1"
+      autocomplete="off"
+      [formControl]="control"
+      class="text-center input-with-focus-placeholder"
+      (input)="onInputChange($event, i)"
+      (keydown)="onKeyDown($event, i)"
+      (paste)="onPaste($event)"
+      id="digit-{{ i }}"
+    />
+  </mat-form-field>
+</div>

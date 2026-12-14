@@ -1,0 +1,27 @@
+GOBCB CHECKER APP v0.3
+----------------------------------------
+
+Phone Number : 1700000001
+Password     : Demo@1234
+
+DEMO TICKET IDs
+----------------------------------------
+
+TKT-1001
+TKT-1002
+TKT-1003
+TKT-1004
+TKT-1005
+TKT-1006
+
+Invalid Ticket : INVALID
+
+EXECUTION
+----------------------------------------
+
+1. Extract ZIP file.
+2. Open index.html.
+3. Login.
+4. Download ongoing event ticket data.
+5. Open QR Scanner.
+6. Test Manual Entry or QR Simulation.

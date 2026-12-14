@@ -1,0 +1,531 @@
+{
+ "headerFooter": [
+  {
+   "facebookUrl": "https://www.facebook.com/bcbtigercricket/",
+   "title": "© 2025. All rights reserved."
+  }
+ ],
+ "landingPageImages": [
+  {
+   "id": 1,
+   "isPublished": true,
+   "imageUrl": "assets/sandbox/live/Graffiti/da0b0e52-dc78-4a15-b652-c73e3882a1ef.jpg",
+   "type": "Graffiti",
+   "displayOrder": 4
+  },
+  {
+   "id": 2,
+   "isPublished": true,
+   "imageUrl": "assets/sandbox/live/Sponsor/98e3295e-82ee-49bb-ac3a-de69b4ceb1bd.png",
+   "thumbnailUrl": "assets/sandbox/live/Sponsor/5bb841dd-32fc-4b8e-ab20-1d09aa293bb5.png",
+   "type": "Sponsor",
+   "displayOrder": 1
+  },
+  {
+   "id": 3,
+   "isPublished": true,
+   "imageUrl": "assets/sandbox/live/Sponsor/7a1b2252-7917-4afd-a9d4-5d82fc648319.png",
+   "thumbnailUrl": "assets/sandbox/live/Sponsor/1fbd079b-c0b2-49ca-9322-2f59f814adde.png",
+   "type": "Sponsor",
+   "displayOrder": 3
+  },
+  {
+   "id": 4,
+   "isPublished": true,
+   "imageUrl": "assets/sandbox/live/Banner/0dcf89b8-d412-4566-aa6d-9c8980dda9d4.jpg",
+   "type": "Banner",
+   "displayOrder": 2
+  },
+  {
+   "id": 5,
+   "isPublished": true,
+   "imageUrl": "assets/sandbox/live/Sponsor/4350c67c-c39b-4f01-9eee-eb76db091567.png",
+   "thumbnailUrl": "assets/sandbox/live/Sponsor/dcb04074-f79b-4a04-a6b6-8d86f3bdb2bf.png",
+   "type": "Sponsor",
+   "displayOrder": 5
+  },
+  {
+   "id": 6,
+   "isPublished": true,
+   "imageUrl": "assets/sandbox/live/Banner/f570200f-517f-46c7-91aa-06b340b4eb76.jpg",
+   "type": "Banner",
+   "displayOrder": 1
+  },
+  {
+   "id": 7,
+   "isPublished": true,
+   "imageUrl": "assets/sandbox/live/Banner/1ca22599-b989-448c-b643-fa9466eb4260.jpg",
+   "type": "Banner",
+   "displayOrder": 3
+  },
+  {
+   "id": 8,
+   "isPublished": true,
+   "imageUrl": "assets/sandbox/live/Sponsor/b4311bd5-503c-4396-895c-9b8f46b8c295.jpg",
+   "thumbnailUrl": "assets/sandbox/live/Sponsor/fd98e880-0f00-4ed8-9e36-6ae2d2338460.jpg",
+   "type": "Sponsor",
+   "displayOrder": 7
+  },
+  {
+   "id": 9,
+   "isPublished": true,
+   "imageUrl": "assets/sandbox/live/Contact_Us/bcce82b0-cda1-4352-b8cb-663b6197b9b3.png",
+   "type": "Contact_Us",
+   "displayOrder": 1
+  },
+  {
+   "id": 10,
+   "isPublished": true,
+   "title": "What should I do if I face payment issues?",
+   "description": "Contact customer support with the payment reference and error details. They’ll help you resolve the issue.",
+   "imageUrl": " ",
+   "type": "FAQ",
+   "displayOrder": 15
+  },
+  {
+   "id": 11,
+   "isPublished": true,
+   "title": "How do I know if my ticket is valid?",
+   "description": "A valid ticket will have an encrypted QR code. It must be scannable at the gate for entry.",
+   "imageUrl": " ",
+   "type": "FAQ",
+   "displayOrder": 16
+  },
+  {
+   "id": 12,
+   "isPublished": true,
+   "imageUrl": "assets/sandbox/live/Sponsors/fd651faa-22c2-48e2-82ab-6e43236c6fa7.png",
+   "thumbnailUrl": "assets/sandbox/live/Sponsors/a6689f79-5515-4bdf-a2e0-bb1079b57d1e.png",
+   "type": "Sponsors",
+   "displayOrder": 1
+  },
+  {
+   "id": 13,
+   "isPublished": true,
+   "imageUrl": "assets/sandbox/live/Sponsors/1638425e-b74d-4b48-bf65-94b3892a83f3.png",
+   "thumbnailUrl": "assets/sandbox/live/Sponsors/d65251cf-d96d-4d37-8f48-8dcb74da1cef.png",
+   "type": "Sponsors",
+   "displayOrder": 6
+  },
+  {
+   "id": 14,
+   "isPublished": true,
+   "title": "What is the ticket price range?",
+   "description": "Ticket prices vary by event and seating category. Visit the platform to see current pricing for each match.",
+   "imageUrl": " ",
+   "type": "FAQ",
+   "displayOrder": 6
+  },
+  {
+   "id": 15,
+   "isPublished": true,
+   "title": "What do I need to bring for entry?",
+   "description": "Bring your e-Ticket (on mobile or printed) for entry.",
+   "imageUrl": " ",
+   "type": "FAQ",
+   "displayOrder": 7
+  },
+  {
+   "id": 16,
+   "isPublished": true,
+   "imageUrl": "assets/sandbox/live/Registration/0473e97d-3784-475e-93ac-5ef1d102967c.png",
+   "type": "Registration",
+   "displayOrder": 1
+  },
+  {
+   "id": 17,
+   "isPublished": true,
+   "title": "A Revolution Told in Graffiti",
+   "imageUrl": "assets/sandbox/live/Gallery_Page_Segment_1/0d2c1b81-ca6d-473f-a82d-6d2a070deb33.png",
+   "type": "Gallery_Page_Segment_1",
+   "displayOrder": 1
+  },
+  {
+   "id": 18,
+   "isPublished": true,
+   "title": "A Revolution Told in Graffiti",
+   "imageUrl": "assets/sandbox/live/Gallery_Page_Segment_1/a3c8a054-71f3-41be-8f73-58c414cab6c8.png",
+   "type": "Gallery_Page_Segment_1",
+   "displayOrder": 2
+  },
+  {
+   "id": 19,
+   "isPublished": true,
+   "title": "A Revolution Told in Graffiti",
+   "imageUrl": "assets/sandbox/live/Gallery_Page_Segment_1/db398680-3770-452f-93d3-fe458d707a0c.png",
+   "type": "Gallery_Page_Segment_1",
+   "displayOrder": 3
+  },
+  {
+   "id": 20,
+   "isPublished": true,
+   "title": "A Revolution Told in Graffiti",
+   "imageUrl": "assets/sandbox/live/Gallery_Page_Segment_1/8a082c71-3c3f-4fb5-9abb-86535e205f41.png",
+   "type": "Gallery_Page_Segment_1",
+   "displayOrder": 4
+  },
+  {
+   "id": 21,
+   "isPublished": true,
+   "title": "A Revolution Told in Graffiti",
+   "imageUrl": "assets/sandbox/live/Gallery_Page_Segment_1/10908801-aa95-4a25-8e17-1066d500c58f.png",
+   "type": "Gallery_Page_Segment_1",
+   "displayOrder": 5
+  },
+  {
+   "id": 22,
+   "isPublished": true,
+   "title": "A Revolution Told in Graffiti",
+   "imageUrl": "assets/sandbox/live/Gallery_Page_Segment_1/a90d78e8-9568-4a7a-b6e4-d378704c0f1f.png",
+   "type": "Gallery_Page_Segment_1",
+   "displayOrder": 6
+  },
+  {
+   "id": 23,
+   "isPublished": true,
+   "title": "BPL Event",
+   "imageUrl": "assets/sandbox/live/Gallery_Page_Segment_2/77729394-d594-4f5b-80ef-2f570588162b.png",
+   "type": "Gallery_Page_Segment_2",
+   "displayOrder": 1
+  },
+  {
+   "id": 24,
+   "isPublished": true,
+   "title": "BPL Event",
+   "imageUrl": "assets/sandbox/live/Gallery_Page_Segment_2/a559ef0a-ed1c-48ff-bcad-85bf79a060a5.png",
+   "type": "Gallery_Page_Segment_2",
+   "displayOrder": 2
+  },
+  {
+   "id": 25,
+   "isPublished": true,
+   "title": "BPL Event",
+   "imageUrl": "assets/sandbox/live/Gallery_Page_Segment_2/87a73a23-7b27-424d-a7e7-50114df1ee7b.png",
+   "type": "Gallery_Page_Segment_2",
+   "displayOrder": 3
+  },
+  {
+   "id": 26,
+   "isPublished": true,
+   "title": "BPL Event",
+   "imageUrl": "assets/sandbox/live/Gallery_Page_Segment_2/2301afe5-94a8-446c-8914-deceb0af1a18.png",
+   "type": "Gallery_Page_Segment_2",
+   "displayOrder": 4
+  },
+  {
+   "id": 27,
+   "isPublished": true,
+   "title": "Terms & Conditions",
+   "description": "<h1>Terms &amp; Conditions</h1><p><strong>Acceptance of Terms</strong></p><p>By accessing or using our ticket booking platform, you agree to comply with these Terms &amp; Conditions in full. If you disagree with any part of these terms, please discontinue the use of the platform.</p><p><strong>Modification of Terms</strong></p><p>We reserve the right to modify or update these terms at any time without prior notice. However, we will notify if any significant changes to these terms on the platform. Your continued use after notification signifies your acceptance of the revised terms.</p><p><strong>User Eligibility</strong></p><ul><li>You must possess a valid National ID (NID) or a valid Passport (Foreigner) to complete the booking process.</li><li>By using this platform, you confirm that you are legally eligible to make bookings and that the information provided during the process is accurate and verifiable.</li><li>Users below the age of 12 must have explicit consent and guidance from a parent or legal guardian, who will be responsible for completing the booking on their behalf.</li></ul><p><strong>Booking Process</strong></p><ul><li>All bookings are subject to availability and confirmation by the service provider.</li><li>You are responsible for providing accurate and complete information during the booking process.</li><li>A booking is considered complete only after payment has been successfully processed.</li><li>In case of failure due to incorrect information, the user will be responsible for resolving the issue before rebooking.</li></ul><p><strong>Pricing and Payments</strong></p><ul><li>Prices displayed are subject to change without prior notice.</li><li>Payments must be made via the provided payment gateways. We are not responsible for transaction failures caused by external payment processors.</li><li>Service charges, if applicable, will be clearly outlined during checkout and are non-refundable.</li></ul><p><strong>Event Entry Terms</strong></p><ul><li>Online copies of tickets are preferred at the venue entry.</li><li>Each ticket admits only one person, and a valid ticket must be presented for entry to the event.</li><li>Ticket holders must provide valid photo identification at the entry point.</li><li>Alcohol, drugs, tobacco products, and intoxicants of any kind are strictly prohibited within the venue.</li><li>The organizers reserve the right to deny entry or remove individuals who pose a security threat or cause disruptions.</li><li>Security searches may be conducted by the organizers, and any items considered a potential threat or disturbance may be confiscated.</li><li>CCTV and film cameras will be in operation at the venue. By attending, you agree to being filmed or recorded without objection.</li><li>The organizers disclaim responsibility for any loss or theft of personal belongings.</li><li>Bags are not permitted inside the venue. Women are allowed to carry purses no larger than 10 inches by 6 inches.</li><li>Sharp objects, pointed items, and weapons are strictly forbidden.</li><li>Outside food or beverages are not allowed. Food and drinks will be available for purchase within the venue.</li><li>Ticket holders must stay within their designated zones, as zone shifting is not allowed.</li><li>Tickets are non-refundable unless the event is canceled.</li><li>It is the responsibility of the ticket holder to confirm if an event is canceled or rescheduled and to note any new date and time.</li><li>The organizers reserve the right to modify event and ticket terms without prior notice.</li><li>No parking facilities will be provided by the organizers. Any parking available through the venue authority can be used at your own discretion.</li><li>This ticket is valid for one (01) person only.</li><li>Babies and children will not be allowed entry without valid tickets.</li><li>The holder of this ticket agrees to comply with all rules and regulations of the Bangladesh Cricket Board (BCB) and its commercial obligations towards sponsors.</li><li>The BCB shall not be liable for any compensation, refund, or replacement in the event of this ticket being lost, stolen, or damaged.</li><li>The following items are strictly prohibited inside the stadium premises and stands: Video cameras, professional still cameras, flag sticks, Vuvuzelas, mirrors, knives, cans, all kinds of bottles with caps or corks, whistles, matches, lighters, cigarettes, firearms, laser pointers, flares, explosives, firecrackers, &amp; any other object that is not listed but considered dangerous /threatening to the players, spectators by the security personnel.</li><li>The BCB shall not be responsible for any personal loss, accidental injury, or damage incurred within the stadium premises or stands.</li><li>This ticket must be retained and produced upon request for inspection at any time.</li><li>BCB reserves the right to refuse entry or evicting the holder of this ticket if the bearer/holder of the ticket is considered as a security hazard or threat or cause public nuisance.</li><li>Food/drinks from outside are not allowed.</li><li>Unauthorized branding or promotional activity is strictly prohibited both inside and outside the stadium.</li><li>The BCB is committed to taking all necessary steps to prevent and eradicate corruption in cricket.</li><li>Betting in any form is strictly prohibited within the stadium premises.</li><li>Any person found engaging in betting or corrupt practices shall be subject to action by law enforcement authorities and BCB Anti-Corruption officials.</li><li>All stands in the stadium are designated as No-Smoking Areas.</li><li>Ticket holders must comply with the&nbsp;<a href=\"https://gobcbticket.com.bd/icc-anti-discrimination-code\" rel=\"noopener noreferrer\" target=\"_blank\">ICC Anti-Discrimination Policy&nbsp;</a>and&nbsp;<a href=\"https://gobcbticket.com.bd/icc-anti-racism-code\" rel=\"noopener noreferrer\" target=\"_blank\">ICC Anti-Racism Code&nbsp;</a>.</li><li>Any person found using offensive language, gestures, or actions that may insult, humiliate, threaten, intimidate, or vilify others—including players, officials, or spectators—on the basis of race, religion, culture, color, descent, nationality, ethnicity, sex, gender, sexual orientation, disability, marital status, or maternity status shall be subject to eviction and possible criminal prosecution.</li></ul><p><strong>Cancellations and Refunds</strong></p><ul><li>Tickets cannot be canceled once purchased, and no cancellation requests will be accepted.</li><li>Payments for successful ticket purchases are non-refundable. Processing times for tickets may vary as per the instructions of the event organizer.</li><li>In the event of the match being rescheduled, this ticket will remain valid for the rescheduled match/day. However, there is no refund provision in such circumstances.</li><li>In the event the match is abandoned after it has started, the ticket shall be considered used, and no refund will be applicable.</li><li>If the match is cancelled or called off without a ball being bowled, no refund shall be provided under any circumstances.</li><li>During a test match, if any day of play is washed off/or abandoned or match being finished before fifth day ticket will not be entitled for refund.</li></ul><p><strong>Prohibited Activities</strong></p><p>Users are prohibited from:</p><ul><li>Using the website for fraudulent or illegal purposes.</li><li>Attempting to interfere with the platform's security or functionality.</li><li>Reselling or transferring tickets obtained through the platform without permission.</li><li>The use of stolen payment methods, creation of fake accounts, and tampering with the platform's systems to gain unauthorized benefits.</li></ul><p><strong>Intellectual Property</strong></p><p>All content on the website, including text, images, and graphics, is the intellectual property of the event organizer, sponsor, or ours, which may not be reproduced without written permission.</p><p><strong>Limitation of Liability</strong></p><p>We act as an intermediary between you and the event organizer. We are not liable for:</p><ul><li>Delays or failures resulting from events beyond our control, such as natural disasters, system outages, or acts of government.</li><li>Losses incurred due to incorrect information provided by the user.</li></ul><p><strong>Privacy</strong></p><p>Our use of personal data is governed by our Privacy Policy.</p><p><strong>Governing Law</strong></p><p>These terms are governed by the laws of Bangladesh. Any disputes shall be subject to the jurisdiction of the courts in Dhaka, Bangladesh.</p>",
+   "imageUrl": " ",
+   "type": "Terms_Condition",
+   "displayOrder": 0
+  },
+  {
+   "id": 28,
+   "isPublished": true,
+   "title": "Can I transfer my ticket to someone else?",
+   "description": "No. Tickets are non-transferable and are linked to the identity of the person who registered and purchased them.",
+   "imageUrl": " ",
+   "type": "FAQ",
+   "displayOrder": 8
+  },
+  {
+   "id": 29,
+   "isPublished": true,
+   "title": "What is the goBCB e-ticketing platform?",
+   "description": "The goBCB e-ticketing platform is a digital system where you can securely purchase tickets online for any event organized by the Bangladesh Cricket Board (BCB), including international matches, domestic leagues, and other cricket events. All tickets are issued with encrypted QR codes to ensure authenticity and prevent misuse.",
+   "imageUrl": " ",
+   "type": "FAQ",
+   "displayOrder": 1
+  },
+  {
+   "id": 30,
+   "isPublished": true,
+   "title": "How do I purchase a ticket?",
+   "description": "Visit the goBCB e-ticket platform, select your desired event, choose the preferred gallery, block, and level, then select the number of tickets. Proceed to payment using a debit/credit card or digital wallet.",
+   "imageUrl": " ",
+   "type": "FAQ",
+   "displayOrder": 2
+  },
+  {
+   "id": 31,
+   "isPublished": true,
+   "title": "What is an encrypted QR ticket?",
+   "description": "Each ticket contains a unique, encrypted QR code that ensures secure and verifiable entry to the venue. This prevents duplication or fraud.",
+   "imageUrl": " ",
+   "type": "FAQ",
+   "displayOrder": 3
+  },
+  {
+   "id": 32,
+   "isPublished": true,
+   "title": "How is my ticket verified at the stadium?",
+   "description": "Tickets are scanned at the entry gates using secure verification devices. The QR code confirms your access and prevents unauthorized entry.",
+   "imageUrl": " ",
+   "type": "FAQ",
+   "displayOrder": 4
+  },
+  {
+   "id": 33,
+   "isPublished": true,
+   "title": "What if the QR code doesn’t scan at the gate?",
+   "description": "If your QR code doesn’t work, visit the support desk at the venue or call the helpline. Your ticket also includes a ticket number that can be used for verification.",
+   "imageUrl": " ",
+   "type": "FAQ",
+   "displayOrder": 5
+  },
+  {
+   "id": 34,
+   "isPublished": true,
+   "title": "What is the refund policy?",
+   "description": "Refunds are only provided if ticket generation fails after successful payment. Report such issues through the platform with proper details.",
+   "imageUrl": " ",
+   "type": "FAQ",
+   "displayOrder": 9
+  },
+  {
+   "id": 35,
+   "isPublished": true,
+   "title": "What if I lose my ticket?",
+   "description": "You can log in to your account and re-download your ticket any time before the match.",
+   "imageUrl": " ",
+   "type": "FAQ",
+   "displayOrder": 10
+  },
+  {
+   "id": 36,
+   "isPublished": true,
+   "title": "When should I arrive at the venue?",
+   "description": "Arrive at least 3 hours before the match to allow sufficient time for security checks and ticket verification.",
+   "imageUrl": " ",
+   "type": "FAQ",
+   "displayOrder": 11
+  },
+  {
+   "id": 37,
+   "isPublished": true,
+   "title": "What if I arrive late?",
+   "description": "Late entries are allowed for up to 30 minutes after the match starts. After that, entry may not be permitted.",
+   "imageUrl": " ",
+   "type": "FAQ",
+   "displayOrder": 12
+  },
+  {
+   "id": 38,
+   "isPublished": true,
+   "title": "Can I bring food and drinks?",
+   "description": "Only small water bottles are allowed. Food and beverages are available inside the venue.",
+   "imageUrl": " ",
+   "type": "FAQ",
+   "displayOrder": 13
+  },
+  {
+   "id": 39,
+   "isPublished": true,
+   "title": "How can I contact customer care?",
+   "description": "• Phone: +8809644213213\r\n• Email: contact@reliefvalidation.com.bd\r\n",
+   "imageUrl": " ",
+   "type": "FAQ",
+   "displayOrder": 14
+  },
+  {
+   "id": 40,
+   "isPublished": true,
+   "title": "Can I buy tickets at the venue?",
+   "description": "No. All tickets must be purchased in advance through the goBCB e-ticket platform. On-site ticket counters are not available.",
+   "imageUrl": " ",
+   "type": "FAQ",
+   "displayOrder": 17
+  },
+  {
+   "id": 41,
+   "isPublished": true,
+   "title": "What if the platform is not working properly?",
+   "description": "Check your internet connection and refresh the platform. If issues persist, contact customer support or refer to the troubleshooting section on the website.",
+   "imageUrl": " ",
+   "type": "FAQ",
+   "displayOrder": 18
+  },
+  {
+   "id": 42,
+   "isPublished": true,
+   "title": "What if the match is postponed or rescheduled?",
+   "description": "Your existing ticket will remain valid for the new date. Updates will be shared through the platform.",
+   "imageUrl": " ",
+   "type": "FAQ",
+   "displayOrder": 19
+  },
+  {
+   "id": 43,
+   "isPublished": true,
+   "title": "Can I buy group tickets?",
+   "description": "You can purchase up to 4 tickets per event using one mobile number. Each ticket must include the individual’s name and phone number before download.",
+   "imageUrl": " ",
+   "type": "FAQ",
+   "displayOrder": 20
+  },
+  {
+   "id": 44,
+   "isPublished": true,
+   "title": "Are promo codes available?",
+   "description": "Please visit the GoBCB site during your purchase to check if any promo codes or discount offers are currently available for your selected event.",
+   "imageUrl": " ",
+   "type": "FAQ",
+   "displayOrder": 21
+  },
+  {
+   "id": 45,
+   "isPublished": true,
+   "title": "Can I buy tickets on match day?",
+   "description": "Yes, if tickets are still available on the platform. However, early purchase is recommended to avoid last-minute issues.",
+   "imageUrl": " ",
+   "type": "FAQ",
+   "displayOrder": 24
+  },
+  {
+   "id": 46,
+   "isPublished": true,
+   "title": "Privacy Policy",
+   "description": "<h1><strong>Privacy Policy</strong></h1><h2>Introduction</h2><p>We are committed to protecting your privacy. This policy explains how we collect, use, and safeguard your personal data.</p><h2>Information We Collect</h2><p>We may collect the following information:</p><ul><li>Personal Information: Name, email, address, phone number, National Identification (NID) number, passport number, and payment details.</li><li>Booking Information: Events attended, preferred gallery, block, level, and quantity of Tickets, other preferences.</li><li>Technical Information: IP address, browser type, device details.</li></ul><h2>We use the information for:</h2><p>We may collect the following information:</p><ul><li>Processing bookings and payments.</li><li>Communicating updates, confirmations, or cancellations.</li><li>Improving application functionality and user experience.</li></ul><h2>Cookies</h2><p>We use cookies to enhance your browsing experience. You can manage cookie preferences through your browser settings.</p><h2>Data Sharing</h2><p>We do not sell your personal information. However, we may share data with:</p><ul><li>Payment Service Operators (PSOs) and payment processors to facilitate bookings and ensure secure transactions.</li><li>Authorities, if required by law.</li></ul><h2>Data Retention</h2><p>We retain your data only as long as necessary to provide our services and comply with legal obligations.</p><h2>Security Measures</h2><p>We use encryption, secure servers, and regular vulnerability assessments to protect your data. In the unlikely event of a breach, we will notify affected users promptly as per legal requirements.</p><h2>Your Rights</h2><ul><li>Access your personal data.</li><li>File a complaint with a data protection authority if necessary.</li></ul><h2>Third-Party Links</h2><p>Our website may contain links to external websites. We are not responsible for the privacy practices of these sites. We encourage users to review the privacy policies of external sites before sharing any personal information.</p><h2>Children’s Privacy</h2><p>Our services are not intended for users under 12 years of age. We do not knowingly collect data from users under 12 years of age.</p><h2>Updates to This Policy</h2><p>We reserve the right to update this Privacy Policy. Changes will be posted on this page with the last updated date.</p><h2>Contact Us</h2><p>For any queries regarding this policy, contact us at contact@reliefvalidation.com.bd</p>",
+   "imageUrl": " ",
+   "type": "Privacy_Policy",
+   "displayOrder": 0
+  },
+  {
+   "id": 47,
+   "isPublished": true,
+   "title": "What if payment times out?",
+   "description": "If the payment times out, the transaction will be canceled automatically. You will need to try the booking and payment process again.",
+   "imageUrl": " ",
+   "type": "FAQ",
+   "displayOrder": 22
+  },
+  {
+   "id": 48,
+   "isPublished": true,
+   "title": "How many times can I try to register?",
+   "description": "Users may attempt to register up to 3 times. After multiple failed attempts, the account will be temporarily restricted.",
+   "imageUrl": " ",
+   "type": "FAQ",
+   "displayOrder": 32
+  },
+  {
+   "id": 49,
+   "isPublished": true,
+   "title": "Can I purchase tickets for multiple matches at once?",
+   "description": "No. You must purchase tickets for each match separately in individual transactions.",
+   "imageUrl": " ",
+   "type": "FAQ",
+   "displayOrder": 23
+  },
+  {
+   "id": 50,
+   "isPublished": true,
+   "title": "What if I fail to log in multiple times?",
+   "description": "After 4–5 failed login attempts, your account will be locked for 10 minutes. You can try again after the cooldown period.",
+   "imageUrl": " ",
+   "type": "FAQ",
+   "displayOrder": 33
+  },
+  {
+   "id": 51,
+   "isPublished": true,
+   "title": "What are the entry requirements for the venue?",
+   "description": "A valid goBCB eTicket (QR code-based)",
+   "imageUrl": " ",
+   "type": "FAQ",
+   "displayOrder": 25
+  },
+  {
+   "id": 52,
+   "isPublished": true,
+   "title": "Are there facilities for people with disabilities?",
+   "description": "Yes. Dedicated seating and on-site assistance are available. Please inform customer care in advance for necessary arrangements.",
+   "imageUrl": " ",
+   "type": "FAQ",
+   "displayOrder": 26
+  },
+  {
+   "id": 53,
+   "isPublished": true,
+   "title": "Why do I need to register to purchase tickets?",
+   "description": "Registration helps secure your tickets by linking them to your identity. This prevents fraud and ensures smooth verification at entry.",
+   "imageUrl": " ",
+   "type": "FAQ",
+   "displayOrder": 29
+  },
+  {
+   "id": 54,
+   "isPublished": true,
+   "title": "What if someone else uses my ticket?",
+   "description": "Each ticket is tracked. If it’s used once, it cannot be reused. The system logs all activity and can investigate misuse.",
+   "imageUrl": " ",
+   "type": "FAQ",
+   "displayOrder": 31
+  },
+  {
+   "id": 55,
+   "isPublished": true,
+   "title": "What if the mobile app crashes or becomes unresponsive?",
+   "description": "Restart the app and check your internet connection. If the issue continues, contact customer care for help.",
+   "imageUrl": " ",
+   "type": "FAQ",
+   "displayOrder": 27
+  },
+  {
+   "id": 56,
+   "isPublished": true,
+   "title": "Can I use a downloaded ticket for entry?",
+   "description": "Yes. Ensure the downloaded eTicket is clear, and the QR code is visible for scanning at the gate.",
+   "imageUrl": " ",
+   "type": "FAQ",
+   "displayOrder": 30
+  },
+  {
+   "id": 57,
+   "isPublished": true,
+   "title": "How many tickets can I buy per event?",
+   "description": "You can buy up to 4 tickets per event per registered mobile number.",
+   "imageUrl": " ",
+   "type": "FAQ",
+   "displayOrder": 28
+  },
+  {
+   "id": 58,
+   "isPublished": true,
+   "imageUrl": "assets/sandbox/live/Graffiti/e35da89b-c667-4517-b438-cc43bb01ce48.jpg",
+   "type": "Graffiti",
+   "displayOrder": 1
+  },
+  {
+   "id": 59,
+   "isPublished": true,
+   "imageUrl": "assets/sandbox/live/Sponsors/1133358e-5674-4743-8785-c4003bd3a40f.jpg",
+   "thumbnailUrl": "assets/sandbox/live/Sponsors/52162e59-51a2-435c-8f67-875fa818d290.jpg",
+   "type": "Sponsors",
+   "displayOrder": 2
+  },
+  {
+   "id": 60,
+   "isPublished": true,
+   "imageUrl": "assets/sandbox/live/Hero/5cf847e3-b500-492c-a0fa-a77f60f21337.jpeg",
+   "type": "Hero",
+   "displayOrder": 1
+  },
+  {
+   "id": 61,
+   "isPublished": true,
+   "imageUrl": "assets/sandbox/live/Graffiti/0404c711-8806-400f-a4bb-44a72b2bb8bc.jpg",
+   "type": "Graffiti",
+   "displayOrder": 5
+  },
+  {
+   "id": 62,
+   "isPublished": true,
+   "imageUrl": "assets/sandbox/live/Graffiti/23280715-c8f6-4d01-865b-6f9b2533c39b.jpg",
+   "type": "Graffiti",
+   "displayOrder": 3
+  }
+ ]
+}

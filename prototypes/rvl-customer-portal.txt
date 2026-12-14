@@ -1,0 +1,111 @@
+GOBCB USER PORTAL - INTERACTIVE PRODUCT SANDBOX v0.1
+============================================================
+
+
+03. FUNCTIONAL COVERAGE
+------------------------------------------------------------
+
+Feature                       Implementation
+------------------------------------------------------------
+Homepage                      Mock data connected
+Program-wise event listing    Implemented
+Event details                 Implemented
+Event availability status     Implemented
+Ticket pricing                Implemented
+User login & logout           Simulated
+Gallery selection             Implemented
+Block selection               Implemented
+Level & seat selection        Implemented
+Ticket holder information     Implemented
+Promo code validation         Implemented
+System discount               Simulated
+Payment                       Simulated
+My Tickets                    Implemented
+Booking history               Implemented
+Ticket details                Implemented
+Ticket holder update          Implemented
+Ticket generation request     Simulated
+Ticket PDF download           Demo PDF
+Invoice download              Demo PDF
+User profile                  Mock data connected
+Report an Issue               Implemented
+Issue history                 Implemented
+English / Bangla              Original implementation retained
+Data persistence              LocalStorage
+------------------------------------------------------------
+
+NOTE:
+"Implemented" refers to mock API implementation.
+Browser-based functional and end-to-end testing has not
+yet been completed.
+
+
+04. LOCAL SETUP & EXECUTION
+------------------------------------------------------------
+
+Prerequisites:
+  - Node.js 22
+  - npm
+  - Windows PowerShell
+
+Step 01: Extract the ZIP file.
+
+Step 02: Open PowerShell inside the project directory.
+
+Step 03: Install project dependencies.
+
+  npm install --legacy-peer-deps
+
+Step 04: Start the Angular application.
+
+  npm start -- --host 127.0.0.1 --port 4300
+
+Step 05: Open the application in your browser.
+
+  http://127.0.0.1:4300/en
+
+
+APPLICATION PORTS
+------------------------------------------------------------
+
+Admin Portal : http://127.0.0.1:4200
+User Portal  : http://127.0.0.1:4300/en
+
+Both applications can run simultaneously using their
+respective ports.
+
+NOTE:
+The Admin Portal and User Portal currently use independent
+mock datastores. Data is not synchronized between them.
+
+
+05. DEMO CREDENTIALS
+------------------------------------------------------------
+
+Customer Name : Tanvir Ahmed
+Phone Number  : 1700000011
+Password      : Demo@1234
+
+NOTE:
+Enter the phone number without the +880 country code.
+
+
+PROMO CODE
+------------------------------------------------------------
+
+Promo Code    : CRICKET10
+Discount      : 10%
+
+
+PAYMENT
+------------------------------------------------------------
+
+Payment Mode  : Simulated
+Real Payment  : Not required
+
+No actual financial transaction will take place.
+
+
+============================================================
+END OF DOCUMENT
+============================================================

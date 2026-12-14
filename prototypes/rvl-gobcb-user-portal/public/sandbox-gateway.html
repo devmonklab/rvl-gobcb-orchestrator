@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Demo payment gateway</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #eef2f4; margin: 0; padding: 24px; color: #122; }
+    main { max-width: 420px; margin: 0 auto; background: #fff; border-radius: 12px; padding: 24px; box-shadow: 0 4px 24px #0002; }
+    .demo { background: #fff3cd; padding: 8px; border-radius: 6px; font-size: 13px; }
+    .total { font-size: 30px; font-weight: 700; margin: 8px 0 16px; }
+    fieldset { border: 1px solid #ccd; border-radius: 8px; margin: 0 0 12px; }
+    label { display: block; padding: 4px 0; }
+    input[type=text] { width: 100%; box-sizing: border-box; padding: 10px; font-size: 16px; }
+    button { width: 100%; padding: 12px; margin-top: 8px; border: 0; border-radius: 8px; font-size: 16px; cursor: pointer; }
+    #pay { background: #006a4e; color: #fff; }
+    #fail { background: #f8d7da; }
+    #error { color: #b00020; min-height: 1.2em; }
+  </style>
+</head>
+<body>
+  <main>
+    <p class="demo">Demo gateway. No money moves and nothing leaves this browser.</p>
+    <h1>Pay GoBCB</h1>
+    <div id="order"></div>
+    <div class="total" id="total"></div>
+    <form id="form">
+      <fieldset>
+        <legend>Payment method</legend>
+        <label><input type="radio" name="method" value="bKash" checked> bKash</label>
+        <label><input type="radio" name="method" value="Nagad"> Nagad</label>
+        <label><input type="radio" name="method" value="VISA"> Visa card</label>
+      </fieldset>
+      <label for="otp">OTP (demo code 123456)</label>
+      <input type="text" id="otp" inputmode="numeric" maxlength="6" autocomplete="one-time-code">
+      <p id="error" role="alert"></p>
+      <button type="submit" id="pay">Pay now</button>
+      <button type="button" id="fail">Simulate a failed payment</button>
+      <button type="button" id="cancel">Cancel</button>
+    </form>
+  </main>
+  <script>
+    const KEY = 'gobcb-portal-sandbox';
+    const id = new URLSearchParams(location.search).get('order');
+    const read = () => JSON.parse(localStorage.getItem(KEY) || '{"orders":[]}');
+    const order = read().orders.find((o) => o.publicId === id);
+    const $ = (selector) => document.getElementById(selector);
+    if (!order || order.status !== 'Pending') {
+      $('order').textContent = 'There is nothing to pay for this link.';
+      $('form').innerHTML = '<p><a href="/tickets">Back to my tickets</a></p>';
+    } else {
+      $('order').textContent = 'Order ' + order.orderNumber + ' · ' + order.numberOfSeats + ' ticket(s)';
+      $('total').textContent = 'BDT ' + order.totalCharge.toFixed(2);
+    }
+    function finish(method) {
+      const state = read();
+      const current = state.orders.find((o) => o.publicId === id);
+      if (method) {
+        current.status = 'Paid';
+        current.paidAt = new Date().toISOString();
+        current.paymentInfo = JSON.stringify({ data: { payment_method: method, txn_id: 'SBX' + Date.now().toString(36).toUpperCase(), amount: current.totalCharge } });
+      } else {
+        current.status = 'Cancelled';
+      }
+      localStorage.setItem(KEY, JSON.stringify(state));
+      location.href = '/tickets';
+    }
+    $('form').addEventListener('submit', (event) => {
+      event.preventDefault();
+      if ($('otp').value !== '123456') { $('error').textContent = 'Wrong OTP. The demo code is 123456.'; return; }
+      finish(new FormData(event.target).get('method'));
+    });
+    $('fail')?.addEventListener('click', () => finish(null));
+    $('cancel')?.addEventListener('click', () => finish(null));
+  </script>
+</body>
+</html>

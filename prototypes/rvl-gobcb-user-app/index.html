@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GoBCB User App — Emulator</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700;800&display=swap">
+  <link rel="stylesheet" href="css/emulator.css">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <aside id="panel" aria-label="Prototype controls"></aside>
+
+  <main id="stage">
+    <div id="device">
+      <div id="app">
+        <div id="statusbar" aria-hidden="true">
+          <span id="clock">9:41</span>
+          <span class="camera"></span>
+          <span class="sys">
+            <svg viewBox="0 0 18 12"><path d="M1 11h2V8H1zm4 0h2V6H5zm4 0h2V3H9zm4 0h2V0h-2z"/></svg>
+            <svg viewBox="0 0 16 12"><path d="M8 12 0 3a12 12 0 0 1 16 0z"/></svg>
+            <svg viewBox="0 0 24 12"><path d="M2 0h17a2 2 0 0 1 2 2v2h2v4h-2v2a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V2a2 2 0 0 1 2-2zm0 2v8h14V2z"/></svg>
+          </span>
+        </div>
+        <div id="screens"></div>
+        <div id="overlays"></div>
+        <div id="snackbar" role="status"></div>
+        <div id="gesturebar">
+          <button id="hw-back" aria-label="Back">◁</button>
+          <span></span>
+          <button id="hw-home" aria-label="Home">○</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/svgs.js"></script>
+  <script src="js/strings.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/core.js"></script>
+  <script src="js/ticket-art.js"></script>
+  <script src="js/files.js"></script>
+  <script src="js/screens/auth.js"></script>
+  <script src="js/screens/events.js"></script>
+  <script src="js/screens/booking.js"></script>
+  <script src="js/screens/tickets.js"></script>
+  <script src="js/screens/profile.js"></script>
+  <script src="js/screens/support.js"></script>
+  <script src="js/emulator.js"></script>
+</body>
+</html>

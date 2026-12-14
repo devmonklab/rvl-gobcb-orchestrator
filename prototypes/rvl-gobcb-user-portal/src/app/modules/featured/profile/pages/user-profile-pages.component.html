@@ -1,0 +1,432 @@
+<div class="bg-gray-50 py-10 flex items-center justify-center">
+  <div class="container grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <!-- Left Section: User Profile Card -->
+    <div class="col-span-1 bg-white pt-8 px-6 pb-6 rounded-lg lg:h-2/3 sm:h-full">
+      <div class="flex flex-col items-center">
+        <div class="w-20 h-20 rounded-full overflow-hidden bg-gray-200">
+          <img src="assets/icons/user-avatar.png" alt="User Avatar" class="w-full h-full object-cover" />
+        </div>
+        <h2 class="mt-4 text-2xl font-bold flex flex-row font-inter text-gray-800">
+          <span>
+            {{ this.userProfile.user_data.name }}
+          </span>
+        </h2>
+        <p class="text-md text-gray-500 font-inter">{{ this.userProfile.user_data.email }}</p>
+        @if (userProfile.user_data.sso_provider === 'oneid') {
+          <div class="flex flex-row items-center mt-1">
+            <img src="assets/icons/profile/verified_icon.svg" alt="OneID" class="w-5 h-5 mr-1" />
+            <span class="text-[#015B96] text-md font-medium">
+              {{ 'PROFILE.ONEID_VERIFIED' | translate }}
+            </span>
+          </div>
+        }
+        @if (userProfile.user_data.sso_provider !== 'oneid') {
+          @if (userProfile.user_data.isProfileCompleted === isProfileCompleted.True) {
+          <div class="flex flex-row items-center mt-0">
+            <img src="assets/icons/profile/verified_icon.svg" [alt]="'COMMON.SUCCESS' | translate" class="w-6 h-6 mr-1" />
+
+            <span class="text-[#015B96] text-md">
+              {{ 'PROFILE.VERIFIED' | translate }}
+            </span>
+          </div>
+          }
+          @else {
+          <div class="flex flex-row items-center mt-0">
+            <img src="assets/icons/auth/error-icon-round.svg" [alt]="'COMMON.WARNING' | translate" class="w-6 h-6 mr-1" />
+
+            <span class="text-[#F04438] text-md">
+              {{ 'PROFILE.NOT_VERIFIED' | translate }}
+            </span>
+          </div>
+          }
+        }
+      </div>
+    </div>
+
+    <!-- Right Section: Tabs and Forms -->
+    <div class="col-span-1 lg:col-span-2 bg-white p-6 rounded-lg">
+      <div class="flex justify-between">
+        <h2 class="text-3xl font-bold font-inter text-gray-800 mb-4 flex flex-row items-center ">
+          <span>
+            {{ 'PROFILE.TITLE' | translate }}
+          </span>
+        </h2>
+
+      </div>
+      <!-- Angular Material Tabs -->
+      <mat-tab-group class="font-inter">
+        <!-- Personal Information Tab -->
+         
+        <mat-tab [label]="'PROFILE.PERSONAL_INFO' | translate" style="overflow: hidden !important;">
+
+          @if (userProfile.user_data.isProfileCompleted === isProfileCompleted.False) {
+            <div
+              class="font-inter bg-[#FEE4E2] mt-6 border-1 border-[#FDAAA4] p-4 ml-4 mb-4 rounded-lg transition-opacity transform duration-500 ease-in-out opacity-100 translate-y-0">
+              <div class="flex items-center">
+                <img src="assets/icons/auth/error-icon-round.svg" [alt]="'COMMON.ERROR' | translate" class="w-5 h-5 mr-2" />
+                <div class="flex flex-col space-y-2">
+                  <span class="text-[#9A221A] text-md">
+                    {{ 'MESSAGES.PROFILE_NOT_COMPLETED' | translate }}
+                  </span>
+                </div>
+              </div>
+            </div>
+            }
+
+          <form [formGroup]="personalInfoForm" (ngSubmit)="onPersonalInfoSubmit()"
+            class="grid grid-cols-1 md:grid-cols-2 gap-2 mt-4 p-4">
+            <mat-form-field appearance="outline" class="w-full">
+              <mat-label>{{ 'PROFILE.FULL_NAME' | translate }}</mat-label>
+              <input matInput formControlName="fullName" readonly />
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="w-full">
+              <mat-label>{{ 'PROFILE.PHONE_NUMBER' | translate }}</mat-label>
+              <input matInput formControlName="phoneNumber" readonly />
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="w-full">
+              <mat-label>{{ 'PROFILE.EMAIL' | translate }}</mat-label>
+              <input matInput formControlName="email" readonly />
+            </mat-form-field>
+
+
+            @if (userProfile.user_data.sso_provider !== 'oneid') {
+            <mat-form-field appearance="outline" class="w-full">
+              <mat-label>{{ 'PROFILE.DATE_OF_BIRTH' | translate }}</mat-label>
+              <input matInput [matDatepicker]="picker" formControlName="dob" [max]="getMinAge()" readonly />
+              <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+              <mat-datepicker #picker
+                [disabled]="userProfile.user_data.isProfileCompleted === isProfileCompleted.True"></mat-datepicker>
+            </mat-form-field>
+
+            @if (userProfile.user_data.isProfileCompleted === isProfileCompleted.True) {
+            <mat-form-field appearance="outline" class="w-full">
+              <mat-label>{{ 'PROFILE.VERIFICATION_TYPE' | translate }}</mat-label>
+              <mat-select formControlName="verification_type" [(value)]="selectedVerificationId">
+                <mat-option *ngFor="let type of verificationTypes" [value]="type.value" disabled>
+                  {{ ('VERIFICATION_TYPES.' + (type.value | uppercase)) | translate }}
+                </mat-option>
+              </mat-select>
+            </mat-form-field>
+            }
+            @else if(userProfile.user_data.isProfileCompleted === isProfileCompleted.False) {
+            <mat-form-field appearance="outline" class="w-full">
+              <mat-label>{{ 'PROFILE.VERIFICATION_TYPE' | translate }}</mat-label>
+              <mat-select formControlName="verification_type" [(value)]="selectedVerificationId"
+                (selectionChange)="onSelectionChange(selectedVerificationId)">
+                <mat-option *ngFor="let type of verificationTypes" [value]="type.value">
+                  {{ ('VERIFICATION_TYPES.' + (type.value | uppercase)) | translate }}
+                </mat-option>
+              </mat-select>
+            </mat-form-field>
+            }
+
+            @if(userProfile.user_data.isProfileCompleted === isProfileCompleted.True)
+            {
+            <mat-form-field appearance="outline" class="w-full">
+              <mat-label>{{ 'PROFILE.VERIFICATION_ID' | translate }}</mat-label>
+              <input matInput formControlName="verification_id" readonly />
+            </mat-form-field>
+            }
+            @else if(userProfile.user_data.isProfileCompleted === isProfileCompleted.False)
+            {
+            <mat-form-field appearance="outline" class="w-full">
+              <mat-label>{{ 'PROFILE.VERIFICATION_ID' | translate }}</mat-label>
+              <input matInput formControlName="verification_id" (focus)="onFocus()" (blur)="onBlur()" />
+              @if (personalInfoForm.get('verification_id')?.touched &&
+              personalInfoForm.get('verification_id')?.hasError('invalidPassport')) {
+              <mat-error class="flex items-center font-inter">
+                <img src="assets/icons/auth/error-icon.svg" [alt]="'COMMON.ERROR' | translate" class="w-4 h-4 mr-1 justify-center" />
+                {{ 'MESSAGES.PASSPORT_INVALID' | translate }}
+              </mat-error>
+              }
+              @if (personalInfoForm.get('verification_id')?.touched &&
+              personalInfoForm.get('verification_id')?.hasError('invalidNid')) {
+              <mat-error class="flex items-center font-inter">
+                <img src="assets/icons/auth/error-icon.svg" [alt]="'COMMON.ERROR' | translate" class="w-4 h-4 mr-1 justify-center" />
+                {{ 'MESSAGES.NID_INVALID' | translate }}
+              </mat-error>
+              }
+
+            </mat-form-field>
+            }
+
+
+            @if (this.selectedVerificationId === 'passport') {
+            <div style="margin-bottom: 1rem !important;"
+              class="font-inter md:col-span-2 bg-[#FFF7D4] p-4 rounded-lg transition-opacity transform duration-500 ease-in-out opacity-100 translate-y-0">
+              <div class="flex">
+                <img src="assets/icons/tickets/warning.svg" [alt]="'COMMON.WARNING' | translate" class="w-4 h-4 mr-2" />
+                <div>
+                  <span class="font-semibold text-[#9D530F]">{{ 'MESSAGES.FOREIGNERS_ONLY' | translate }}</span><br />
+                  <span class="text-[#9D530F]">{{ 'MESSAGES.PASSPORT_NOTICE' | translate }}</span>
+                </div>
+              </div>
+            </div>
+            }
+
+            <mat-form-field appearance="outline" class="w-full md:col-span-2">
+              <mat-label>{{ 'PROFILE.ADDRESS' | translate }}</mat-label>
+              <input matInput formControlName="address"
+                [readonly]="userProfile.user_data.isProfileCompleted === isProfileCompleted.True" />
+            </mat-form-field>
+            }
+
+            <!-- @if (userProfile.user_data.sso_provider === 'oneid' && userProfile.user_data.one_id) {
+            <mat-form-field appearance="outline" class="w-full">
+              <mat-label>{{ 'PROFILE.ONEID_NUMBER' | translate }}</mat-label>
+              <input matInput [value]="userProfile.user_data.one_id" readonly />
+            </mat-form-field>
+            } -->
+          </form>
+
+
+          <div class="md:flex justify-between items-center gap-x-6 flex-wrap">
+            <span>
+              @if (error === 'update_error') {
+              <div
+                class="font-inter bg-red-100 text-red-700 p-4 rounded-lg mb-4 ml-4 transition-opacity transform duration-500 ease-in-out opacity-100 translate-y-0">
+                <div class="flex">
+                  <img src="assets/icons/auth/error-icon-round.svg" [alt]="'COMMON.ERROR' | translate" class="w-4 h-4 mr-2" />
+                  <div>
+                    <span>
+                      {{ 'MESSAGES.SOMETHING_WRONG' | translate }}
+                    </span>
+                  </div>
+                </div>
+              </div>
+              }
+
+              @if (error === 'user_update_and_verification_failed') {
+              <div
+                class="font-inter bg-red-100 text-red-700 p-4 rounded-lg mb-4 ml-4 transition-opacity transform duration-500 ease-in-out opacity-100 translate-y-0">
+                <div class="flex">
+                  <img src="assets/icons/auth/error-icon-round.svg" [alt]="'COMMON.ERROR' | translate" class="w-4 h-4 mr-2" />
+                  <div>
+                    <span>
+                      {{ 'MESSAGES.USER_UPDATE_VERIFICATION_FAILED' | translate }}
+                    </span>
+                  </div>
+                </div>
+              </div>
+              }
+
+              @if (error === 'server_error') {
+              <div
+                class="font-inter bg-red-100 text-red-700 p-4 rounded-lg mb-4 ml-4 transition-opacity transform duration-500 ease-in-out opacity-100 translate-y-0">
+                <div class="flex">
+                  <img src="assets/icons/auth/error-icon-round.svg" [alt]="'COMMON.ERROR' | translate" class="w-4 h-4 mr-2" />
+                  <div>
+                    <span>
+                      {{ 'MESSAGES.SERVER_ERROR' | translate }}
+                    </span>
+                  </div>
+                </div>
+              </div>
+              }
+
+              @if (error === 'user_not_found') {
+              <div
+                class="font-inter bg-red-100 text-red-700 p-4 rounded-lg mb-4 ml-4 transition-opacity transform duration-500 ease-in-out opacity-100 translate-y-0">
+                <div class="flex">
+                  <img src="assets/icons/auth/error-icon-round.svg" [alt]="'COMMON.ERROR' | translate" class="w-4 h-4 mr-2" />
+                  <div>
+                    <span>
+                      {{ 'MESSAGES.USER_NOT_FOUND' | translate }}
+                    </span>
+                  </div>
+                </div>
+              </div>
+              }
+
+              @if (error === 'invalid_request') {
+              <div
+                class="font-inter bg-red-100 text-red-700 p-4 rounded-lg mb-4 ml-4 transition-opacity transform duration-500 ease-in-out opacity-100 translate-y-0">
+                <div class="flex">
+                  <img src="assets/icons/auth/error-icon-round.svg" [alt]="'COMMON.ERROR' | translate" class="w-4 h-4 mr-2" />
+                  <div>
+                    <span>
+                      {{ 'MESSAGES.REQUEST_INVALID' | translate }}
+                    </span>
+                  </div>
+                </div>
+              </div>
+              }
+
+
+              @if (success === 'user_updated_and_verified') {
+              <div class="flex items-center rounded-lg ml-4">
+                <div class="flex-shrink-0">
+                  <img src="assets/icons/auth/successfull.png" [alt]="'COMMON.SUCCESS' | translate" class="w-12 h-12" />
+                </div>
+                <div class="ml-3 text-sm">
+                  <span class="text-[#212B36]">
+                    {{ 'MESSAGES.PROFILE_UPDATE_SUCCESS' | translate }}
+                  </span>
+                  <span class="text-[#637381]">
+
+                  </span>
+                </div>
+              </div>
+              }
+
+              @if (success === 'user_update_and_verification_failed') {
+              <div
+                class="font-inter bg-red-100 text-red-700 p-4 rounded-lg mb-4 ml-4 transition-opacity transform duration-500 ease-in-out opacity-100 translate-y-0">
+                <div class="flex">
+                  <img src="assets/icons/auth/error-icon-round.svg" [alt]="'COMMON.ERROR' | translate" class="w-4 h-4 mr-2" />
+                  <div>
+                    <span>
+                      {{ 'MESSAGES.USER_UPDATE_NID_FAILED' | translate }}
+                    </span>
+                  </div>
+                </div>
+              </div>
+              }
+
+
+
+            </span>
+            @if (userProfile.user_data.isProfileCompleted === isProfileCompleted.False) {
+            <div class="ml-4">
+
+              <button mat-raised-button color="primary" class="w-full bg-[#015B96] text-white py-3 rounded-lg"
+                [ngClass]="{
+                'bg-[#919EAB3D]': personalInfoForm.invalid,
+                'text-[#919EABCC]': personalInfoForm.invalid,
+                'text-white': personalInfoForm.invalid
+              }" [disabled]="personalInfoForm.invalid" (click)="onPersonalInfoSubmit()">
+                <div class="flex items-center justify-center">
+                  @if (loading) {
+                  <mat-spinner diameter="24"></mat-spinner>
+                  }
+                  <span class="pl-2">{{ 'PROFILE.SAVE_CHANGES' | translate }}</span>
+                </div>
+              </button>
+
+              <!-- <button mat-raised-button color="primary" [disabled]="personalInfoForm.invalid"
+                class="w-full bg-[#015B96] text-white py-3 px-8 mt-4 rounded-lg" [ngClass]="{
+                'bg-[#919EAB3D]': personalInfoForm.invalid,
+                'text-[#919EABCC]': personalInfoForm.invalid,
+                'text-white': personalInfoForm.invalid
+                }" (click)="onPersonalInfoSubmit()">
+                <div class="flex items-center justify-center">
+                @if (loading) {
+                  <mat-spinner diameter="24"></mat-spinner>
+                  }
+              
+                  <span class="pl-2">{{ 'PROFILE.SAVE_CHANGES' | translate }}</span>
+                </div>
+              </button> -->
+            </div>
+            }
+          </div>
+        </mat-tab>
+
+        <!-- Password Tab (hidden for OneID SSO users) -->
+        @if (userProfile.user_data.sso_provider !== 'oneid') {
+        <mat-tab [label]="'PROFILE.CHANGE_PASSWORD' | translate">
+          <form [formGroup]="passwordForm" class="grid grid-cols-1 gap-2 mt-4 p-4">
+
+            <mat-form-field class="w-full" appearance="outline">
+              <mat-label>{{ 'PROFILE.OLD_PASSWORD' | translate }}</mat-label>
+              <input matInput [type]="hideOldPassword ? 'password' : 'text'" formControlName="oldPassword" required />
+              <button mat-icon-button matSuffix (click)="toggleOldPasswordVisibility($event)"
+                [attr.aria-label]="'Show or hide password'" [attr.aria-pressed]="hideOldPassword">
+                <mat-icon>{{
+                  hideOldPassword ? "visibility_off" : "visibility"
+                  }}</mat-icon>
+              </button>
+            </mat-form-field>
+
+            <!-- CHANGED: add errorStateMatcher and inline mat-error for pattern -->
+            <mat-form-field class="w-full" appearance="outline">
+              <mat-label>{{ 'PROFILE.NEW_PASSWORD' | translate }}</mat-label>
+              <input matInput [type]="hideNewPassword ? 'password' : 'text'" formControlName="newPassword" [errorStateMatcher]="newPasswordErrorStateMatcher" required />
+              <button mat-icon-button matSuffix (click)="toggleNewPasswordVisibility($event)"
+                [attr.aria-label]="'Show or hide password'" [attr.aria-pressed]="hideNewPassword">
+                <mat-icon>{{
+                  hideNewPassword ? "visibility_off" : "visibility"
+                  }}</mat-icon>
+              </button>
+            </mat-form-field>
+
+            <mat-form-field class="w-full" appearance="outline">
+              <mat-label>{{ 'PROFILE.CONFIRM_PASSWORD' | translate }}</mat-label>
+              <input matInput [type]="hideConfirmPassword ? 'password' : 'text'" formControlName="confirmPassword"
+                [errorStateMatcher]="confirmErrorStateMatcher" required />
+              <button mat-icon-button matSuffix (click)="toggleConfirmPasswordVisibility($event)"
+                [attr.aria-label]="'Show or hide confirm password'" [attr.aria-pressed]="hideConfirmPassword">
+                <mat-icon>{{
+                  hideConfirmPassword ? "visibility_off" : "visibility"
+                  }}</mat-icon>
+              </button>
+
+              <mat-error *ngIf="confirmPassword?.hasError('passwordsMismatch')"
+                class="flex items-center font-inter">
+                <img src="assets/icons/auth/error-icon.svg" [alt]="'COMMON.ERROR' | translate" class="w-4 h-4 mr-1 justify-center" />
+                {{ 'MESSAGES.PASSWORDS_MISMATCH' | translate }}
+              </mat-error>
+            </mat-form-field>
+
+
+            <div class="flex justify-between items-center gap-x-6 flex-wrap">
+              <span>
+                @if (success) {
+                <div class="flex items-center rounded-lg">
+                  <div class="flex-shrink-0">
+                    <img src="assets/icons/auth/successfull.png" [alt]="'COMMON.SUCCESS' | translate" class="w-12 h-12" />
+                  </div>
+                  <div class="ml-3 text-sm">
+                    <span class="text-[#212B36]">
+                      {{ 'MESSAGES.PASSWORD_CHANGE_SUCCESS' | translate }}
+                    </span>
+                    <span class="text-[#637381]">{{ 'MESSAGES.PASSWORD_CHANGE_SUBTITLE' | translate }}</span>
+                  </div>
+                </div>
+                }
+                @if (Newpassword?.hasError('pattern')) {
+                <div
+                  class="font-inter bg-red-100 text-red-700 p-4 rounded-lg mb-4 transition-opacity transform duration-500 ease-in-out opacity-100 translate-y-0">
+                  <div class="flex">
+                    <img src="assets/icons/auth/error-icon-round.svg" [alt]="'COMMON.ERROR' | translate" class="w-4 h-4 mr-2" />
+                    <div>
+                      <span class="font-semibold">
+                        {{ 'MESSAGES.PASSWORD_PATTERN_ERROR' | translate }}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+                }
+
+                @if(error) {
+                <div
+                  class="font-inter bg-red-100 text-red-700 p-4 rounded-lg mb-4 transition-opacity transform duration-500 ease-in-out opacity-100 translate-y-0">
+                  <div class="flex">
+                    <img src="assets/icons/auth/error-icon-round.svg" [alt]="'COMMON.ERROR' | translate" class="w-4 h-4 mr-2" />
+                    <div>
+                      <span>
+                        {{ error | translate }}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+                }
+              </span>
+              <div class="ml-auto">
+
+                <!-- CHANGED: disable while inFlight and set explicit button type -->
+                <button type="button" mat-raised-button color="primary" class="px-6 py-2 font-medium rounded-md"
+                  [disabled]="passwordForm.invalid || inFlight" (click)="onPasswordSubmit()">
+                  {{ 'PROFILE.UPDATE' | translate }}
+                </button>
+              </div>
+            </div>
+          </form>
+</mat-tab>
+        }
+      </mat-tab-group>
+    </div>
+  </div>
+</div>

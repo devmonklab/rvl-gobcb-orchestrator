@@ -1,0 +1,19 @@
+.host {
+    display: flex;
+    flex-direction: column;
+  }
+  
+  .main-content {
+    display: flex;
+    // margin-top: 100px;
+    // padding: 10px;
+    //@media only screen and (max-width: 576px) {
+    //   margin-top: 150px;
+    //   padding: 10px;
+    //}
+  }
+  
+  .main-footer {
+    display: flex;
+  }
+  

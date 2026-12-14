@@ -1,0 +1,84 @@
+<div class="container mx-auto py-10">
+  <h2 class="text-3xl font-inter font-bold text-[#212B36]">{{'TICKETS.TICKET_DETAILS' | translate}}</h2>
+  @defer (when visible) {
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <app-ticket-preview
+        *ngIf="viewMode === 'ticket'; else invoiceTemplate"
+        [bookedTickets]="bookedTickets"
+        (bookedTicketsUpdate)="bookedTicketsHandler($event)"
+        class="col-span-1 lg:col-span-2"
+      ></app-ticket-preview>
+    
+      <ng-template #invoiceTemplate>
+        <app-payment-invoice
+          [bookedTickets]="bookedTickets"
+          class="col-span-1 lg:col-span-2"
+        ></app-payment-invoice>
+      </ng-template>
+    
+      <app-ticket-event-details
+        [bookedTickets]="bookedTickets"
+        class="col-span-1"
+      ></app-ticket-event-details>
+    </div>
+  } @placeholder(minimum 0.6s)
+  {
+    <!-- Skeleton for Ticket Preview -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div class="col-span-1 lg:col-span-2">
+        <div class="bg-white p-6 rounded-lg shadow-lg">
+          <div class="space-y-4 animate-pulse">
+            <!-- Header area -->
+            <div class="flex justify-between gap-4">
+              <div class="h-6 bg-gray-200 rounded w-1/6"></div>
+              <div class="h-8 bg-gray-200 rounded w-1/6"></div>
+            </div>
+            <!-- Ticket Usage Guidelines -->
+            <div class="p-8 space-y-4">
+              <div class="h-6 bg-gray-200 rounded w-1/4"></div>
+              <div class="h-4 bg-gray-200 rounded w-3/6"></div>
+              <div class="h-4 bg-gray-200 rounded w-4/6"></div>
+              <div class="h-4 bg-gray-200 rounded w-1/2"></div>
+              <div class="h-4 bg-gray-200 rounded w-1/4"></div>
+              <div class="h-4 bg-gray-200 rounded w-1/6"></div>
+            </div>
+            <!-- Ticket placeholders -->
+            <div class="flex flex-col lg:flex-row gap-2">
+              <div class="flex-1 p-4 bg-gray-200 rounded-2xl shadow">
+                <div class="h-[40rem] bg-gray-200 rounded-2xl w-full mb-2"></div>
+              </div>
+              <div class="flex-1 p-4 bg-gray-200 rounded-2xl shadow">
+                <div class="h-[40rem] bg-gray-200 rounded-2xl w-full mb-2"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- Skeleton for Ticket Event Details -->
+      <div class="col-span-1">
+        <div class="bg-white p-6 rounded-lg shadow-lg space-y-4">
+          <div class="space-y-4 animate-pulse">
+            <div class="h-6 bg-gray-200 rounded w-1/4"></div>
+            <div class="h-44 bg-gray-200 rounded w-full"></div>
+            <div class="h-6 bg-gray-200 rounded w-1/4"></div>
+            <div class="h-4 bg-gray-200 rounded w-2/4"></div>
+            <div class="h-4 bg-gray-200 rounded w-3/4"></div>
+            <div class="h-4 bg-gray-200 rounded w-2/4"></div>
+            <div class="h-4 bg-gray-200 rounded w-2/4"></div>
+            <div class="h-4 bg-gray-200 rounded w-1/4"></div>
+          </div>
+          <div class="space-y-4 animate-pulse">
+            <div class="h-6 bg-gray-200 rounded w-1/4"></div>
+            <div class="h-44 bg-gray-200 rounded w-full"></div>
+            <div class="h-6 bg-gray-200 rounded w-1/4"></div>
+            <div class="h-4 bg-gray-200 rounded w-2/4"></div>
+            <div class="h-4 bg-gray-200 rounded w-3/4"></div>
+            <div class="h-4 bg-gray-200 rounded w-2/4"></div>
+            <div class="h-4 bg-gray-200 rounded w-2/4"></div>
+            <div class="h-4 bg-gray-200 rounded w-1/4"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+}
+</div>

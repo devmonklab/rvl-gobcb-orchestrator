@@ -1,0 +1,11 @@
+<!-- <div class="pb-15 pt-10 mb-12 flex justify-center items-center">
+  <img src="assets/icons/logo.svg" alt="bcb-logo" class="w-3/4 h-[30rem] object-contain"/>
+</div> -->
+<div class="pb-2 pt-6 sm:pt-8 mb-12 sm:mb-8 md:mb-8 flex justify-center items-center">
+  <img
+    *ngIf="contactUsImage$ | async as image"
+    [src]="image"
+    alt="contact-us"
+    class="w-full max-w-sm sm:max-w-md md:max-w-lg lg:max-w-xl h-auto max-h-[18rem] sm:max-h-[15rem] md:max-h-[25rem] object-contain"
+  />
+</div>

@@ -1,0 +1,31 @@
+<div class="flex justify-center mt-8">
+    <div
+      class="bg-blue-100 rounded-full flex items-center justify-center w-24 h-24"
+    >
+      <img
+        src="assets/icons/tickets/in-progress.svg"
+        alt="Ready Request Icon"
+        class="max-w-full max-h-full"
+      />
+    </div>
+  </div>
+  <h2
+    mat-dialog-title
+    class="font-inter text-2xl md:text-3xl font-bold text-[#212B36] text-center"
+  >
+  Ticket generation in progress!
+  </h2>
+  <mat-dialog-content class="font-inter text-base text-[#637381] mx-4">
+    Your ticket is being processed. It will be ready shortly. Thank you for your patience!
+  </mat-dialog-content>
+  <mat-dialog-actions>
+    <button
+      (click)="onClose()"
+      mat-button
+      class="w-full rounded-lg bg-[#015B96] py-5 hover:bg-[#024d79] text-white transition duration-150 mx-4 md:mx-6 mb-4 md:mb-6"
+    >
+      <div class="flex items-center justify-center">
+        <span class="pl-2 font-inter">Got it</span>
+      </div>
+    </button>
+  </mat-dialog-actions>

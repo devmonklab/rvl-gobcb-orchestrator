@@ -1,0 +1,109 @@
+<div class="container mx-auto p-4 md:p-6 lg:p-8">
+  <h1 class="font-inter text-2xl md:text-3xl font-bold mb-6 text-gray-800">
+    {{ 'REPORT_ISSUE.TITLE' | translate }}
+  </h1>
+
+  <div class="bg-white rounded-lg p-6 shadow-transparent">
+    <h2 class="font-inter text-xl font-semibold mb-4">{{ 'REPORT_ISSUE.SUBTITLE' | translate }}</h2>
+    <form
+      [formGroup]="reportIssueForm"
+      class="grid grid-cols-1 md:grid-cols-2 gap-6"
+    >
+      <!-- Full Name -->
+      <mat-form-field class="w-full" appearance="outline">
+        <mat-label>{{ 'REPORT_ISSUE.FULL_NAME' | translate }}</mat-label>
+        <input
+          matInput
+          formControlName="fullName"
+          readonly
+        />
+      </mat-form-field>
+
+      <!-- Email -->
+      <mat-form-field class="w-full" appearance="outline">
+        <mat-label>{{ 'REPORT_ISSUE.EMAIL' | translate }}</mat-label>
+        <input
+          matInput
+          formControlName="email"
+          readonly
+        />
+      </mat-form-field>
+
+      <!-- Phone Number -->
+      <mat-form-field class="w-full" appearance="outline">
+        <mat-label>{{ 'REPORT_ISSUE.PHONE_NUMBER' | translate }}</mat-label>
+        <input
+          matInput
+          formControlName="phoneNumber"
+          readonly
+        />
+      </mat-form-field>
+
+      <!-- Select Order -->
+      <mat-form-field class="w-full" appearance="outline">
+        <mat-label>{{ 'REPORT_ISSUE.ORDER_NUMBER' | translate }}</mat-label>
+        <input
+          matInput
+          formControlName="selectedOrder"
+          readonly
+        />
+      </mat-form-field>
+
+      <!-- Issue Description -->
+      <div class="md:col-span-2">
+        <mat-form-field class="w-full" appearance="outline">
+          <mat-label>{{ 'REPORT_ISSUE.DESCRIPTION_LABEL' | translate }}</mat-label>
+          <textarea
+            matInput
+            formControlName="description"
+            rows="6"
+            placeholder="{{'REPORT_ISSUE.DESCRIPTION_PLACEHOLDER' | translate}}"
+            (keydown)="onIssueKeyDown($event)"
+          ></textarea>
+          <mat-hint align="start">
+            {{ reportIssueForm.get("description")?.value?.length || 0 }}/600
+          </mat-hint>
+          <mat-error
+            *ngIf="reportIssueForm.get('description')?.hasError('maxlength')"
+          >
+            {{ 'REPORT_ISSUE.DESCRIPTION_ERROR' | translate }}
+          </mat-error>
+        </mat-form-field>
+      </div>
+
+      <!-- Buttons -->
+      <div class="md:col-span-2 flex flex-col md:flex-row md:justify-end gap-4">
+        <!-- Discard Button -->
+        <button
+          type="button"
+          mat-stroked-button
+          class="text-red-500 border font-inter font-bold border-red-500 px-6 py-2 rounded-md hover:bg-red-50 transition cursor-pointer"
+          (click)="onDiscard()"
+        >
+          {{ 'REPORT_ISSUE.DISCARD' | translate }}
+        </button>
+
+        <!-- Report Issue Button -->
+        <button
+          reportIssueForm
+          type="button"
+          class="bg-[#015B96] text-white px-6 py-2 rounded-md transition cursor-pointer hover:shadow-md"
+          [ngClass]="{
+            'bg-[#919EAB3D]': !reportIssueForm.valid,
+            'text-[#919EABCC]': !reportIssueForm.valid,
+            'text-white': reportIssueForm.valid,
+          }"
+          [disabled]="!reportIssueForm.valid || loading"
+          (click)="reportIssue()"
+        >
+          <div class="flex items-center justify-center">
+            @if (loading) {
+            <mat-spinner diameter="24"></mat-spinner>
+            }
+            <span class="pl-2">{{ 'REPORT_ISSUE.BUTTON' | translate }}</span>
+          </div>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

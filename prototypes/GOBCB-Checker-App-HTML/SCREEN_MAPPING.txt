@@ -1,0 +1,30 @@
+Original source: rvl-gobcb-checker-app.zip
+All paths below relative to lib/presentation/.
+
+Login: feature/sign_in/screen/sign_in_mobile_portrait.dart
+  widgets/phone_number_text_field.dart, password_text_field.dart,
+  powered_by_footer.dart; localization/l10n/app_en.arb
+  Removed unsupported login logo; added prefix, visibility, footer.
+Event List: feature/event_page/screen/event_page_mobile_portrait.dart
+  feature/event_page/widgets/event_list_tile.dart
+  Download check state, ellipsis, date format, popup menu, logout.
+QR Scanner: feature/qr_page/screen/qr_page_mobile_portrait.dart
+  common/widget/qr_count_box.dart; feature/qr_page/widgets/
+  qr_list_tile.dart, list_tile_icon_status.dart, empty_list.dart
+  Count icon/decorations, colors, ordering, sync icons, FABs.
+Manual Entry: feature/manual_entry/screen/manual_entry_mobile_portrait.dart
+  state/manual_entry_states.dart; state/validation_error.dart
+  Floating label, required error, submit state, focus.
+Manual Ticket Checker: feature/manual_ticket_validation/screen/
+  manual_ticket_validation_mobile_portrait.dart
+  Empty body, bottom-right camera, independent verification.
+QR results: feature/qr_page/state/qr_check_state.dart;
+  base/base_adaptive_ui.dart; TicketDetailsDialogWidget
+  Result icon, colored text, optional credential details, actions.
+Offline confirmation: common/widget/confirmation_dialog.dart
+  Ticket Type: offline; No / Physical Copy Present.
+Theme: theme/color/light_app_colors.dart; theme/text_theme/text_theme.dart
+
+Known limitations: HTML geometry and SVGs approximate Flutter.
+No native runtime comparison. Synthetic fixtures are not live data.
+Original splash and other routes not included; not full coverage.

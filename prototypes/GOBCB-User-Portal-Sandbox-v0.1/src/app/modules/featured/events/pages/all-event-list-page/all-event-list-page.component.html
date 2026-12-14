@@ -1,0 +1,120 @@
+<mat-drawer-container class="drawer-container" style="background: #f5f5f5;">
+<mat-drawer #drawer mode="over" position="end" class="filter-drawer"
+  [ngStyle]="!isDesktop
+    ? {
+        'border-top-left-radius': '8px',
+        'border-top-right-radius': '8px',
+        'border-bottom-left-radius': '0',
+        'border-bottom-right-radius': '0',
+      }
+    : {
+        'border-top-left-radius': '8px',
+        'border-bottom-left-radius': '8px',
+        'border-top-right-radius': '0',
+        'border-bottom-right-radius': '0',
+      }"
+>
+    <div class="drawer-content-wrapper" #drawerContent>
+      <app-filter-events 
+        [teams]="teams" 
+        [venues]="venues" 
+        (applyFilters)="applyFilters($event)"
+        (close)="closeDrawer()">
+      </app-filter-events>
+    </div>
+  </mat-drawer>
+
+  <mat-drawer-content [class.no-scroll]="isDrawerOpen">
+    <div class="container mx-auto pt-4">
+      <app-primary-banner-section></app-primary-banner-section>
+
+      <div class="flex justify-between items-center mb-2 mt-8">
+        <h2 class="text-3xl font-bold font-inter text-[#212B36]">{{ 'EVENTS.ALL_EVENTS' | translate }}</h2>
+        <div class="flex gap-3">
+          <button
+            class="flex items-center gap-2 px-4 py-2 text-[#015B96] text-inter border border-transparent hover:border-[#015B967A] hover:bg-[#015B9614] rounded-lg focus:outline-none transition-all"
+            (click)="openPricing()">
+            <!-- <img src="assets/icons/homepage/pricing-button-svg.svg" alt="Pricing" class="w-5 h-5 mr-2" /> -->
+            {{ 'NAVIGATION.SEE_PRICING' | translate }}
+          </button>
+          <button
+            class="px-4 py-2 text-[#015B96] text-inter border border-[#015B967A] hover:bg-[#015B9614] rounded-lg flex items-center focus:outline-none"
+            (click)="openFilterSidebar()"
+            matBadge="{{ getActiveFiltersCount() }}"
+            matBadgeHidden="{{ getActiveFiltersCount() === 0 }}"
+            matBadgeColor="primary"
+          >
+            <img src="assets/icons/filter_icon.svg" alt="{{ 'EVENTS.FILTER' | translate }}" class="w-5 h-5 mr-2" />
+            {{ 'EVENTS.FILTER' | translate }}
+          </button>
+        </div>
+      </div>
+
+      <ng-container *ngIf="isDesktop; else mobileFilter">
+        <div class="hide-scrollbar">
+          <div style="
+                display: grid;
+                grid-template-columns: repeat(1, minmax(0, 1fr));
+                gap: 1.5rem;
+                min-height: 500px;
+              " class="lg:grid-cols-2">
+            <ng-container *ngFor="let event of filteredEvents">
+              <app-event-card-homepage [event]="event"></app-event-card-homepage>
+            </ng-container>
+            <div *ngIf="filteredEvents.length === 0"
+                 style="
+                   grid-column: 1 / -1;
+                   display: flex;
+                   flex-direction: column;
+                   justify-content: center;
+                   align-items: center;
+                   min-height: 400px;
+                   text-align: center;
+                   color: #6b7280;
+                 ">
+              <div class="w-30 h-30" style="margin-bottom: 20px;">
+                <img src="assets/icons/calendar.svg" alt="Calendar Icon" class="w-full h-full">
+              </div>
+              <h3 class="text-gray-800 text-xl font-semibold font-inter">{{ 'EVENTS.NO_EVENTS_FOUND' | translate }}</h3>
+              <p style="margin-bottom: 20px; color: #6b7280; font-size: 1rem;">
+                <span *ngIf="hasActiveFilters(); else noEventsDefault">
+                  {{ 'EVENTS.NO_EVENTS_MATCH_FILTERS' | translate }}
+                </span>
+                <ng-template #noEventsDefault>
+                  {{ 'EVENTS.NO_EVENTS_AVAILABLE' | translate }}
+                </ng-template>
+              </p>
+            </div>
+          </div>
+        </div>
+      </ng-container>
+
+      <ng-template #mobileFilter>
+        <div class="grid grid-cols-1 sm:grid-cols-1 lg:grid-cols-2 gap-6 mt-6" style="min-height: 500px;">
+          <ng-container *ngFor="let event of filteredEvents">
+            <app-event-card-homepage [event]="event"></app-event-card-homepage>
+          </ng-container>
+
+          <div *ngIf="filteredEvents.length === 0"
+               class="col-span-full flex flex-col justify-center items-center text-center text-gray-500"
+               style="min-height: 400px;">
+            <div class="w-30 h-30" style="margin-bottom: 20px;">
+                <img src="assets/icons/calendar.svg" alt="Calendar Icon" class="w-full h-full">
+            </div>
+            <h3 class="text-gray-800 text-xl font-semibold font-inter">{{ 'EVENTS.NO_EVENTS_FOUND' | translate }}</h3>
+            <p class="mb-5 text-gray-600 text-center pb-64 font-inter">
+              <span *ngIf="hasActiveFilters(); else noEventsMobile">
+                {{ 'EVENTS.NO_EVENTS_MATCH_FILTERS_MOBILE' | translate }}
+              </span>
+              <ng-template #noEventsMobile>
+                {{ 'EVENTS.NO_EVENTS_AVAILABLE' | translate }}
+              </ng-template>
+            </p>
+          </div>
+        </div>
+      </ng-template>
+
+      <app-graffiti-playstore [graffitiImages]="graffitiImages"></app-graffiti-playstore>
+    </div>
+  </mat-drawer-content>
+</mat-drawer-container>

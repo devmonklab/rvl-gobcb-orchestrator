@@ -1,0 +1,185 @@
+<div class="grid grid-cols-1 gap-2 max-w-md mx-auto mt-20">
+  <h2 class="text-3xl font-bold text-left text-[#212B36] font-inter">
+    {{ 'AUTH.REGISTRATION' | translate }}
+  </h2>
+  <p class="mb-6 text-left text-[#637381] font-inter">
+    {{ 'AUTH.WELCOME_MESSAGE' | translate }}
+  </p>
+
+  @if (this.error === 'user_data_already_saved') {
+  <div
+    class="font-inter bg-red-100 text-red-700 p-4 rounded-lg mb-4 transition-opacity transform duration-500 ease-in-out opacity-100 translate-y-0">
+    <div class="flex">
+      <img src="assets/icons/auth/error-icon-round.svg" alt="error" class="w-4 h-4 mr-2" />
+      <div>
+        <span class="font-semibold">{{ 'AUTH.USER_ALREADY_REGISTERED' | translate }}</span><br />
+        {{ 'AUTH.TRY_AGAIN_10_MINUTES' | translate }}
+      </div>
+    </div>
+  </div>
+  } @if (this.error === 'error_creating_user') {
+  <div
+    class="font-inter bg-red-100 text-red-700 p-4 rounded-lg mb-4 transition-opacity transform duration-500 ease-in-out opacity-100 translate-y-0">
+    <div class="flex">
+      <img src="assets/icons/auth/error-icon-round.svg" alt="error" class="w-4 h-4 mr-2" />
+      <div>
+        <span class="font-semibold">{{ 'AUTH.SOMETHING_WRONG' | translate }}</span><br />
+        {{ 'AUTH.TRY_AGAIN_10_MINUTES' | translate }}
+      </div>
+    </div>
+  </div>
+  }
+
+  @if (registrationForm.get('email')?.touched &&
+  registrationForm.get('email')?.hasError('pattern') ) {
+  <div
+    class="font-inter bg-red-100 text-red-700 p-4 rounded-lg mb-4 transition-opacity transform duration-500 ease-in-out opacity-100 translate-y-0">
+    <div class="flex">
+      <img src="assets/icons/auth/error-icon-round.svg" alt="error" class="w-4 h-4 mr-2" />
+      <div>
+        {{ 'AUTH.VALID_EMAIL_REQUIRED' | translate }}
+      </div>
+    </div>
+  </div>
+  }
+
+  @if (registrationForm.get('phone')?.touched &&
+  registrationForm.get('phone')?.hasError('invalidPhoneNumber') ) {
+  <div
+    class="font-inter bg-red-100 text-red-700 p-4 rounded-lg mb-4 transition-opacity transform duration-500 ease-in-out opacity-100 translate-y-0">
+    <div class="flex">
+      <img src="assets/icons/auth/error-icon-round.svg" alt="error" class="w-4 h-4 mr-2" />
+      <div>
+        <!-- <span class="font-semibold">Something is wrong!</span><br /> -->
+        {{ 'AUTH.PHONE_NUMBER_FORMAT_ERROR' | translate }}
+      </div>
+    </div>
+  </div>
+  } @if(this.error === 'user_already_exists') {
+
+  <div
+    class="font-inter bg-red-100 text-red-700 p-4 rounded-lg mb-4 transition-opacity transform duration-500 ease-in-out opacity-100 translate-y-0">
+    <div class="flex">
+      <img src="assets/icons/auth/error-icon-round.svg" alt="error" class="w-4 h-4 mr-2" />
+      <div>
+        <span class="font-semibold">{{ 'AUTH.USER_ALREADY_EXISTS' | translate }}</span>
+      </div>
+    </div>
+  </div>
+  }
+  @if(this.error === 'user_is_disabled') {
+
+    <div
+      class="font-inter bg-red-100 text-red-700 p-4 rounded-lg mb-4 transition-opacity transform duration-500 ease-in-out opacity-100 translate-y-0">
+      <div class="flex">
+        <img src="assets/icons/auth/error-icon-round.svg" alt="error" class="w-4 h-4 mr-2 mt-1" />
+        <div>
+          <span class="font-semibold">{{ 'AUTH.ACCOUNT_DISABLED' | translate }}</span>
+        </div>
+      </div>
+    </div>
+    }
+  @if(this.error === 'nid_verification_failed') {
+
+    <div
+      class="font-inter bg-red-100 text-red-700 p-4 rounded-lg mb-4 transition-opacity transform duration-500 ease-in-out opacity-100 translate-y-0">
+      <div class="flex">
+        <img src="assets/icons/auth/error-icon-round.svg" alt="error" class="w-4 h-4 mr-2" />
+        <div>
+          <span class="font-semibold">{{ 'AUTH.NID_VERIFICATION_FAILED' | translate }}</span>
+        </div>
+      </div>
+    </div>
+    } @if (this.error === 'missing_user_id_type_or_destination_in_request') {
+  <div
+    class="font-inter bg-red-100 text-red-700 p-4 rounded-lg mb-4 transition-opacity transform duration-500 ease-in-out opacity-100 translate-y-0">
+    <div class="flex">
+      <img src="assets/icons/auth/error-icon-round.svg" alt="error" class="w-4 h-4 mr-2" />
+      <div>
+        <span class="font-semibold">{{ 'AUTH.SOMETHING_WRONG' | translate }}</span><br />
+        {{ 'AUTH.TRY_AGAIN_LATER' | translate }}
+      </div>
+    </div>
+  </div>
+  }
+
+  <div class="max-w-md mx-auto rounded-lg">
+    <form [formGroup]="registrationForm" class="space-y-0" (keydown.enter)="onEnterKeyPress()">
+      <mat-form-field class="w-full" appearance="outline">
+        <mat-label>{{ 'AUTH.FULL_NAME' | translate }}</mat-label>
+        <input matInput formControlName="name" class="text-gray-600" (keydown)="onNameKeyDown($event)" />
+      </mat-form-field>
+
+      <mat-form-field class="w-full" appearance="outline">
+        <mat-label>{{ 'AUTH.EMAIL' | translate }}</mat-label>
+        <input matInput formControlName="email" class="text-gray-600" type="email" pattern="[^@]+@[^\.]+\..+" (keydown)="onEmailKeyDown($event)" />
+      </mat-form-field>
+
+      <mat-form-field class="w-full" appearance="outline">
+        <mat-label>{{ 'AUTH.PHONE_NUMBER' | translate }}</mat-label>
+        <div matPrefix class="pl-4 pr-2">+880</div>
+        <input matInput maxlength="10" formControlName="phone" (keydown)="onPhoneKeyDown($event)"
+          (paste)="onPhonePaste($event)" type="tel" class="text-gray-600" />
+      </mat-form-field>
+
+      <p class="text-sm text-left mt-[-4]">
+        <mat-checkbox formControlName="checked" color="primary"> </mat-checkbox>
+        {{ 'AUTH.TERMS_AGREEMENT' | translate }}
+        <span><a [routerLink]="['/', currentLang, 'terms']" target="_blank" class="font-bold underline cursor-pointer">{{ 'AUTH.TERMS_OF_SERVICE' | translate }}</a></span>
+        {{ 'AUTH.AND' | translate }}
+        <span><a [routerLink]="['/', currentLang, 'policy']" target="_blank" class="font-bold underline cursor-pointer">{{ 'AUTH.PRIVACY_POLICY' | translate }}</a></span>.
+      </p>
+
+      <button mat-raised-button color="primary" class="w-full bg-[#015B96] text-white py-3 rounded-lg" [ngClass]="{
+          'bg-[#919EAB3D]': !registrationForm.valid,
+          'text-[#919EABCC]': !registrationForm.valid,
+          'text-white': !registrationForm.valid
+        }" [disabled]="!registrationForm.valid" (click)="register()">
+        <div class="flex items-center justify-center">
+          @if (loading) {
+          <mat-spinner diameter="24"></mat-spinner>
+          }
+          <span class="pl-2">{{ 'AUTH.NEXT' | translate }}</span>
+        </div>
+      </button>
+    </form>
+  </div>
+
+  <!-- SSO Registration Section -->
+  <div class="relative my-4">
+    <div class="absolute inset-0 flex items-center">
+      <div class="w-full border-t border-gray-300"></div>
+    </div>
+    <div class="relative flex justify-center text-sm">
+      <span class="bg-white px-4 text-gray-500">{{ 'COMMON.OR' | translate }}</span>
+    </div>
+  </div>
+
+  <button type="button"
+    class="w-full flex items-center justify-center gap-2 border border-gray-300 rounded-lg py-3 px-4 hover:bg-gray-50 transition-colors"
+    [disabled]="oneIdRegisterLoading"
+    (click)="onSSORegister()">
+    <div class="flex items-center justify-center">
+      @if (oneIdRegisterLoading) {
+        <mat-spinner diameter="24"></mat-spinner>
+      } @else {
+        <img src="assets/icons/auth/OneId-new-logo.svg" alt="OneID" class="w-15 h-5" />
+      }
+      <span class="pl-2 font-medium text-gray-700">{{ 'AUTH.REGISTER_WITH_ONEID' | translate }}</span>
+    </div>
+  </button>
+
+  <div class="mt-4 text-[#637381] font-inter">
+    <p class="mt-6 text-sm text-center text-[#212B36]">
+      {{ 'AUTH.ALREADY_HAVE_ACCOUNT_Q' | translate }}
+      <span [routerLink]="['/', currentLang, 'auth', 'login']"
+        class="text-green-600 hover:underline hover:cursor-pointer font-bold">{{ 'AUTH.LOGIN_NOW' | translate }}</span>
+    </p>
+    <p class="mt-6 text-sm text-center flex justify-center items-center space-x-2">
+      <span>{{ 'AUTH.POWERED_BY' | translate }}</span>
+      <span>
+        <img [src]="poweredByImageUrl || 'assets/icons/auth/relief.png'" alt="Relief Logo" class="h-8 md:h-10 lg:h-8" />
+      </span>
+    </p>
+  </div>
+</div>

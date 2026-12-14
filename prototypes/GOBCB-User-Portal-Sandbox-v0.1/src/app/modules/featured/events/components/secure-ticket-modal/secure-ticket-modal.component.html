@@ -1,0 +1,107 @@
+
+
+
+@if(!isAuthenticated) {
+  
+  <div class="flex justify-center mt-8">
+    <div class="rounded-full flex items-center justify-center w-24 h-24">
+      <img
+        src="assets/icons/homepage/ticket-register.svg"
+        alt="Ready Request Icon"
+        class=""
+      />
+    </div>
+  </div>
+  <h3
+    mat-dialog-title
+    class="font-inter text-xl md:text-2xl font-bold text-[#212B36] text-center"
+  >
+    {{ 'AUTH_MODAL.READY_TO_SECURE_TICKET_REGISTER' | translate }}
+  </h3>
+  <mat-dialog-content class="font-inter text-md text-[#637381] mx-4">
+    {{ 'AUTH_MODAL.REGISTER_DESCRIPTION' | translate }}
+  </mat-dialog-content>
+  
+  <mat-dialog-actions>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full mx-6 mb-4">
+      <button
+        (click)="redirectToLogin()"
+        class="rounded-lg border border-gray-300 py-2 bg-white hover:bg-gray-100 hover:border-gray-400 transition duration-150"
+      >
+        <div class="flex items-center justify-center">
+          <span *ngIf="loading">
+            <mat-spinner diameter="24"></mat-spinner>
+          </span>
+          <span class="pl-2 font-inter">{{ 'COMMON.LOGIN' | translate }}</span>
+        </div>
+      </button>
+  
+      <button
+        (click)="redirectToRegister()"
+        class="rounded-lg bg-[#015B96] py-2 text-white hover:bg-[#024d79] focus:ring-blue-300 transition duration-150"
+      >
+        <div class="flex items-center justify-center">
+          <span *ngIf="loading">
+            <mat-spinner diameter="24"></mat-spinner>
+          </span>
+          <span class="pl-2 font-inter">{{ 'AUTH_MODAL.REGISTER_NOW' | translate }}</span>
+        </div>
+      </button>
+    </div>
+  </mat-dialog-actions>
+  
+  }
+  
+
+
+@else {
+
+  
+<div class="flex justify-center mt-8">
+  <div class="rounded-full flex items-center justify-center w-24 h-24">
+    <img
+      src="assets/icons/homepage/ticket-register.svg"
+      alt="Ready Request Icon"
+      class=""
+    />
+  </div>
+</div>
+<h3
+  mat-dialog-title
+  class="font-inter text-xl md:text-2xl font-bold text-[#212B36] text-center"
+>
+{{ 'AUTH_MODAL.READY_TO_SECURE_TICKET_PROFILE' | translate }}
+</h3>
+<mat-dialog-content class="font-inter text-md text-[#637381] mx-4">
+  {{ 'AUTH_MODAL.PROFILE_DESCRIPTION' | translate }}
+</mat-dialog-content>
+
+<mat-dialog-actions>
+  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full mx-6 mb-4">
+    <button
+      (click)="close()"
+      class="rounded-lg border border-gray-300 py-2 bg-white hover:bg-gray-100 hover:border-gray-400 transition duration-150"
+    >
+      <div class="flex items-center justify-center">
+        <span *ngIf="loading">
+          <mat-spinner diameter="24"></mat-spinner>
+        </span>
+        <span class="pl-2 font-inter">{{ 'COMMON.CLOSE' | translate }}</span>
+      </div>
+    </button>
+
+    <button
+      (click)="redirectToProfile()"
+      class="rounded-lg bg-[#015B96] py-2 text-white hover:bg-[#024d79] focus:ring-blue-300 transition duration-150"
+    >
+      <div class="flex items-center justify-center">
+        <span *ngIf="loading">
+          <mat-spinner diameter="24"></mat-spinner>
+        </span>
+        <span class="pl-2 font-inter">{{ 'AUTH_MODAL.UPDATE_PROFILE' | translate }}</span>
+      </div>
+    </button>
+  </div>
+</mat-dialog-actions>
+
+}

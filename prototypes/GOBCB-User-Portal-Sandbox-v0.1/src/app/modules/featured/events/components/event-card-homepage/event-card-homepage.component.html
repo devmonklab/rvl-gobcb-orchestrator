@@ -1,0 +1,203 @@
+@defer {
+<div [routerLink]="['/', currentLang, 'events', event.eventId]"
+  class="border rounded-3xl bg-white overflow-hidden w-full h-full cursor-pointer hover:drop-shadow duration-300">
+  <!-- Banner Section -->
+  <div class="relative">
+    <img [src]="event?.bannerImage" alt="Event Banner" class="w-full object-cover" />
+
+    <!-- New Mobile Price Badge (Visible only on Mobile) -->
+    <div class="absolute -bottom-4 left-0 bg-white text-[#015B96] p-3 pl-2 rounded-tr-2xl flex flex-col sm:hidden">
+      <span class="text-md font-inter">{{ 'EVENTS.STARTS_FROM' | translate }}</span>
+      <p class="text-lg font-inter font-semibold">
+        {{ getRoundedPrice() | currency : "৳" : "symbol" : "1.0-0" }}
+      </p>
+    </div>
+
+    <!-- Price Badge with Rotated Text -->
+    <!-- <div class="absolute top-0 left-0">
+      <div class="w-28 h-28 bg-[#00A464] text-white origin-top-left" style="clip-path: polygon(0 0, 100% 0, 0 100%)">
+        <div class="absolute top-4 left-3 transform -rotate-45" style="white-space: nowrap">
+          <span class="text-sm text-center">{{ 'EVENTS.STARTS_FROM' | translate }}</span>
+          <p class="text-lg text-center font-semibold">
+            ৳{{ event?.minimumPrice }}
+          </p>
+        </div>
+      </div>
+    </div> -->
+    <!-- Price Badge with Rotated Text (Visible only on Desktop) -->
+    <div class="absolute top-0 left-0 price-badge hidden sm:block" style="clip-path: polygon(0 0, 100% 0, 0 100%)">
+      <div class="w-28 h-28 bg-green-600 text-white origin-top-left">
+        <div class="absolute top-4 left-3 transform -rotate-45" style="white-space: nowrap">
+          <span class="text-sm text-center">{{ 'EVENTS.STARTS_FROM' | translate }}</span>
+          <p class="text-lg text-center font-semibold">
+            {{ getRoundedPrice() | currency : "৳" : "symbol" : "1.0-0" }}
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Availability Badge -->
+
+    @if (event?.availabilityStatus == availableTicketType.AvailableNow) {
+    <div>
+      <div
+        class="absolute backdrop-blur-sm top-4 right-4 flex items-center bg-green-800 text-white bg-opacity-25 text-sm px-4 py-1 rounded-full space-x-2 border-1 border-green-900">
+        <img src="assets/icons/homepage/available.png" alt="Tick" class="w-4 h-4" />
+        <span class="text-sm font-normal"> {{ 'EVENTS.AVAILABLE_NOW' | translate }}</span>
+      </div>
+    </div>
+    } @else if(event?.availabilityStatus == availableTicketType.ComingSoon) {
+    <div>
+      <div
+        class="absolute backdrop-blur-sm top-4 right-4 flex items-center bg-blue-800 text-white bg-opacity-25 text-sm px-4 py-1 rounded-full space-x-2 border-1 border-blue-900">
+        <img src="assets/icons/homepage/coming.png" alt="Tick" class="w-4 h-4" />
+        <span class="text-sm font-normal"> {{ 'EVENTS.COMING_SOON' | translate }} </span>
+      </div>
+    </div>
+    } @else if(event?.availabilityStatus == availableTicketType.SoldOut) {
+    <div>
+      <div
+        class="absolute backdrop-blur-sm top-4 right-4 flex items-center bg-red-800 text-white bg-opacity-25 text-sm px-4 py-1 rounded-full space-x-2 border-1 border-red-900">
+        <img src="assets/icons/homepage/soldout.png" alt="Tick" class="w-4 h-4" />
+        <span class="text-sm font-normal"> {{ 'EVENTS.SOLD_OUT' | translate }}</span>
+      </div>
+    </div>
+    } @else if(event?.availabilityStatus ==
+    availableTicketType.LimitedAvailability) {
+    <div>
+      <div
+        class="absolute backdrop-blur-sm top-4 right-4 flex items-center bg-orange-800 text-white bg-opacity-25 text-sm px-4 py-1 rounded-full space-x-2 border-1 border-orange-900">
+        <img src="assets/icons/homepage/limited.png" alt="Tick" class="w-4 h-4" />
+        <span class="text-sm font-normal"> {{ 'EVENTS.LIMITED_AVAILABILITY' | translate }} </span>
+      </div>
+    </div>
+    } @else if(event?.availabilityStatus == availableTicketType.BookingClosed) {
+    <div>
+      <div
+        class="absolute backdrop-blur-sm top-4 right-4 flex items-center bg-red-800 text-white bg-opacity-25 text-sm px-4 py-1 rounded-full space-x-2 border-1 border-red-900">
+        <img src="assets/icons/homepage/soldout.png" alt="Tick" class="w-4 h-4" />
+        <span class="text-sm font-normal"> {{ 'EVENTS.BOOKING_CLOSED' | translate }} </span>
+      </div>
+    </div>
+    }
+  </div>
+
+  <!-- Event Details -->
+
+  <div class="pb-2 pt-4 pr-4 pl-6 grid gap-4">
+    <div class="border-b border-gray-200 border-dashed flex justify-between">
+      <h2 class="font-inter font-bold">{{ event?.eventName }}</h2>
+      @if(event?.segments?.length > 2)
+      {
+      <div class="bg-[#919EAB29] rounded-3xl px-4 mb-2 py-2 flex items-center">
+        <span class="font-inter semi-bold text-[#212B36]">
+           {{ 'TICKETS.MORE_SEGMENTS' | translate:{ count: (event.segments.length - 2) } }}
+        </span>
+      </div>
+      }
+    </div>
+    <div>
+      <div class="grid py-4" [class.grid-cols-1]="
+          event?.segments?.length === 1 &&
+          event?.segments[0]?.segmentType === eventType.Sports
+        " [class.grid-cols-2]="
+          !(
+            event?.segments?.length === 1 &&
+            event?.segments[0]?.segmentType === eventType.Sports
+          ) || event?.segments?.length > 1
+        ">
+        @for (segments of event?.segments.slice(0, 2); track segments; let i =
+        $index) {
+        <div class="flex items-center" [ngClass]="{
+            'justify-center': segments?.segmentType == eventType.Sports,
+            'justify-start': segments?.segmentType == eventType.Concert
+          }">
+          @if (segments?.segmentType == eventType.Sports) {
+          <div class="grid grid-cols-3 items-center justify-center mx-2 h-[5rem]" [ngStyle]="event.segments.length > 1 ? {'width': '-webkit-fill-available'} : {}">
+            <div class="text-center">
+              <img [src]="segments?.team1Logo" alt="Team 1 Logo"
+                class="mx-auto w-12 h-12 sm:w-8 sm:h-8 lg:w-12 lg:h-12" />
+              <h3 class="text-[#212B36] text-sm font-normal font-inter mt-2 sm:text-base lg:text-lg">
+                {{ segments?.team1 }}
+              </h3>
+            </div>
+            <div class="text-center">
+              <h3 class="text-[#212B36] text-sm font-normal font-inter mt-2 sm:text-base lg:text-lg">
+                {{ 'EVENTS.VS' | translate }}
+              </h3>
+            </div>
+            <div class="text-center">
+              <img [src]="segments?.team2Logo" alt="Team 2 Logo"
+                class="mx-auto w-12 h-12 sm:w-8 sm:h-8 lg:w-12 lg:h-12" />
+              <h3 class="text-[#212B36] text-sm font-normal font-inter mt-2 sm:text-base lg:text-lg">
+                {{ segments?.team2 }}
+              </h3>
+            </div>
+          </div>
+          } @else if (segments?.segmentType == eventType.Concert) {
+          <div class="mx-2 h-[5rem]">
+            <p class="text-[#919EAB] font-inter text-md">
+              {{ segments?.segmentType }}
+            </p>
+            <h4 class="font-medium text-[#212B36] text-lg">
+              {{ segments?.name }}
+            </h4>
+          </div>
+          } @if(i === 0 && event.segments.length > 1) {
+          <div class="h-full flex-auto pr-2">
+            <div class="border-r border-gray-300 border-dashed h-full"></div>
+          </div>
+          }
+        </div>
+        }
+      </div>
+    </div>
+    <div class="grid grid-cols-2 gap-4 border-t border-gray-200 border-dashed pt-4 text-sm text-gray-600">
+      <!-- Venue -->
+      <div>
+        <p class="text-[#637381] text-md">{{ 'EVENTS.EVENT_VENUE' | translate }}</p>
+        <p class="text-[#212B36] font-inter text-lg" >{{ event?.venue?.name }}, {{event?.venue?.location}} </p>
+      </div>
+      <!-- Date and Time -->
+      <div>
+        <p class="font-medium text-[#637381] text-md">{{ 'EVENTS.DATE_TIME' | translate }}</p>
+        <p class="text-[#212B36] font-inter text-lg">{{ event?.eventStartDateTime | date : "EEE d MMM, y hh:mm a" }}</p>
+      </div>
+    </div>
+  </div>
+</div>
+} @loading (minimum 0.6s) {
+
+<div class="border rounded-3xl bg-white overflow-hidden w-full h-full cursor-pointer animate-pulse duration-300">
+  <!-- Banner Section Placeholder -->
+  <div class="relative bg-gray-300 h-48 w-full"></div>
+
+  <!-- Event Details Placeholders -->
+  <div class="p-4 grid gap-4">
+    <!-- Segments Placeholder -->
+    <div class="grid grid-cols-2 gap-2 py-4">
+      <div class="flex items-center justify-center">
+        <div class="grid grid-cols-3 items-center mx-2">
+          <!-- VS Placeholder -->
+          <div class="text-center">
+            <div class="h-4 bg-gray-400 w-8 mt-2"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Venue & Date/Time Placeholders -->
+    <div class="grid grid-cols-2 gap-4 border-t border-gray-200 border-dashed pt-4 text-sm text-gray-600">
+      <div>
+        <div class="h-4 bg-gray-400 w-16 mb-1"></div>
+        <div class="h-4 bg-gray-300 w-32"></div>
+      </div>
+      <div>
+        <div class="h-4 bg-gray-400 w-24 mb-1"></div>
+        <div class="h-4 bg-gray-300 w-36"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+}

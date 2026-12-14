@@ -1,0 +1,84 @@
+<div style="display: flex; flex-direction: column; height: 100%; overflow: hidden; background: white; border-radius: 16px 16px 0 0; touch-action: pan-y; overscroll-behavior: contain;"
+     (touchstart)="onTouchStart($event)"
+     (touchmove)="onTouchMove($event)" 
+     (touchend)="onTouchEnd($event)">
+    <div *ngIf="isMobileView"
+        style="position: sticky; top: 0; background: white; z-index: 10; display: flex; justify-content: center; padding: 12px 0; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; -moz-user-select: none; -ms-user-select: none; flex-direction: column; align-items: center;">
+        <div style="width: 40px; height: 4px; background-color: #d1d5db; border-radius: 2px; margin-bottom: 8px;"></div>
+        <span style="font-size: 12px; color: #6b7280; font-weight: 500;">{{ 'EVENTS.DRAG_DOWN_TO_CLOSE' | translate }}</span>
+    </div>
+    <div style="padding: 16px; flex: 1 1 auto; min-height: 0; overflow-y: auto; margin-bottom: 45px; overscroll-behavior-y: contain; -webkit-overflow-scrolling: touch;"
+         (scroll)="onScroll($event)">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+            <h2 class="mt-3">{{ 'EVENTS.FILTERS' | translate }}</h2>
+            <button *ngIf="!isMobileView" type="button" (click)="onClose()" class="close-button">
+                <img src="assets/icons/cancel.svg" alt="close-sidebar"
+                    style="width: 16px; height: 16px;">
+            </button>
+        </div>
+        <div class="border-t border-dotted border-gray-300 my-4"></div>
+        <!-- <mat-form-field appearance="outline" class="w-full">
+            <mat-label>Search Event</mat-label>
+            <input matInput [(ngModel)]="searchQuery" />
+            <button *ngIf="searchQuery" mat-icon-button matSuffix aria-label="Clear" (click)="searchQuery=''">
+                <mat-icon>close</mat-icon>
+            </button>
+        </mat-form-field> -->
+        <div class="mb-2">
+            <label class="text-lg mb-2 block">{{ 'EVENTS.TEAMS' | translate }}</label>
+            <div class="flex flex-col">
+                <mat-checkbox *ngFor="let team of teams" color="primary" [checked]="selectedTeams.includes(team)"
+                    (change)="onTeamToggle(team, $event.checked)"> {{ team }}
+                </mat-checkbox>
+            </div>
+        </div>
+        <div class="border-t border-dotted border-gray-300 my-4"></div>
+        <div style="margin-bottom: 16px;">
+            <label class="text-lg block">{{ 'EVENTS.EVENT_DATE' | translate }}</label>
+            <mat-calendar class="filter-calendar" [selected]="selectedDate" (selectedChange)="onCalendarDateClick($event)"
+                style="display: block; width: 100%;">
+            </mat-calendar>
+            <div *ngIf="selectedDate"
+                style="margin-top: 5px; border: 1px solid #f1f4f7; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+                <div style="display: flex; flex-direction: column;">
+                    <p class="text-md mb-2 block">{{ 'EVENTS.SELECTED_DATE' | translate }}</p>
+                    <p class="text-sm mb-2 block">{{ selectedDate | date:'fullDate' }}</p>
+                </div>           
+                <button mat-icon-button (click)="onCalendarDateClick(null)" 
+                        style="width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; padding: 0; background-color: rgba(1, 91, 150, 0.1); border-radius: 50%; transition: all 0.2s ease;">
+                    <mat-icon style="font-size: 18px; color: #015B96;">close</mat-icon>
+                </button>
+            </div>
+        </div>
+        <div class="border-t border-dotted border-gray-300 my-4"></div>
+        <div>
+            <label class="text-lg mb-2 block">{{ 'EVENTS.VENUES' | translate }}</label>
+            <div class="flex flex-col gap-1 "> <mat-checkbox *ngFor="let venue of venues" color="primary"
+                    [checked]="selectedVenues?.includes(venue)" (change)="onVenueToggle(venue, $event.checked)">
+                    {{ venue }}
+                </mat-checkbox>
+            </div>
+        </div>
+        <!-- Sort By -->
+        <!-- <mat-form-field appearance="outline" class="w-full">
+            <mat-label>Sort By</mat-label>
+            <mat-select [(ngModel)]="sortOption">
+                <mat-option value="title">Title</mat-option>
+                <mat-option value="date">Date</mat-option>
+                <mat-option value="team">Team</mat-option> </mat-select>
+        </mat-form-field> -->
+        <!-- Actions -->
+        <div style="padding: 16px; border-top: 1px solid #e0e0e0; background: white;">
+            <div style="display: flex; gap: 8px;">
+                <button mat-stroked-button class="w-full flex items-center justify-center gap-2" (click)="onClear()"
+                    style="white-space: nowrap; padding: 0.5rem 1rem; border-radius: 8px; 
+                    border: 1px solid var(--others-button-input, rgba(145, 158, 171, 0.32));">
+                    <span class="flex items-center">
+                        <img src="assets/icons/clear_icon.svg" alt="Clear Icon" class="w-5 h-5" />
+                        <span class="ml-2">{{ 'EVENTS.CLEAR' | translate }}</span>
+                    </span>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
