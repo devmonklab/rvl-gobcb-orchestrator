@@ -27,7 +27,7 @@ js/data.js         builds the app's data from seed.js
 js/emulator.js     event wiring and control panel
 js/strings.js      generated from the app's ARB files
 js/svgs.js         generated from the app's SVG assets
-tools/export-seed.mjs  regenerates js/seed.js from ../rvl-gobcb-admin-portal (needs its npm install); `node ../refresh-seeds.mjs` refreshes every prototype
+tools/export-seed.mjs  regenerates js/seed.js from ../rvl-gobcb-admin-portal (needs its npm install)
 tools/sync.py      regenerates svgs.js, strings.js and ticket-art.js, re-copies images (needs pymupdf)
 test/smoke.js      node test/smoke.js
 ```
