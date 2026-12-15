@@ -20,7 +20,7 @@ const checks = `
           S.tab = tab;
           const out = SCREENS[name].render({});
           assert.ok(!/\\bundefined\\b|\\bNaN\\b|\\[object /.test(out.replace(/<svg[\\s\\S]*?<\\/svg>/g, '')), lang + ' ' + name + ' tab ' + tab + ' renders cleanly');
-          for (const [, file] of out.matchAll(/src="(assets\\/[^"]+)"/g)) assert.ok(exists(file), name + ': missing ' + file);
+          for (const [, file] of out.matchAll(/src="((?:assets\\/|\\.\\.\\/)[^"]+)"/g)) assert.ok(exists(file), name + ': missing ' + file);
         }
       }
     }
@@ -28,8 +28,10 @@ const checks = `
 
   const c = calculateCost({ price: 300, count: 2, discountPct: 0, promoPct: 0, scPct: 0, vatPct: 15, vatInclusive: true });
   assert.ok(Math.abs(c.total - 600) < 1e-9, 'VAT-inclusive price adds up to the sticker price');
-  const d = calculateCost({ price: 100, count: 1, discountPct: 10, promoPct: 10, scPct: 10, vatPct: 10, vatInclusive: false });
+  const d = calculateCost({ price: 100, count: 1, discountPct: 10, promoPct: 10, promoOnDiscounted: true, scPct: 10, vatPct: 10, vatInclusive: false });
   assert.ok(Math.abs(d.total - 98.01) < 1e-9, 'discount, promo, service charge, then VAT');
+  const f = calculateCost({ price: 100, count: 2, discountFixed: 10, promoPct: 10, scPct: 0, vatPct: 0, vatInclusive: false });
+  assert.ok(Math.abs(f.total - 160) < 1e-9, 'fixed discount per ticket, promo on the base price');
 
   S = freshState();
   assert.strictEqual(phoneError('1700000011'), '');
@@ -38,8 +40,15 @@ const checks = `
   assert.ok(passwordError('password') && passwordError('Ab1!') && passwordError('Abcdef1! '));
   assert.strictEqual(esc('<img onerror=x>'), '&lt;img onerror=x&gt;');
 
-  draftBooking = Object.assign(newDraft('e1'), { gallery: GALLERIES[1] });
+  draftBooking = Object.assign(newDraft('e1'), { gallery: galleriesOf('e1')[1] });
   assert.ok(stadium().includes('#50C878'), 'selected gallery is highlighted');
+
+  // data comes from the admin seed: numbering, promo and charges follow it
+  const [first] = seedBookings();
+  assert.ok(/^[A-Z]+-20\\d\\d-\\d{5}$/.test(first.orderId) && /^[A-Z]+\\d\\d-\\d{6}$/.test(first.tickets[0].ticketId), 'seeded order and ticket numbers: ' + first.orderId + ' ' + first.tickets[0].ticketId);
+  assert.ok(nextNumbers('e1', 2, seedBookings()).orderId > seedBookings()[2].orderId, 'new order carries on after the seeded ones');
+  assert.ok(promoFor(DEMO.promo, 'e1', 1), 'demo promo is a live seed promo for the first event');
+  assert.ok(!promoFor('CRICKET10', 'e1', 1), 'unknown code is rejected');
 
   assert.strictEqual(crc32(bytesOf('123456789')), 0xcbf43926);
   const pdf = Buffer.from(jpegPdf(new Uint8Array([255, 216, 255, 217]), 10, 10)).toString('latin1');

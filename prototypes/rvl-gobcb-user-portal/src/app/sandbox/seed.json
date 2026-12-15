@@ -1,4 +1,416 @@
 {
+ "demo": {
+  "user": {
+   "userId": "sandbox-user-demo",
+   "name": "Tanvir Ahmed",
+   "phone": "+8801700000011",
+   "email": "tanvir.ahmed@example.com",
+   "password": "Demo@1234",
+   "address": "House 12, Road 5, Dhanmondi, Dhaka",
+   "dob": "1994-03-18",
+   "verificationType": "NID",
+   "verificationId": "1994123456789"
+  },
+  "orders": [
+   {
+    "id": 1,
+    "publicId": "9602ca2e-5c07-41e9-b43a-2e590ddcd218",
+    "orderNumber": "BDWI-2026-00001",
+    "userId": "sandbox-user-demo",
+    "eventNumericId": 5,
+    "programId": 3,
+    "galleryId": 9,
+    "blockId": 9,
+    "levelId": 10,
+    "numberOfSeats": 4,
+    "pricePerSeat": 500,
+    "seats": [],
+    "promoCode": "",
+    "discount": 250,
+    "promoDiscount": 0,
+    "platformCharge": 87.5,
+    "vat": 262.5,
+    "totalCharge": 2100,
+    "status": "Generated",
+    "paymentInfo": "{\"data\":{\"amount\":2100,\"payment_method\":\"City Bank\",\"message\":\"Successful\",\"unique_txn_id\":\"SSLE3375A2A\",\"txn_number\":\"359472\"}}",
+    "createdAt": "2026-10-20T06:22:57",
+    "requestedAt": null,
+    "tickets": [
+     {
+      "id": 2,
+      "ticketNumber": "BDWI05-000001",
+      "ticketHolderName": "Tanvir Ahmed",
+      "ticketHolderIdentification": "+8801700000011",
+      "seat": ""
+     },
+     {
+      "id": 3,
+      "ticketNumber": "BDWI05-000002",
+      "ticketHolderName": "",
+      "ticketHolderIdentification": "",
+      "seat": ""
+     },
+     {
+      "id": 4,
+      "ticketNumber": "BDWI05-000003",
+      "ticketHolderName": "",
+      "ticketHolderIdentification": "",
+      "seat": ""
+     },
+     {
+      "id": 5,
+      "ticketNumber": "BDWI05-000004",
+      "ticketHolderName": "",
+      "ticketHolderIdentification": "",
+      "seat": ""
+     }
+    ]
+   },
+   {
+    "id": 6,
+    "publicId": "e921ef73-922a-42f5-9b6c-a0757d015fe5",
+    "orderNumber": "BPL-2026-00001",
+    "userId": "sandbox-user-demo",
+    "eventNumericId": 3,
+    "programId": 2,
+    "galleryId": 25,
+    "blockId": 29,
+    "levelId": 30,
+    "numberOfSeats": 2,
+    "pricePerSeat": 800,
+    "seats": [],
+    "promoCode": "",
+    "discount": 0,
+    "promoDiscount": 0,
+    "platformCharge": 80,
+    "vat": 240,
+    "totalCharge": 1920,
+    "status": "Paid",
+    "paymentInfo": "{\"data\":{\"amount\":2220,\"payment_method\":\"bKash\",\"message\":\"Over charged by gateway\",\"unique_txn_id\":\"DG19E79C12\",\"txn_number\":\"919993\"}}",
+    "createdAt": "2026-12-08T20:27:46",
+    "requestedAt": null,
+    "tickets": [
+     {
+      "id": 7,
+      "ticketNumber": "BPL03-000001",
+      "ticketHolderName": "Tanvir Ahmed",
+      "ticketHolderIdentification": "+8801700000011",
+      "seat": ""
+     },
+     {
+      "id": 8,
+      "ticketNumber": "BPL03-000002",
+      "ticketHolderName": "",
+      "ticketHolderIdentification": "",
+      "seat": ""
+     }
+    ]
+   },
+   {
+    "id": 9,
+    "publicId": "c97a6b6f-2dbc-41b5-ba71-7af2b107ddd5",
+    "orderNumber": "BDSL-2027-00001",
+    "userId": "sandbox-user-demo",
+    "eventNumericId": 1,
+    "programId": 1,
+    "galleryId": 9,
+    "blockId": 9,
+    "levelId": 10,
+    "numberOfSeats": 3,
+    "pricePerSeat": 500,
+    "seats": [],
+    "promoCode": "",
+    "discount": 0,
+    "promoDiscount": 0,
+    "platformCharge": 75,
+    "vat": 225,
+    "totalCharge": 1800,
+    "status": "Generated",
+    "paymentInfo": "{\"data\":{\"amount\":1800,\"payment_method\":\"bKash\",\"message\":\"Successful\",\"unique_txn_id\":\"DGAB302DD6\",\"txn_number\":\"751088\"}}",
+    "createdAt": "2026-12-09T18:21:55",
+    "requestedAt": null,
+    "tickets": [
+     {
+      "id": 10,
+      "ticketNumber": "BDSL01-000001",
+      "ticketHolderName": "Tanvir Ahmed",
+      "ticketHolderIdentification": "+8801700000011",
+      "seat": ""
+     },
+     {
+      "id": 11,
+      "ticketNumber": "BDSL01-000002",
+      "ticketHolderName": "",
+      "ticketHolderIdentification": "",
+      "seat": ""
+     },
+     {
+      "id": 12,
+      "ticketNumber": "BDSL01-000003",
+      "ticketHolderName": "",
+      "ticketHolderIdentification": "",
+      "seat": ""
+     }
+    ]
+   },
+   {
+    "id": 13,
+    "publicId": "119e45b5-51de-4b54-a1b7-7311c5a3a972",
+    "orderNumber": "BDSL-2027-00006",
+    "userId": "sandbox-user-demo",
+    "eventNumericId": 1,
+    "programId": 1,
+    "galleryId": 9,
+    "blockId": 9,
+    "levelId": 10,
+    "numberOfSeats": 3,
+    "pricePerSeat": 500,
+    "seats": [],
+    "promoCode": "",
+    "discount": 0,
+    "promoDiscount": 0,
+    "platformCharge": 75,
+    "vat": 225,
+    "totalCharge": 1800,
+    "status": "Cancelled",
+    "paymentInfo": "{\"data\":{\"amount\":1800,\"payment_method\":\"Nagad\",\"message\":\"Partially settled\",\"unique_txn_id\":\"DG135E2DCE\",\"txn_number\":\"236554\"}}",
+    "createdAt": "2026-12-10T18:03:56",
+    "requestedAt": null,
+    "tickets": []
+   },
+   {
+    "id": 14,
+    "publicId": "902d793b-2a68-4962-a830-e61aea0f9e0b",
+    "orderNumber": "BDSL-2027-00002",
+    "userId": "sandbox-user-demo",
+    "eventNumericId": 1,
+    "programId": 1,
+    "galleryId": 9,
+    "blockId": 9,
+    "levelId": 10,
+    "numberOfSeats": 2,
+    "pricePerSeat": 500,
+    "seats": [],
+    "promoCode": "",
+    "discount": 0,
+    "promoDiscount": 0,
+    "platformCharge": 50,
+    "vat": 150,
+    "totalCharge": 1200,
+    "status": "Paid",
+    "paymentInfo": "{\"data\":{\"amount\":1200,\"payment_method\":\"VISA\",\"message\":\"Successful\",\"unique_txn_id\":\"SSL6907F5DF\",\"txn_number\":\"818572\"}}",
+    "createdAt": "2026-12-12T22:03:05",
+    "requestedAt": null,
+    "tickets": [
+     {
+      "id": 15,
+      "ticketNumber": "BDSL01-000004",
+      "ticketHolderName": "Tanvir Ahmed",
+      "ticketHolderIdentification": "+8801700000011",
+      "seat": ""
+     },
+     {
+      "id": 16,
+      "ticketNumber": "BDSL01-000005",
+      "ticketHolderName": "",
+      "ticketHolderIdentification": "",
+      "seat": ""
+     }
+    ]
+   }
+  ],
+  "issues": [
+   {
+    "id": 17,
+    "issueNumber": "ISS-00001",
+    "orderNumber": "BDSL-2027-00001",
+    "orderDate": "2026-12-09T18:21:55",
+    "publicOrderId": "c97a6b6f-2dbc-41b5-ba71-7af2b107ddd5",
+    "description": "I paid for the order but I have not received my tickets yet. Please check the payment and issue them as soon as possible.",
+    "feedback": null,
+    "status": "Pending",
+    "createdAt": "2026-12-13T13:23:24",
+    "createdBy": "sandbox-user-demo",
+    "updatedAt": "2026-12-16T13:23:24",
+    "updatedBy": null,
+    "resolvedAt": null,
+    "resolvedBy": null,
+    "isDeleted": false,
+    "isActive": true
+   },
+   {
+    "id": 18,
+    "issueNumber": "ISS-00002",
+    "orderNumber": "BDSL-2027-00002",
+    "orderDate": "2026-12-12T22:03:05",
+    "publicOrderId": "902d793b-2a68-4962-a830-e61aea0f9e0b",
+    "description": "My card was charged twice for the same order. Please refund the extra amount.",
+    "feedback": null,
+    "status": "Pending",
+    "createdAt": "2026-12-12T13:23:24",
+    "createdBy": "sandbox-user-demo",
+    "updatedAt": "2026-12-15T13:23:24",
+    "updatedBy": null,
+    "resolvedAt": null,
+    "resolvedBy": null,
+    "isDeleted": false,
+    "isActive": true
+   },
+   {
+    "id": 19,
+    "issueNumber": "ISS-00006",
+    "orderNumber": "BDSL-2027-00006",
+    "orderDate": "2026-12-10T18:03:56",
+    "publicOrderId": "119e45b5-51de-4b54-a1b7-7311c5a3a972",
+    "description": "I paid for the order but I have not received my tickets yet. Please check the payment and issue them as soon as possible.",
+    "feedback": "Refund processed.",
+    "status": "Resolved",
+    "createdAt": "2026-12-08T13:23:24",
+    "createdBy": "sandbox-user-demo",
+    "updatedAt": "2026-12-11T13:23:24",
+    "updatedBy": null,
+    "resolvedAt": null,
+    "resolvedBy": null,
+    "isDeleted": false,
+    "isActive": true
+   }
+  ],
+  "messages": [
+   {
+    "id": 20,
+    "userIssueId": 17,
+    "isRead": true,
+    "isDeleted": false,
+    "createdAt": "2026-12-13T13:43:24",
+    "senderType": "USER",
+    "senderId": "sandbox-user-demo",
+    "senderName": "Tanvir Ahmed",
+    "message": "I paid for the order but I have not received my tickets yet. Please check the payment and issue them as soon as possible."
+   },
+   {
+    "id": 21,
+    "userIssueId": 17,
+    "isRead": true,
+    "isDeleted": false,
+    "createdAt": "2026-12-13T14:28:24",
+    "senderType": "ADMIN",
+    "senderId": "sandbox-admin",
+    "senderName": "Support Team",
+    "message": "Thank you for reaching out. We are checking your payment status with the gateway and will update you shortly."
+   },
+   {
+    "id": 22,
+    "userIssueId": 17,
+    "isRead": true,
+    "isDeleted": false,
+    "createdAt": "2026-12-13T15:38:24",
+    "senderType": "USER",
+    "senderId": "sandbox-user-demo",
+    "senderName": "Tanvir Ahmed",
+    "message": "Please hurry, the match is only two days away."
+   },
+   {
+    "id": 23,
+    "userIssueId": 17,
+    "isRead": true,
+    "isDeleted": false,
+    "createdAt": "2026-12-13T17:13:24",
+    "senderType": "ADMIN",
+    "senderId": "sandbox-admin",
+    "senderName": "Support Team",
+    "message": "Your payment is confirmed and the tickets have been reissued to your account. Sorry for the delay."
+   },
+   {
+    "id": 24,
+    "userIssueId": 18,
+    "isRead": true,
+    "isDeleted": false,
+    "createdAt": "2026-12-12T13:43:24",
+    "senderType": "USER",
+    "senderId": "sandbox-user-demo",
+    "senderName": "Tanvir Ahmed",
+    "message": "My card was charged twice for the same order. Please refund the extra amount."
+   },
+   {
+    "id": 25,
+    "userIssueId": 18,
+    "isRead": true,
+    "isDeleted": false,
+    "createdAt": "2026-12-12T14:28:24",
+    "senderType": "ADMIN",
+    "senderId": "sandbox-admin",
+    "senderName": "Support Team",
+    "message": "We can see two transactions for this order from our side as well. The extra charge will be refunded within 5 working days."
+   },
+   {
+    "id": 26,
+    "userIssueId": 18,
+    "isRead": true,
+    "isDeleted": false,
+    "createdAt": "2026-12-12T15:38:24",
+    "senderType": "USER",
+    "senderId": "sandbox-user-demo",
+    "senderName": "Tanvir Ahmed",
+    "message": "Okay, please confirm once it is done."
+   },
+   {
+    "id": 27,
+    "userIssueId": 18,
+    "isRead": true,
+    "isDeleted": false,
+    "createdAt": "2026-12-12T17:13:24",
+    "senderType": "ADMIN",
+    "senderId": "sandbox-admin",
+    "senderName": "Support Team",
+    "message": "The refund of the duplicate charge has been initiated. You will get an SMS when it reaches your bank."
+   },
+   {
+    "id": 28,
+    "userIssueId": 19,
+    "isRead": true,
+    "isDeleted": false,
+    "createdAt": "2026-12-08T13:43:24",
+    "senderType": "USER",
+    "senderId": "sandbox-user-demo",
+    "senderName": "Tanvir Ahmed",
+    "message": "I paid for the order but I have not received my tickets yet. Please check the payment and issue them as soon as possible."
+   },
+   {
+    "id": 29,
+    "userIssueId": 19,
+    "isRead": true,
+    "isDeleted": false,
+    "createdAt": "2026-12-08T14:28:24",
+    "senderType": "ADMIN",
+    "senderId": "sandbox-admin",
+    "senderName": "Support Team",
+    "message": "Thank you for reaching out. We are checking your payment status with the gateway and will update you shortly."
+   },
+   {
+    "id": 30,
+    "userIssueId": 19,
+    "isRead": true,
+    "isDeleted": false,
+    "createdAt": "2026-12-08T15:38:24",
+    "senderType": "USER",
+    "senderId": "sandbox-user-demo",
+    "senderName": "Tanvir Ahmed",
+    "message": "Please hurry, the match is only two days away."
+   },
+   {
+    "id": 31,
+    "userIssueId": 19,
+    "isRead": true,
+    "isDeleted": false,
+    "createdAt": "2026-12-08T17:13:24",
+    "senderType": "ADMIN",
+    "senderId": "sandbox-admin",
+    "senderName": "Support Team",
+    "message": "Your payment is confirmed and the tickets have been reissued to your account. Sorry for the delay."
+   }
+  ],
+  "lastId": 31
+ },
  "programs": [
   {
    "id": 1,
@@ -1207,7 +1619,7 @@
  ],
  "taken": {
   "e1b80d2a-4c11-4d3e-9a70-000000000001|10": {
-   "count": 198,
+   "count": 193,
    "seats": []
   },
   "e1b80d2a-4c11-4d3e-9a70-000000000001|11": {
@@ -1378,7 +1790,7 @@
    ]
   },
   "b3f1c9d7-88a2-4f5b-b1c4-000000000003|30": {
-   "count": 275,
+   "count": 273,
    "seats": []
   },
   "b3f1c9d7-88a2-4f5b-b1c4-000000000003|29": {
@@ -1507,7 +1919,7 @@
    ]
   },
   "c9d4e7f2-1122-4a6b-8e55-000000000005|10": {
-   "count": 252,
+   "count": 248,
    "seats": []
   },
   "c9d4e7f2-1122-4a6b-8e55-000000000005|11": {
@@ -2598,19 +3010,67 @@
      "id": 1,
      "ticketPricingId": 1,
      "attributeName": "International Lounge South",
-     "attributePrice": 500
+     "attributePrice": 8000
     },
     {
      "id": 2,
      "ticketPricingId": 1,
      "attributeName": "International Gallery South",
-     "attributePrice": 1200
+     "attributePrice": 5000
     },
     {
      "id": 3,
      "ticketPricingId": 1,
      "attributeName": "Club House South",
-     "attributePrice": 2500
+     "attributePrice": 1200
+    },
+    {
+     "id": 4,
+     "ticketPricingId": 1,
+     "attributeName": "Club House Zero Waste Zone",
+     "attributePrice": 800
+    },
+    {
+     "id": 5,
+     "ticketPricingId": 1,
+     "attributeName": "Grand Stand",
+     "attributePrice": 1500
+    },
+    {
+     "id": 6,
+     "ticketPricingId": 1,
+     "attributeName": "Club House North",
+     "attributePrice": 1200
+    },
+    {
+     "id": 7,
+     "ticketPricingId": 1,
+     "attributeName": "International Lounge North",
+     "attributePrice": 8000
+    },
+    {
+     "id": 8,
+     "ticketPricingId": 1,
+     "attributeName": "International Gallery North",
+     "attributePrice": 3000
+    },
+    {
+     "id": 9,
+     "ticketPricingId": 1,
+     "attributeName": "Northern Gallery",
+     "attributePrice": 500
+    },
+    {
+     "id": 10,
+     "ticketPricingId": 1,
+     "attributeName": "Eastern Gallery",
+     "attributePrice": 400
+    },
+    {
+     "id": 11,
+     "ticketPricingId": 1,
+     "attributeName": "Southern Gallery",
+     "attributePrice": 300
     }
    ],
    "createdAt": "2026-11-30T09:00:00",
@@ -2626,22 +3086,70 @@
    "isPublished": false,
    "attributes": [
     {
-     "id": 4,
+     "id": 12,
      "ticketPricingId": 2,
      "attributeName": "International Lounge South",
-     "attributePrice": 600
+     "attributePrice": 8000
     },
     {
-     "id": 5,
+     "id": 13,
      "ticketPricingId": 2,
      "attributeName": "International Gallery South",
+     "attributePrice": 5000
+    },
+    {
+     "id": 14,
+     "ticketPricingId": 2,
+     "attributeName": "Club House South",
+     "attributePrice": 1200
+    },
+    {
+     "id": 15,
+     "ticketPricingId": 2,
+     "attributeName": "Club House Zero Waste Zone",
+     "attributePrice": 800
+    },
+    {
+     "id": 16,
+     "ticketPricingId": 2,
+     "attributeName": "Grand Stand",
      "attributePrice": 1500
     },
     {
-     "id": 6,
+     "id": 17,
      "ticketPricingId": 2,
-     "attributeName": "Club House South",
-     "attributePrice": 3500
+     "attributeName": "Club House North",
+     "attributePrice": 1200
+    },
+    {
+     "id": 18,
+     "ticketPricingId": 2,
+     "attributeName": "International Lounge North",
+     "attributePrice": 8000
+    },
+    {
+     "id": 19,
+     "ticketPricingId": 2,
+     "attributeName": "International Gallery North",
+     "attributePrice": 3000
+    },
+    {
+     "id": 20,
+     "ticketPricingId": 2,
+     "attributeName": "Northern Gallery",
+     "attributePrice": 500
+    },
+    {
+     "id": 21,
+     "ticketPricingId": 2,
+     "attributeName": "Eastern Gallery",
+     "attributePrice": 400
+    },
+    {
+     "id": 22,
+     "ticketPricingId": 2,
+     "attributeName": "Southern Gallery",
+     "attributePrice": 300
     }
    ],
    "createdAt": "2026-11-30T09:00:00",
@@ -2657,22 +3165,34 @@
    "isPublished": true,
    "attributes": [
     {
-     "id": 7,
-     "ticketPricingId": 3,
-     "attributeName": "Grand Stand",
-     "attributePrice": 400
-    },
-    {
-     "id": 8,
+     "id": 23,
      "ticketPricingId": 3,
      "attributeName": "Director Enclosures",
-     "attributePrice": 1000
+     "attributePrice": 5000
     },
     {
-     "id": 9,
+     "id": 24,
      "ticketPricingId": 3,
      "attributeName": "Club House",
-     "attributePrice": 2000
+     "attributePrice": 3000
+    },
+    {
+     "id": 25,
+     "ticketPricingId": 3,
+     "attributeName": "Shaheed Abu Sayed Stand",
+     "attributePrice": 600
+    },
+    {
+     "id": 26,
+     "ticketPricingId": 3,
+     "attributeName": "Turab Stand",
+     "attributePrice": 800
+    },
+    {
+     "id": 27,
+     "ticketPricingId": 3,
+     "attributeName": "Green Hill Area",
+     "attributePrice": 500
     }
    ],
    "createdAt": "2026-11-30T09:00:00",
@@ -2684,7 +3204,7 @@
  "generalNotices": [
   {
    "programId": 1,
-   "description": "<p>BDSL 2027 ticket sales start on 22 December 2026 at 10:00 AM.</p>",
+   "description": "<p>BDSL 2027 ticket sales start on 12 January 2027 at 12:00 PM.</p>",
    "startDateTime": "2026-12-01T09:00:00",
    "endDateTime": "2027-01-31T23:59:59",
    "isPublished": true,

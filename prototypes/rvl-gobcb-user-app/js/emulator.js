@@ -18,7 +18,7 @@ function jump(name, needsLogin, tab) {
   S.tab = 0;
   reset('home');
   if (name === 'selectSeats') picking = [...draftBooking.seats];
-  go(name, name === 'report' ? { orderId: 'BK-1002' } : {});
+  go(name, name === 'report' ? { orderId: S.bookings[1]?.orderId } : {});
 }
 
 const SIM = {
@@ -115,7 +115,7 @@ function boot() {
     if (!b) return;
     if (b.dataset.jump) jump(b.dataset.jump, +b.dataset.login, +b.dataset.tab);
     if (b.dataset.toggle) { S[b.dataset.toggle] = !S[b.dataset.toggle]; refresh(); }
-    if (b.dataset.sim === 'reset') { S = freshState(); draftBooking = newDraft('e1'); filter = emptyFilter(); program = 'All'; reset('splash'); }
+    if (b.dataset.sim === 'reset') { S = freshState(); draftBooking = newDraft(EVENTS[0].id); filter = emptyFilter(); program = 'All'; reset('splash'); }
     else if (b.dataset.sim) SIM[b.dataset.sim]();
     renderPanel();
   });

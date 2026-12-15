@@ -193,7 +193,7 @@ export function seedSite(db: SandboxDb): void {
 
   // ---- general notices (Program Settings → Notice) ------------------------------
   const notices = [
-    { programId: 1, description: '<p>BDSL 2027 ticket sales start on 22 December 2026 at 10:00 AM.</p>', isPublished: true },
+    { programId: 1, description: '<p>BDSL 2027 ticket sales start on 12 January 2027 at 12:00 PM.</p>', isPublished: true },
     { programId: 2, description: '<p>BPL 2027 early-bird tickets are limited to 4 per account.</p>', isPublished: true },
     { programId: 3, description: '<p>The BDWI Test Series ticket counter at Mirpur moves to Gate 2 from December.</p>', isPublished: false },
   ];
@@ -212,19 +212,23 @@ export function seedSite(db: SandboxDb): void {
   }
 
   // ---- ticket pricing content (public site price table) -------------------------
-  // Gallery names come from the venue seed's galleries at runtime.
+  // Each attribute is a gallery with the lowest price among its sellable levels, read from the program's
+  // venue prices (the events seed ran first), so this table always agrees with what the apps charge.
   const venueNames: Record<number, string> = { 1: 'Mirpur Cricket Stadium', 2: 'Zahur Ahmed Chowdhury Stadium', 3: 'Sylhet International Cricket Stadium' };
-  const pricingRows: [number, number, number[]][] = [
-    // [programId, venueId, per-attribute prices]
-    [1, 1, [500, 1200, 2500]],
-    [2, 1, [600, 1500, 3500]],
-    [2, 3, [400, 1000, 2000]],
+  const pricingRows: [number, number][] = [
+    // [programId, venueId]
+    [1, 1],
+    [2, 1],
+    [2, 3],
   ];
   let pricingId = 0;
   let attributeId = 0;
-  for (const [programId, venueId, prices] of pricingRows) {
+  for (const [programId, venueId] of pricingRows) {
     const program = db.table('programs').get(programId);
-    const galleries = db.table('venueGalleries').where(g => g.venueId === venueId).slice(0, 3);
+    const levels = db.table('programVenueDetails').where(d => d.programId === programId && d.venueId === venueId && d.isLevelSellable && d.pricePerSeat > 0);
+    const galleries = db.table('venueGalleries')
+      .where(g => g.venueId === venueId && levels.some(d => d.venueGallaryId === g.id))
+      .map(g => ({ name: g.name, price: Math.min(...levels.filter(d => d.venueGallaryId === g.id).map(d => d.pricePerSeat)) }));
     pricingId += 1;
     db.table('ticketPricing').insert({
       programId,
@@ -237,7 +241,7 @@ export function seedSite(db: SandboxDb): void {
         id: ++attributeId,
         ticketPricingId: pricingId,
         attributeName: gallery.name || `Gallery ${index + 1}`,
-        attributePrice: prices[index] ?? 500,
+        attributePrice: gallery.price,
       })),
       createdAt: '2026-11-30T09:00:00',
       createdBy: seedBy,

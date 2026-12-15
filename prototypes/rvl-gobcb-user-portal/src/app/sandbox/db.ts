@@ -5,7 +5,7 @@ import seedJson from './seed.json';
 export const seed: any = seedJson;
 export const STORE_KEY = 'gobcb-portal-sandbox';
 export const OTP = '123456';
-export const DEMO_USER = { phone: '1700000011', password: 'Demo@1234' };
+export const DEMO_USER = { phone: seed.demo.user.phone.slice(4), password: seed.demo.user.password };
 
 export interface State {
   createdAt: string;
@@ -253,16 +253,17 @@ export function settle(state: State): void {
 
 function freshState(): State {
   const now = Date.now();
+  const { user } = seed.demo;
   const demo = {
-    user_id: 'sandbox-user-demo',
-    name: 'Tanvir Ahmed',
-    phone: `+880${DEMO_USER.phone}`,
-    email: 'tanvir.ahmed@example.com',
-    password: DEMO_USER.password,
-    address: 'House 12, Road 5, Dhanmondi, Dhaka',
-    dob: '1994-03-18',
-    verification_type: 'NID',
-    verification_id: '1994123456789',
+    user_id: user.userId,
+    name: user.name,
+    phone: user.phone,
+    email: user.email,
+    password: user.password,
+    address: user.address,
+    dob: user.dob,
+    verification_type: user.verificationType,
+    verification_id: user.verificationId,
     isProfileCompleted: 'true',
     registration_datetime: iso(now - 90 * 24 * HOUR),
   };
@@ -271,37 +272,14 @@ function freshState(): State {
     session: null,
     users: [demo],
     pending: [],
-    orders: [],
-    issues: [],
-    messages: [],
+    // The demo buyer's orders, tickets and issues, as the admin seed holds them.
+    orders: structuredClone(seed.demo.orders),
+    issues: structuredClone(seed.demo.issues),
+    messages: structuredClone(seed.demo.messages),
     availability: {},
     requestAnytime: true,
-    seq: { order: { ...seed.seq.order }, ticket: { ...seed.seq.ticket }, id: 1000 },
+    seq: { order: { ...seed.seq.order }, ticket: { ...seed.seq.ticket }, id: Math.max(1000, seed.demo.lastId) },
   };
-  // Some history: a finished Test, a paid match waiting to be requested, and tickets ready to download.
-  const history = (eventId: number, quantity: number, status: string, daysAgo: number): void => {
-    const event = eventById(eventId);
-    const levelId = Object.keys(event.prices).find((id) => seatsOf(event, id, state).remaining >= quantity);
-    if (!levelId) return;
-    const order = createOrderFromHistory(state, event, levelId, quantity);
-    markPaid(order);
-    order.status = status;
-    order.createdAt = iso(now - daysAgo * 24 * HOUR);
-  };
-  history(5, 2, 'Generated', 55);
-  history(3, 2, 'Paid', 2);
-  history(1, 1, 'Generated', 1);
   return state;
 }
 
-/** Like createOrder, but for matches that may already be over. */
-function createOrderFromHistory(state: State, event: any, levelId: string, numberOfSeats: number): any {
-  const forced = state.availability[event.id];
-  state.availability[event.id] = 'Available';
-  try {
-    return createOrder(state, 'sandbox-user-demo', { eventId: event.eventId, levelId, numberOfSeats });
-  } finally {
-    if (forced) state.availability[event.id] = forced;
-    else delete state.availability[event.id];
-  }
-}

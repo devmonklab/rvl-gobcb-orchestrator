@@ -110,7 +110,7 @@ async function drawTicket(b, ticket, e) {
   await art.decode();
   const { canvas, g, write } = pen(art.width, art.height);
   g.drawImage(art, 0, 0);
-  const price = `BDT ${(b.pricePerSeat * (1 + CHARGES.vatPct / 100)).toFixed(2)}`;
+  const price = `BDT ${(b.pricePerSeat * (1 + chargesFor(b.eventId).vatPct / 100)).toFixed(2)}`;
   const details = [['Ticket ID', ticket.ticketId], ['Gallery', b.gallery], ['Block / Row', `${b.block} / ${b.row}`], ['Seat', ticket.seat], ['Price', price]];
   const when = `${fmtDayDate(e.startTime)} ${fmtTime(e.startTime)}`;
   const venue = `${e.location.venueLocation}, ${e.location.district}`;

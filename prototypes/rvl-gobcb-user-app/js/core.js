@@ -4,7 +4,7 @@ const SCREENS = {};
 
 function freshState() {
   return { lang: 'en', loggedIn: false, oneId: false, profileComplete: true, password: DEMO.password, tab: 0,
-    user: { name: 'Tanvir Ahmed', email: 'tanvir@example.test', phone: DEMO.phone, dob: '1994-03-12', idType: 'national_id', idNumber: '1994265410231', address: 'Mirpur, Dhaka' },
+    user: { name: SEED.demo.user.name, email: SEED.demo.user.email, phone: DEMO.phone, dob: SEED.demo.user.dob, idType: 'national_id', idNumber: SEED.demo.user.verificationId, address: SEED.demo.user.address },
     bookings: seedBookings(), issues: seedIssues(), downloaded: [] };
 }
 let S = freshState();

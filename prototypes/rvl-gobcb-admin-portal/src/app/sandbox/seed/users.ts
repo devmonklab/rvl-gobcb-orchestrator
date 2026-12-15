@@ -40,6 +40,23 @@ const AGENT_USERS: [string, string, string, string, string, string][] = [
   ['Alamin Sheikh', 'Crick Bazaar Sales', 'Bashundhara Branch', 'Dhaka', '01911030006', 'alamin.crickbazaar@example.com'],
 ];
 
+/**
+ * The buyer every end-user prototype signs in as (user portal and user app: phone 1700000011).
+ * Some of the seeded orders below belong to this account, so the admin portal, user portal and
+ * user app all show the same orders, tickets and support issue.
+ */
+export const DEMO_PORTAL_USER = {
+  userId: 'sandbox-user-demo',
+  name: 'Tanvir Ahmed',
+  phone: '+8801700000011',
+  email: 'tanvir.ahmed@example.com',
+  password: 'Demo@1234',
+  address: 'House 12, Road 5, Dhanmondi, Dhaka',
+  dob: '1994-03-18',
+  verificationType: 'NID',
+  verificationId: '1994123456789',
+};
+
 const sub = (prefix: string, index: number): string => `${prefix}-${String(index).padStart(2, '0')}`;
 
 export function seedUsers(db: SandboxDb): void {
@@ -55,6 +72,8 @@ export function seedUsers(db: SandboxDb): void {
       createdAt,
     });
   });
+
+  db.table('portalUsers').insert({ ...DEMO_PORTAL_USER, createdAt });
 
   ADMIN_USERS.forEach(([name, email, role, programIds, phone, isActive], index) => {
     db.table('adminUsers').insert({

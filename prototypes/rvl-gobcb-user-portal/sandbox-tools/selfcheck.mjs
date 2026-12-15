@@ -122,7 +122,8 @@ assert.equal(ok('GET', `/userissue/api/v1/user-issue/user/${user_id}`).length, 1
 // Another user cannot read this order
 login('sandbox-user-demo');
 assert.equal(call('GET', `/ticketing/api/v1/booking-order-ticket/details?publicId=${id}`).status, 404);
-assert.deepEqual(ok('GET', '/booking/api/v1/user-booking-order/list').items.map((o) => o.status).sort(), ['Generated', 'Generated', 'Paid']);
+// The demo buyer starts with the orders the admin seed holds for that account.
+assert.deepEqual(ok('GET', '/booking/api/v1/user-booking-order/list').items.map((o) => o.status).sort(), s.seed.demo.orders.map((o) => o.status).sort());
 
 // Downloads are well-formed
 const text = (bytes) => new TextDecoder('latin1').decode(bytes);

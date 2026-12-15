@@ -29,7 +29,7 @@ ACTS.openChat = (orderId) => go('chat', { orderId });
 ACTS.reportFor = (orderId) => go(issueByOrder(orderId) ? 'chat' : 'report', { orderId });
 
 SCREENS.report = {
-  render: ({ orderId = S.bookings[0]?.orderId ?? 'BK-1001' }) => {
+  render: ({ orderId = S.bookings[0]?.orderId ?? seedBookings()[0].orderId }) => {
     const locked = (id, label, value) => field({ id, label, value, off: true, cls: 'r8 compact' });
     return appbar(t('report_issue')) + scroll(`<div class="col g12" style="padding:24px">
       ${locked('rname', t('full_name'), S.user.name)}${locked('remail', t('email'), S.user.email)}${locked('rphone', t('phone_number'), S.user.phone)}${locked('rorder', t('order_no'), orderId)}
@@ -39,7 +39,7 @@ SCREENS.report = {
   input: (id, v) => { setError(id, v.trim() ? '' : t('required_field_error')); enable('next', v.trim()); },
 };
 ACTS.submitIssue = (orderId) => {
-  S.issues.unshift({ issueNumber: `ISS-${2044 + S.issues.length}`, orderNumber: orderId, createdAt: new Date(), updatedAt: new Date(), status: 'Pending',
+  S.issues.unshift({ issueNumber: `ISS-${pad(Math.max(SEED.seq.issue, ...S.issues.map((i) => Number(i.issueNumber.slice(4)))) + 1, 5)}`, orderNumber: orderId, createdAt: new Date(), updatedAt: new Date(), status: 'Pending',
     messages: [{ me: true, name: S.user.name, text: val('issue'), time: new Date() }] });
   replace('chat', { orderId });
 };

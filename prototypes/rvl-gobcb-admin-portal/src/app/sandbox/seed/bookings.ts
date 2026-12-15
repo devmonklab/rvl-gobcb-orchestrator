@@ -13,6 +13,7 @@ import { seatsList } from '../rules/convert';
 import { eventStatus } from '../rules/events';
 import { priceBreakdown, round2 } from '../rules/pricing';
 import { orderNumber, pad, ticketNumber } from '../rules/tickets';
+import { DEMO_PORTAL_USER } from './users';
 import { seededRandom, pick } from '../rules/convert';
 
 const MAX_TICKETS_PER_EVENT = 800;
@@ -86,6 +87,25 @@ export function seedBookings(db: SandboxDb): void {
     const details = db.table('eventVenueDetails').rows.filter(d => d.eventId === event.eventId);
     if (!event.isPublished || !settings || !details.length) continue;
     seedEvent(db, event, settings, details, now, orderSeqs, ticketSeqs);
+  }
+  seedDemoOrders(db);
+}
+
+/** [event id, order status]: the demo buyer's orders. The first match of each is taken over, so counts and numbers stay as generated. */
+const DEMO_ORDERS: [number, string][] = [[1, 'Generated'], [1, 'Paid'], [1, 'Cancelled'], [3, 'Paid'], [5, 'Generated']];
+
+function seedDemoOrders(db: SandboxDb): void {
+  const demo = DEMO_PORTAL_USER;
+  for (const [eventId, status] of DEMO_ORDERS) {
+    const event = db.table('events').get(eventId);
+    const order = db.table('userBookingOrders').rows.find(o => o.eventId === event?.eventId && o.status === status && o.userId !== demo.userId);
+    if (!order) continue;
+    Object.assign(order, {
+      userId: demo.userId,
+      customerName: demo.name,
+      customerPhone: demo.phone,
+      user: { name: demo.name, email: demo.email, phone: demo.phone, verification_type: demo.verificationType, verification_id: demo.verificationId },
+    });
   }
 }
 

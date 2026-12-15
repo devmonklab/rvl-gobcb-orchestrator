@@ -6,6 +6,7 @@
 
 import { SandboxDb, Row } from '../db';
 import { pad } from '../rules/tickets';
+import { DEMO_PORTAL_USER } from './users';
 import { seededRandom, pick } from '../rules/convert';
 
 /** A small inline SVG "screenshot" the attachment download returns as a file. */
@@ -133,5 +134,19 @@ export function seedSupport(db: SandboxDb): void {
       }
       messages.insert(row);
     });
+  }
+
+  // The demo buyer always has one open issue (the user apps show it in their Support screen).
+  const mine = orders.find(o => o.userId === DEMO_PORTAL_USER.userId && o.status === 'Generated');
+  if (mine && !issues.rows.some(i => i.userId === DEMO_PORTAL_USER.userId)) {
+    const createdAt = now - 24 * 60 * 60 * 1000;
+    const issue = issues.insert({
+      programId: mine.programId, orderId: mine.id, orderNumber: mine.orderNumber, userId: mine.userId, customerName: mine.customerName, phone: mine.customerPhone,
+      subject: 'Seat number differs from my selection', description: 'The seat number on my ticket looks different from what I selected.', category: 'Wrong seat',
+      status: 'Open', feedback: '', createdAt: new Date(createdAt).toISOString(), updatedAt: new Date(createdAt + 52 * 60 * 1000).toISOString(),
+    });
+    issue.issueNumber = `ISS-${pad(issue.id, 5)}`;
+    messages.insert({ issueId: issue.id, senderRole: 'Customer', senderName: mine.customerName, message: issue.description, attachmentName: '', isRead: true, createdAt: new Date(createdAt).toISOString() });
+    messages.insert({ issueId: issue.id, senderRole: 'Support', senderName: 'Support Team', message: 'Thanks for reaching out. We are checking your booking.', attachmentName: '', isRead: true, createdAt: new Date(createdAt + 52 * 60 * 1000).toISOString() });
   }
 }

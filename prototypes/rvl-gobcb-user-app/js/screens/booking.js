@@ -1,5 +1,5 @@
 // feature/ticket_booking, seat_selection, payment
-let draftBooking = newDraft('e1');
+let draftBooking = newDraft(EVENTS[0].id);
 function newDraft(eventId) {
   return { eventId, gallery: null, block: null, level: null, count: 0, seats: [], holders: [], promo: '', holderStep: false };
 }
@@ -9,23 +9,27 @@ function startBooking(eventId) {
 }
 
 /** Same order of operations as TicketBookingViewModel.calculateTotalCost. */
-function calculateCost({ price, count, discountPct = 0, promoPct = 0, scPct = CHARGES.scPct, vatPct = CHARGES.vatPct, vatInclusive = CHARGES.vatInclusive }) {
+function calculateCost({ price, count, discountPct = 0, discountFixed = 0, promoPct = 0, promoFixed = 0, promoOnDiscounted = false, scPct, vatPct, vatInclusive }) {
   const pricePerSeat = vatInclusive ? price - (price * vatPct) / (100 + vatPct) : price;
   const subTotal = pricePerSeat * count;
-  const discount = (subTotal * discountPct) / 100;
-  const promo = ((subTotal - discount) * promoPct) / 100;
+  const discount = (subTotal * discountPct) / 100 + discountFixed * count;
+  const promo = (((promoOnDiscounted ? subTotal - discount : subTotal) * promoPct) / 100) + promoFixed * count;
   const serviceCharge = ((subTotal - discount - promo) * scPct) / 100;
   const beforeVat = subTotal - discount - promo + serviceCharge;
   const vat = (beforeVat * vatPct) / 100;
   return { pricePerSeat, subTotal, discount, promo, serviceCharge, vat, total: beforeVat + vat };
 }
 const currentCost = () => calculateCost({ price: draftBooking.level?.pricePerSeat ?? 0, count: draftBooking.count,
-  discountPct: draftBooking.gallery?.systemDiscount ?? 0, promoPct: draftBooking.promo ? CHARGES.promoPct : 0 });
+  ...offerArgs(draftBooking.gallery?.discount, 'discount'), ...offerArgs(promoOf(draftBooking), 'promo'), promoOnDiscounted: promoOf(draftBooking)?.discountAppliedTo === 2,
+  ...chargesFor(draftBooking.eventId) });
+const promoOf = (d) => (d.promo ? promoFor(d.promo, d.eventId, d.gallery?.id) : undefined);
+const percentOf = (row) => (row?.discountType === 1 ? row.discountValue : undefined);
 
 function stadium() {
   const key = draftBooking.level?.svgKey ?? draftBooking.gallery?.svgKey;
-  if (!key) return SVG.shere_bangla_stadium;
-  return SVG.shere_bangla_stadium.replace(/<path id="([^"]*)"([^>]*?)fill="#[0-9a-fA-F]{6}"/g,
+  const svg = venueSvg(draftBooking.eventId);
+  if (!key) return svg;
+  return svg.replace(/<path id="([^"]*)"([^>]*?)fill="#[0-9a-fA-F]{6}"/g,
     (match, id, mid) => (id.toLowerCase().includes(key.toLowerCase()) ? `<path id="${id}"${mid}fill="#50C878"` : match));
 }
 
@@ -65,9 +69,9 @@ SCREENS.booking = {
           <button data-act="promo"${d.promo ? ' style="color:var(--error)"' : ''}>${esc(t(d.promo ? 'remove' : 'apply'))}</button></div>
         ${costLine(t('unit_price'), money(c.pricePerSeat))}${costLine(t('quantity'), `× ${d.count}`)}${costLine(t('sub_total'), money(c.subTotal))}
         <div style="height:16px"></div>
-        ${c.discount ? costLine(t('discount'), money(c.discount), { pct: d.gallery.systemDiscount, discount: true }) : ''}
-        ${c.promo ? costLine(t('promo_amount'), money(c.promo), { pct: CHARGES.promoPct, discount: true }) : ''}
-        ${costLine(t('serviceCharge'), money(c.serviceCharge), { pct: CHARGES.scPct })}${costLine(t('vat'), money(c.vat), { pct: CHARGES.vatPct })}
+        ${c.discount ? costLine(t('discount'), money(c.discount), { pct: percentOf(d.gallery.discount), discount: true }) : ''}
+        ${c.promo ? costLine(t('promo_amount'), money(c.promo), { pct: percentOf(promoOf(d)), discount: true }) : ''}
+        ${costLine(t('serviceCharge'), money(c.serviceCharge), { pct: chargesFor(d.eventId).scPct })}${costLine(t('vat'), money(c.vat), { pct: chargesFor(d.eventId).vatPct })}
         <div style="height:8px"></div>${costLine(t('total'), money(c.total), { cls: 't-large' })}
         <div style="margin-top:16px">${btn(t(d.holderStep ? 'confirm_and_make_payment' : 'continue_payment'), 'bookingNext')}</div>
         <div style="height:34px"></div></div>`);
@@ -80,7 +84,7 @@ SCREENS.booking = {
 
 const pickerOptions = (kind) => {
   const d = draftBooking;
-  if (kind === 'gallery') return GALLERIES.map((g) => g.name);
+  if (kind === 'gallery') return galleriesOf(d.eventId).map((g) => g.name);
   if (kind === 'block') return d.gallery.galleryBlocks.map((b) => b.name);
   if (kind === 'level') return d.block.blockLevels.map((l) => l.name);
   return Array.from({ length: d.level.availableCapacity }, (_, i) => String(i + 1));
@@ -91,12 +95,15 @@ ACTS.picked = (arg) => {
   const d = draftBooking;
   const i = +index;
   // choosing a parent auto-selects the first child, like the app
-  if (kind === 'gallery') Object.assign(d, { gallery: GALLERIES[i], block: GALLERIES[i].galleryBlocks[0], level: GALLERIES[i].galleryBlocks[0].blockLevels[0] });
+  if (kind === 'gallery') {
+    const gallery = galleriesOf(d.eventId)[i];
+    Object.assign(d, { gallery, block: gallery.galleryBlocks[0], level: gallery.galleryBlocks[0].blockLevels[0] });
+  }
   if (kind === 'block') Object.assign(d, { block: d.gallery.galleryBlocks[i], level: d.gallery.galleryBlocks[i].blockLevels[0] });
   if (kind === 'level') d.level = d.block.blockLevels[i];
   if (kind === 'count') {
     d.count = i + 1;
-    d.seats = SEATS.filter((s) => !s.booked).slice(0, d.count).map((s) => s.seatNumber);
+    d.seats = seatsOf(d.level).filter((s) => !s.booked).slice(0, d.count).map((s) => s.seatNumber);
     d.holders = Array.from({ length: d.count }, (_, n) => d.holders[n] ?? { name: '', phone: '' });
   } else {
     Object.assign(d, { count: 0, seats: [], holders: [], promo: '' });
@@ -110,7 +117,7 @@ ACTS.promo = () => {
   const code = val('promo').toUpperCase();
   if (!code) return;
   if (!d.count) return snack(t('please_select_all_boxes'), 'error');
-  if (code !== DEMO.promo) return snack(t('invalid_promo_code'), 'error');
+  if (!promoFor(code, d.eventId, d.gallery?.id)) return snack(t('invalid_promo_code'), 'error');
   d.promo = code;
   refresh();
   snack(t('successfully_applied_promo_code'), 'success');
@@ -128,10 +135,10 @@ ACTS.toPayment = () => go('payment');
 let picking = [];
 SCREENS.selectSeats = {
   render: () => `<header class="appbar" style="box-shadow:0 1px 3px #0003;position:relative">${iconBtn('back', 'back', 'Back')}<h1 class="title t-large b">${esc(t('selectYourSeats'))}</h1></header>`
-    + scroll(`<div style="padding:16px 20px"><h2 class="t-18 center">${esc([draftBooking.gallery?.name, draftBooking.block?.name, draftBooking.level?.name].filter(Boolean).join(' · ') || 'Eastern Gallery · Block L · Upper')}</h2>
+    + scroll(`<div style="padding:16px 20px"><h2 class="t-18 center">${esc([draftBooking.gallery?.name, draftBooking.block?.name, draftBooking.level?.name].filter(Boolean).join(' · '))}</h2>
         <div class="row g16" style="margin-top:12px"><span class="legend"><i style="background:#6b728028;border-color:var(--grey)"></i>${esc(t('notAvailable'))}</span><span class="legend"><i style="background:#00a46428"></i>${esc(t('available'))}</span></div>
         <div style="margin-top:8px"><span class="legend"><i style="background:var(--success)"></i>${esc(t('selected'))}</span></div></div>
-      <div class="seat-grid">${SEATS.map((s) => seatBox(s.seatNumber, { cls: s.booked ? 'booked' : picking.includes(s.seatNumber) ? 'on' : '', act: s.booked ? '' : `seat:${s.seatNumber}` })).join('')}</div>`, 'white')
+      <div class="seat-grid">${seatsOf(draftBooking.level).map((s) => seatBox(s.seatNumber, { cls: s.booked ? 'booked' : picking.includes(s.seatNumber) ? 'on' : '', act: s.booked ? '' : `seat:${s.seatNumber}` })).join('')}</div>`, 'white')
     + `<div style="padding:6px 0 16px;box-shadow:0 -1px 6px #0002">
         <div class="row between" style="padding:0 20px"><h2 class="t-20">${esc(t('selectedSeats'))}</h2>${outlineBtn(t('resetSeats'), 'resetSeats', 'compact danger', 'restore')}</div>
         <div class="hscroll" style="min-height:90px;align-items:flex-end;gap:12px">${picking.map((s) => seatBox(s, { remove: `seat:${s}` })).join('')}</div>
@@ -156,19 +163,20 @@ SCREENS.payment = {
     const total = draftBooking.count ? currentCost().total : 612;
     return scroll(`<div class="gateway"><div class="pad" style="background:#e2136e;color:#fff"><h1 class="t-20">Demo payment gateway</h1><p>The app shows the provider's page in a WebView here.</p></div>
       <div class="col g16 pad-24"><p class="t2">Payable amount</p><p class="t-headm b">${money(total)}</p>
-        ${field({ id: 'wallet', label: 'Wallet number (demo)', value: '01700000011', type: 'tel' })}
+        ${field({ id: 'wallet', label: 'Wallet number (demo)', value: `0${DEMO.phone}`, type: 'tel' })}
         ${btn('Simulate successful payment', 'paySuccess')}${outlineBtn('Cancel payment', 'back', 'block danger')}</div></div>`);
   },
 };
 ACTS.paySuccess = () => {
-  const d = draftBooking.count ? draftBooking : { ...newDraft('e1'), gallery: GALLERIES[1], block: GALLERIES[1].galleryBlocks[0], level: GALLERIES[1].galleryBlocks[0].blockLevels[0], count: 1, seats: ['A2'], holders: [{ name: '', phone: '' }] };
+  const sample = galleriesOf(EVENTS[0].id)[0];
+  const d = draftBooking.count ? draftBooking : { ...newDraft(EVENTS[0].id), gallery: sample, block: sample.galleryBlocks[0], level: sample.galleryBlocks[0].blockLevels[0], count: 1, seats: ['A2'], holders: [{ name: '', phone: '' }] };
   draftBooking = d;
   const c = currentCost();
-  const n = 1001 + S.bookings.length;
-  S.bookings.unshift({ orderId: `BK-${n}`, eventId: d.eventId, status: 'paid', bookingDate: new Date(), userName: S.user.name, userContact: `+880${S.user.phone}`,
+  const { orderId, ticketIds } = nextNumbers(d.eventId, d.seats.length, S.bookings);
+  S.bookings.unshift({ orderId, eventId: d.eventId, status: 'paid', bookingDate: new Date(), userName: S.user.name, userContact: `+880${S.user.phone}`,
     gallery: d.gallery.name, block: d.block.name, row: d.level.name, pricePerSeat: c.pricePerSeat, subTotal: c.subTotal, discount: c.discount, promoDiscount: c.promo, promoCode: d.promo,
-    serviceCharge: c.serviceCharge, totalVat: c.vat, totalCharge: c.total, method: 'bKash', txnId: `TXN${n}8842`, oneIdSync: 'notSynced',
-    tickets: d.seats.map((seat, i) => ({ seat, ticketId: `${n}-00${i + 1}`, holderName: d.holders[i]?.name ?? '', holderPhone: d.holders[i]?.phone ?? '' })) });
+    serviceCharge: c.serviceCharge, totalVat: c.vat, totalCharge: c.total, method: 'bKash', txnId: `TXN${orderId.split('-').pop()}8842`, oneIdSync: 'notSynced',
+    tickets: d.seats.map((seat, i) => ({ seat, ticketId: ticketIds[i], holderName: d.holders[i]?.name ?? '', holderPhone: d.holders[i]?.phone ?? '' })) });
   draftBooking = newDraft(d.eventId);
   goHome(1);
   snack(t('success_message_on_ticket_booking'), 'success');

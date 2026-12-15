@@ -37,7 +37,7 @@ function ticketCard(b, ticket, e) {
       ${btn(t('download'), `ticketDownload:${ref}`, { cls: 'grow compact', ic: 'download' })}${S.downloaded.includes(`${ticket.ticketId}.pdf`) ? btn(t('share'), `share:${ref}`, { cls: 'grow compact', ic: 'share' }) : ''}</div>` : '';
   const holder = ticket.holderName && ticket.holderPhone ? holderLine(t('name'), ticket.holderName) + holderLine(t('phone'), ticket.holderPhone) + '<div style="height:12px"></div>' : '';
   return `<div class="ticket">${actions}${holder}<div class="dash"></div><div style="height:8px"></div>
-    ${holderLine(t('ticket_id'), ticket.ticketId)}${holderLine(t('ticket_price_bdt_label'), t('ticket_price_with_vat', { price: (b.pricePerSeat * (1 + CHARGES.vatPct / 100)).toFixed(2) }))}
+    ${holderLine(t('ticket_id'), ticket.ticketId)}${holderLine(t('ticket_price_bdt_label'), t('ticket_price_with_vat', { price: (b.pricePerSeat * (1 + chargesFor(b.eventId).vatPct / 100)).toFixed(2) }))}
     ${holderLine('Gallery', b.gallery)}${holderLine('Block', b.block)}${holderLine('Row', b.row)}${holderLine('Seat', ticket.seat)}
     <div class="match-box" style="margin-top:24px"><p class="t-med">${esc(e.eventName)}</p><p class="t-small" style="margin-bottom:8px">Date : ${fmtDate(e.startTime)}</p>
       ${e.subEvents.map((s) => `<div class="match"><span style="flex:7">${esc(s.title)}</span><i></i><span style="flex:3">${esc(t('starts_from'))}<br><b class="t-small">${fmtTime(s.startTime)}</b></span></div>`).join('')}</div>
@@ -60,7 +60,7 @@ SCREENS.bookingDetails = {
     const b = bookingById(orderId);
     const e = eventById(b.eventId);
     const line = (ic, text) => `<div class="icon-line" style="margin-top:8px">${icon(ic)}<span>${esc(text)}</span></div>`;
-    return appbar(t('booking_details_title')) + scroll(`<img src="assets/${e.img}" alt="" style="width:100%;aspect-ratio:16/9;object-fit:cover">
+    return appbar(t('booking_details_title')) + scroll(`<img src="${asset(e.img)}" alt="" style="width:100%;aspect-ratio:16/9;object-fit:cover">
       <div style="padding:16px 20px 30px">
         <h2 class="t-med" style="font-weight:700;margin-bottom:4px">${esc(e.eventName)}</h2>
         ${line('calendar', `${fmtDayDate(e.startTime)} ${fmtTime(e.startTime)}`)}${line('pin', e.location.venueLocation)}${line('map', e.location.district)}

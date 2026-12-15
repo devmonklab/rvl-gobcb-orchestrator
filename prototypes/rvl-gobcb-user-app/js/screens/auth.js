@@ -76,7 +76,7 @@ SCREENS.signup = {
     enable('next', val('name') && !emailError(val('email')) && !phoneError(val('phone')) && $('#terms', current().el).checked);
   },
 };
-let registration = { name: 'Tanvir Ahmed', email: 'tanvir@example.test', phone: DEMO.phone };
+let registration = { name: SEED.demo.user.name, email: SEED.demo.user.email, phone: DEMO.phone };
 ACTS.signupNext = () => {
   registration = { name: val('name'), email: val('email'), phone: val('phone') };
   go('emailOtp');

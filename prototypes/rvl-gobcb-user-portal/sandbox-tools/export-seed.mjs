@@ -50,7 +50,10 @@ const take = (eventId, levelId, seat) => {
   entry.count++;
   if (seat) entry.seats.push(seat);
 };
-for (const ticket of rows('tickets')) take(ticket.eventId, ticket.levelId, ticket.seatNo);
+// The demo buyer's own orders are loaded into the portal's state (see `demo` below), so they are not counted twice.
+const demoUser = rows('portalUsers')[0];
+const demoOrderIds = new Set(rows('userBookingOrders').filter((o) => o.userId === demoUser.userId).map((o) => o.id));
+for (const ticket of rows('tickets').filter((t) => !demoOrderIds.has(t.orderId))) take(ticket.eventId, ticket.levelId, ticket.seatNo);
 for (const hold of rows('seatReservations').filter((r) => r.action === 'Reserved')) {
   for (const seat of [hold.availableSeats ?? []].flat()) take(hold.eventId, hold.blockLevelId, seat);
 }
@@ -62,8 +65,37 @@ const seq = {
   ticket: Object.fromEntries(events.map((e) => [e.id, lastNumber(rows('tickets').filter((t) => t.eventId === e.eventId).map((t) => t.ticketNumber))])),
 };
 
+// The demo buyer's account, orders (in the portal's own order shape), tickets and support issues.
+const local = (value) => { const d = new Date(value); const p = (n) => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`; };
+let nextId = 0;
+const demoOrders = rows('userBookingOrders').filter((o) => demoOrderIds.has(o.id)).sort((a, b) => a.createdAt.localeCompare(b.createdAt)).map((o) => {
+  const level = rows('blockLevels').find((l) => l.id === o.blockLevelId);
+  const tickets = rows('tickets').filter((t) => t.orderId === o.id);
+  return {
+    id: ++nextId, publicId: o.publicId, orderNumber: o.orderNumber, userId: o.userId, eventNumericId: events.find((e) => e.eventId === o.eventId).id, programId: o.programId,
+    galleryId: level.venueGalleryId, blockId: level.galleryBlockId, levelId: level.id, numberOfSeats: o.quantity, pricePerSeat: o.unitPrice,
+    seats: tickets.map((t) => t.seatNo).filter(Boolean), promoCode: '', discount: o.discountAmount, promoDiscount: 0, platformCharge: o.serviceChargeAmount, vat: o.vatAmount,
+    totalCharge: o.payableAmount, status: o.status, paymentInfo: o.paymentInfo, createdAt: local(o.createdAt), requestedAt: null,
+    tickets: tickets.map((t) => ({ id: ++nextId, ticketNumber: t.ticketNumber, ticketHolderName: '', ticketHolderIdentification: '', seat: t.seatNo })),
+  };
+});
+// The first ticket of an order is held by the buyer, as the portal does when an order is placed.
+for (const order of demoOrders) if (order.tickets[0]) Object.assign(order.tickets[0], { ticketHolderName: demoUser.name, ticketHolderIdentification: demoUser.phone });
+const demoIssues = rows('userIssues').filter((i) => i.userId === demoUser.userId).map((i) => {
+  const order = demoOrders.find((o) => o.orderNumber === i.orderNumber);
+  return { id: ++nextId, issueNumber: i.issueNumber, orderNumber: i.orderNumber, orderDate: order.createdAt, publicOrderId: order.publicId, description: i.description, feedback: i.feedback || null,
+    status: i.status === 'Resolved' ? 'Resolved' : 'Pending', createdAt: local(i.createdAt), createdBy: demoUser.userId, updatedAt: local(i.updatedAt), updatedBy: null, resolvedAt: null, resolvedBy: null, isDeleted: false, isActive: true, _adminId: i.id };
+});
+const demoMessages = demoIssues.flatMap((issue) => rows('userIssueMessages').filter((m) => m.issueId === issue._adminId).map((m) => ({
+  id: ++nextId, userIssueId: issue.id, isRead: true, isDeleted: false, createdAt: local(m.createdAt), senderType: m.senderRole === 'Customer' ? 'USER' : 'ADMIN',
+  senderId: m.senderRole === 'Customer' ? demoUser.userId : 'sandbox-admin', senderName: m.senderName, message: m.message,
+})));
+for (const issue of demoIssues) delete issue._adminId;
+const demo = { user: pick(demoUser, 'userId name phone email password address dob verificationType verificationId'), orders: demoOrders, issues: demoIssues, messages: demoMessages, lastId: nextId };
+
 const live = JSON.parse(readFileSync(join(root, 'sandbox-tools/live-content.json'), 'utf8'));
 const seed = {
+  demo,
   programs: rows('programs').map((p) => pick(p, 'id name shortName logo startDateTime endDateTime')),
   settings: Object.fromEntries(rows('programSettings').map((s) => [s.programId, pick(s, 'vat isVatPercentage serviceCharge isServiceChargePercentage isVatInclusive allowableMaximumSeatPerOrder allowableMaximumOrderPerUser ticketAvailableFromHour ticketNumberPrefix')])),
   venues,
